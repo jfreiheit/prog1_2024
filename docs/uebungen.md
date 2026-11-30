@@ -1403,36 +1403,6 @@
 			Rectangle : ( a=11, b=21, area=231, perimeter=64, diagonal=23,707 )
 			``` 
 			
-		- Implementieren Sie eine Objektmethode `public void scale(int factor)`. Diese Methode "skaliert" (vergrößert oder verkleinert) das Rechteck um den Faktor `factor`, genauer gesagt, wird der **Flächeninhalt** um diesen Faktor skaliert (vergrößert oder verkleinert). Die neuen Seiten sollen das gleiche Verhältnis zueinander haben, wie die alten Seiten. Geben Sie die neuen Seitenlängen in der folgenden Form auf die Konsole aus (siehe nächsten Punkt `main()`).
-		- Fügen Sie in der `main()`-Methode der `Testklasse` folgende Anweisungen hinzu:
-		```java	
-		System.out.printf("%n%n--------------- scale()-Methode -----------------%n%n");
-		r1.scale(2);
-		r2.scale(2);
-		r3.scale(2);
-		r4.scale(2);
-		r5.scale(2);
-		r1.scale(10);
-		r2.scale(10);
-		r3.scale(10);
-		r4.scale(10);
-		r5.scale(10);
-		```
-		und führen Sie die `Testklasse` aus. Es sollten folgende zusätzliche Ausgaben erzeugt werden:
-		```bash
-		--------------- scale()-Methode -----------------
-
-		newArea=  400,00 newA= 14,14 newB= 28,28 check (newA*newB)= 400,00
-		newArea=  432,00 newA= 16,97 newB= 25,46 check (newA*newB)= 432,00
-		newArea=  400,00 newA= 56,57 newB=  7,07 check (newA*newB)= 400,00
-		newArea=  400,00 newA= 28,28 newB= 14,14 check (newA*newB)= 400,00
-		newArea=  462,00 newA= 15,56 newB= 29,70 check (newA*newB)= 462,00
-		newArea= 2000,00 newA= 31,62 newB= 63,25 check (newA*newB)=2000,00
-		newArea= 2160,00 newA= 37,95 newB= 56,92 check (newA*newB)=2160,00
-		newArea= 2000,00 newA=126,49 newB= 15,81 check (newA*newB)=2000,00
-		newArea= 2000,00 newA= 63,25 newB= 31,62 check (newA*newB)=2000,00
-		newArea= 2310,00 newA= 34,79 newB= 66,41 check (newA*newB)=2310,00
-		```
 
 
 
