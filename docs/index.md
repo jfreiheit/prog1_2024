@@ -1181,7 +1181,7 @@ Nachfolgend der vorläufige Wochenplan (wird eventuell angepasst).
 		```
 
 
-??? hint "Vorlesung Klassen und Objekte IIII (Klassen in Klassen) 24.11.2026"
+??? hint "Vorlesung Klassen und Objekte IV (Klassen in Klassen) 24.11.2026"
 
 	=== "Vorlesung1124.java"
 		```java
@@ -1371,5 +1371,178 @@ Nachfolgend der vorläufige Wochenplan (wird eventuell angepasst).
 				return this.adresse;
 			}
 			
+		}
+		```
+
+
+??? hint "Vorlesung Klassen und Objekte V (Methodenstack und Heap) 30.11.2026"
+
+	=== "Vorlesung1130.java"
+		```java
+		package vorlesungen.vorlesung1130;
+
+		import vorlesungen.vorlesung1116.Adresse;
+		import vorlesungen.vorlesung1124.Person;
+
+		public class Vorlesung1130
+		{
+
+
+			public static void main(String[] args)
+			{
+				Adresse wh = new Adresse("Wilhelminenhofstr.", "Berlin", 75, 12459);
+				
+				Person max = new Person("Max", "Muster", wh);
+				Person maria = new Person("Maria", "Muster", wh);
+				
+				Person karla = new Person("Karla", "Test", 
+						new Adresse("Karlas Strasse", "Berlin", 12, 12345));
+				
+				max.print();
+				maria.print();
+				karla.print();
+				
+				//wh.print();		// keine print()-Methode in Adresse
+				
+				Adresse maxAdresse = max.getAdresseVonPerson();
+				maxAdresse.strasseUmbenennen("Neue Strasse");
+				
+				max.print();
+				maria.print();
+				
+				karla.getAdresseVonPerson().strasseUmbenennen("Karlas Neue Strasse");
+				
+				Person person1 = new Person("Test1", "Test", 
+						new Adresse("Teststr.", "Testort", 12, 12345));
+				Person person2 = new Person("Test2", "Test", 
+						new Adresse("Teststr.", "Testort", 12, 12345));
+				
+				person1.print();
+				person2.print();
+				person1.getAdresseVonPerson().strasseUmbenennen("Neue Teststr.");
+				person1.print();
+				person2.print();
+				
+				System.out.println("adresse vor method3() : " + wh.getAdresse());
+				method3(wh);
+				System.out.println("adresse nach method3() : " + wh.getAdresse());
+				
+				int nr = 4;
+				System.out.println("vor  test() : " + nr);
+				test(nr);
+				System.out.println("nach test() : " + nr);
+			
+			}
+			
+			public static void method3(Adresse adresse)
+			{
+				adresse.strasseUmbenennen("Teststrasse");
+			}
+			
+			
+			public static void test(int nr)
+			{
+				test1(nr);
+				nr++;
+				test1(nr);
+				
+			}
+			
+			public static void test1(int nr)
+			{
+				nr++;
+			}
+
+		}
+		```
+
+
+??? hint "Vorlesung Vererbung 01.12.2026"
+
+	=== "Vorlesung1201.java"
+		```java
+		package vorlesungen.vorlesung1201;
+
+		public class Vorlesung1201
+		{
+
+			public static void main(String[] args)
+			{
+				Viereck v1 = new Viereck(10, 20, 30, 40);
+				Viereck v2 = new Viereck(15, 20, 25, 30);
+				
+				v1.print();
+				v2.print();
+				
+				Rechteck r1 = new Rechteck(10, 15);
+				Rechteck r2 = new Rechteck(12, 13);
+				
+				r1.print();
+				r2.print();
+				
+				System.out.println(r1.flaecheninhalt());
+				System.out.println(r2.flaecheninhalt());
+				
+				//System.out.println(v1.flaecheninhalt());		// Fehler
+			}
+
+		}
+		```
+	=== "Viereck.java"
+		```java
+		package vorlesungen.vorlesung1201;
+
+		public class Viereck
+		{
+			protected int a;
+			protected int b;
+			protected int c;
+			protected int d;
+			
+			public Viereck(int a, int b, int c, int d)
+			{
+				this.a = a;
+				this.b = b;
+				this.c = c;
+				this.d = d;
+			}
+			
+			public int umfang()
+			{
+				return this.a + this.b + this.c + this.d;
+			}
+			
+			public void print()
+			{
+				System.out.println("[ a=" + this.a + ", b=" + this.b + ", c=" 
+						+ this.c + ", d=" + this.d + " ]");
+				System.out.println("Der Umfang des Vierecks betraegt " + this.umfang());
+			}
+		}
+		```
+	=== "Rechteck.java"
+		```java
+		package vorlesungen.vorlesung1201;
+
+		public class Rechteck extends Viereck
+		{
+			public Rechteck(int laenge, int breite)
+			{
+				super(laenge, breite, laenge, breite);
+			}
+			
+			public int flaecheninhalt()
+			{
+				return this.a * this.b;
+			}
+			
+			@Override
+			public void print()
+			{
+				System.out.println("[ a=" + this.a + ", b=" + this.b + ", c=" 
+						+ this.c + ", d=" + this.d + " ]");
+				System.out.println("Der Umfang des Rechtecks betraegt " + this.umfang());
+				System.out.println("Der Flaecheninhalt des Rechtecks ist " + this.flaecheninhalt());
+			}
 		}
 		```
