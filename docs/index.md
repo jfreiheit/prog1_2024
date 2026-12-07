@@ -1546,3 +1546,227 @@ Nachfolgend der vorläufige Wochenplan (wird eventuell angepasst).
 			}
 		}
 		```
+
+
+??? hint "Vorlesung Klassen und Objekte V (Methodenstack und Heap) 30.11.2026"
+
+	=== "Vorlesung1130.java"
+		```java
+		package vorlesungen.vorlesung1130;
+
+		import vorlesungen.vorlesung1116.Adresse;
+		import vorlesungen.vorlesung1124.Person;
+
+		public class Vorlesung1130
+		{
+
+
+			public static void main(String[] args)
+			{
+				Adresse wh = new Adresse("Wilhelminenhofstr.", "Berlin", 75, 12459);
+				
+				Person max = new Person("Max", "Muster", wh);
+				Person maria = new Person("Maria", "Muster", wh);
+				
+				Person karla = new Person("Karla", "Test", 
+						new Adresse("Karlas Strasse", "Berlin", 12, 12345));
+				
+				max.print();
+				maria.print();
+				karla.print();
+				
+				//wh.print();		// keine print()-Methode in Adresse
+				
+				Adresse maxAdresse = max.getAdresseVonPerson();
+				maxAdresse.strasseUmbenennen("Neue Strasse");
+				
+				max.print();
+				maria.print();
+				
+				karla.getAdresseVonPerson().strasseUmbenennen("Karlas Neue Strasse");
+				
+				Person person1 = new Person("Test1", "Test", 
+						new Adresse("Teststr.", "Testort", 12, 12345));
+				Person person2 = new Person("Test2", "Test", 
+						new Adresse("Teststr.", "Testort", 12, 12345));
+				
+				person1.print();
+				person2.print();
+				person1.getAdresseVonPerson().strasseUmbenennen("Neue Teststr.");
+				person1.print();
+				person2.print();
+				
+				System.out.println("adresse vor method3() : " + wh.getAdresse());
+				method3(wh);
+				System.out.println("adresse nach method3() : " + wh.getAdresse());
+				
+				int nr = 4;
+				System.out.println("vor  test() : " + nr);
+				test(nr);
+				System.out.println("nach test() : " + nr);
+			
+			}
+			
+			public static void method3(Adresse adresse)
+			{
+				adresse.strasseUmbenennen("Teststrasse");
+			}
+			
+			
+			public static void test(int nr)
+			{
+				test1(nr);
+				nr++;
+				test1(nr);
+				
+			}
+			
+			public static void test1(int nr)
+			{
+				nr++;
+			}
+
+		}
+		```
+
+
+??? hint "Vorlesung Vererbung (Polymorphie) 07.12.2026"
+
+	=== "Vorlesung1207.java"
+		```java
+		package vorlesungen.vorlesung1207;
+
+		import vorlesungen.vorlesung1201.Rechteck;
+		import vorlesungen.vorlesung1201.Viereck;
+
+		public class Vorlesung1207
+		{
+			
+			public static void printInfo(Viereck v)
+			{
+				v.print();
+			}
+
+			public static void main(String[] args)
+			{
+				Viereck v1 = new Viereck(4,5,6,7);
+				Viereck v2 = new Viereck(10, 20, 30, 40);
+				
+				v1.print();
+				v2.print();
+				
+				Rechteck r1 = new Rechteck(15, 25);
+				Rechteck r2 = new Rechteck(11, 12);
+				
+				System.out.println(r1.flaecheninhalt());
+				
+				r1.print();
+				r2.print();
+				
+				Quadrat q1 = new Quadrat(15);
+				Quadrat q2 = new Quadrat(25);
+				
+				q1.print();
+				q2.print();
+				
+				Viereck v3 = new Rechteck(15, 25);
+				Viereck v4 = new Quadrat(13);
+				// System.out.println(v3.flaecheninhalt());	// Fehler existiert nicht in Viereck
+
+				v3.print();		// ausgefuehrt wird print() aus Rechteck
+				v4.print();		// ausgefuehrt wird print() aus Quadrat
+				
+				if(v4 instanceof Viereck)
+				{
+					System.out.println("v4 ist ein Viereck");
+				}
+				else
+				{
+					System.out.println("v4 ist kein Viereck");
+				}
+				
+				if(v4 instanceof Rechteck)
+				{
+					System.out.println("v4 ist ein Rechteck");
+				}
+				else
+				{
+					System.out.println("v4 ist kein Rechteck");
+				}
+				
+				
+				if(v4 instanceof Quadrat)
+				{
+					System.out.println("v4 ist ein Quadrat");
+				}
+				else
+				{
+					System.out.println("v4 ist kein Quadrat");
+				}
+				
+				v4 = new Viereck(23, 24, 25, 26);
+				//v4 = null;
+				v4.print();		// ausgefuehrt wird print() aus Viereck
+				
+				if(v4 instanceof Viereck)
+				{
+					System.out.println("v4 ist ein Viereck");
+				}
+				else
+				{
+					System.out.println("v4 ist kein Viereck");
+				}
+				
+				if(v4 instanceof Rechteck)
+				{
+					System.out.println("v4 ist ein Rechteck");
+				}
+				else
+				{
+					System.out.println("v4 ist kein Rechteck");
+				}
+				
+				
+				if(v4 instanceof Quadrat)
+				{
+					System.out.println("v4 ist ein Quadrat");
+				}
+				else
+				{
+					System.out.println("v4 ist kein Quadrat");
+				}
+				
+				printInfo(v1);
+				printInfo(r1);
+				printInfo(q1);
+				
+			}
+
+		}
+
+		```
+	=== "Quadrat.java"
+		```java
+		package vorlesungen.vorlesung1207;
+
+		import vorlesungen.vorlesung1201.Rechteck;
+
+		public class Quadrat extends Rechteck
+		{
+			public Quadrat(int seite)
+			{
+				super(seite, seite);	// Aufruf des Konstruktors von Rechteck
+			}
+			
+			@Override
+			public void print()
+			{
+				System.out.println("[ a=" + this.a + ", b=" + this.b + ", c=" 
+						+ this.c + ", d=" + this.d + " ]");
+				System.out.println("Der Umfang des Quadrats betraegt " + this.umfang());
+				System.out.println("Der Flaecheninhalt des Quadrats ist " + this.flaecheninhalt());
+				System.out.println();
+			}
+		}
+
+		```
