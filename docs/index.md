@@ -1770,3 +1770,154 @@ Nachfolgend der vorläufige Wochenplan (wird eventuell angepasst).
 		}
 
 		```
+
+
+??? hint "Vorlesung Vererbung (Object) 14.12.2026"
+
+	=== "Vorlesung1214.java"
+		```java
+		package vorlesungen.vorlesung1214;
+
+		import vorlesungen.vorlesung1201.Rechteck;
+		import vorlesungen.vorlesung1201.Viereck;
+		import vorlesungen.vorlesung1207.Quadrat;
+
+		public class Vorlesung1214
+		{
+
+			public static void main(String[] args)
+			{
+				Viereck v1 = new Viereck(10,20,30,40);
+				Viereck v2 = new Rechteck(15, 17);
+				Viereck v3 = new Quadrat(25);
+
+				
+				System.out.println(v1.getClass());
+				System.out.println(v2.getClass());
+				System.out.println(v3.getClass());
+				
+				if(v3 instanceof Quadrat)
+				{
+					System.out.println("v3 ist vom Laufzeittyp Quadrat");
+				}
+				else
+				{
+					System.out.println("v3 ist nicht vom Laufzeittyp Quadrat");
+				}
+				if(v3 instanceof Rechteck)
+				{
+					System.out.println("v3 ist vom Laufzeittyp Rechteck");
+				}
+				else
+				{
+					System.out.println("v3 ist nicht vom Laufzeittyp Rechteck");
+				}
+				if(v3 instanceof Viereck)
+				{
+					System.out.println("v3 ist vom Laufzeittyp Viereck");
+				}
+				else
+				{
+					System.out.println("v3 ist nicht vom Laufzeittyp Viereck");
+				}
+				if(v3 instanceof Object)
+				{
+					System.out.println("v3 ist vom Laufzeittyp Object");
+				}
+				else
+				{
+					System.out.println("v3 ist nicht vom Laufzeittyp Object");
+				}
+				
+				System.out.println(v1.toString()); // println(String)
+				System.out.println(v2.toString());
+				System.out.println(v3.toString());
+				
+				
+				Object o1 = new Quadrat(12);
+				System.out.println(o1.toString());
+				
+				System.out.println(v1);				// println(Object o) --> println(o.toString()) 
+				System.out.println(v2);
+				System.out.println(v3);
+				
+				Viereck v4 = new Rechteck(10,12);
+				Viereck v5 = new Rechteck(10,12);
+				
+				
+				// Referenzvergleich == 
+				System.out.println(v4 == v5); // false --> 2 Objekte
+				
+				Viereck v6 = v5;
+				System.out.println(v5 == v6); // true --> zeigen auf dasselbe Objekt
+				
+				Viereck v7 = null;
+				System.out.println(v7 == null);  // true
+				System.out.println(v7 != null);  // false
+				
+				// Objektgleichheit equals()
+				System.out.println(v4.equals(v5));	// true (eigene Implementierung in Viereck)
+			}
+
+		}
+		```
+	=== "Viereck.java"
+		```java
+		package vorlesungen.vorlesung1201;
+
+		public class Viereck
+		{
+			protected int a;
+			protected int b;
+			protected int c;
+			protected int d;
+			
+			public Viereck(int a, int b, int c, int d)
+			{
+				this.a = a;
+				this.b = b;
+				this.c = c;
+				this.d = d;
+			}
+
+			
+			public int umfang()
+			{
+				return this.a + this.b + this.c + this.d;
+			}
+			
+			@Override
+			public String toString()
+			{
+				return "[ a=" + this.a + ", b=" + this.b + ", c=" 
+						+ this.c + ", d=" + this.d + " ]";
+			}
+			
+			@Override
+			public boolean equals(Object o)
+			{
+				if(o == null) return false;
+				if(this == o) return true;
+				if(this.getClass() != o.getClass()) return false;
+				
+				// o ist nicht null --> o zeigt auf ein Objekt
+				// o zeigt nicht auf dasselbe Objekt wie this
+				// o zeigt auf ein Objekt vom Typ Viereck
+				
+				Viereck other = (Viereck)o;		// o und other zeigen auf dasselbe Objekt
+				
+				return this.a == other.a && 
+					   this.b == other.b && 
+					   this.c == other.c && 
+					   this.d == other.d;
+			}
+			
+			public void print()
+			{
+				System.out.println(this.toString());
+				System.out.println("Der Umfang des Vierecks betraegt " + this.umfang());
+				System.out.println();
+			}
+		}
+
+		```
