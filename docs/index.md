@@ -1921,3 +1921,128 @@ Nachfolgend der vorläufige Wochenplan (wird eventuell angepasst).
 		}
 
 		```
+
+
+
+??? hint "Vorlesung Arrays I 15.12.2026"
+
+	=== "Vorlesung1215.java"
+		```java
+		package vorlesungen.vorlesung1215;
+
+		import java.util.Random;
+
+		import vorlesungen.vorlesung1201.Rechteck;
+		import vorlesungen.vorlesung1201.Viereck;
+		import vorlesungen.vorlesung1207.Quadrat;
+
+		public class Vorlesung1215
+		{
+
+			public static void main(String[] args)
+			{
+				Viereck v1 = new Viereck(10,20,30,40);
+				Viereck v2 = new Rechteck(15, 17);
+				Viereck v3 = new Quadrat(25);
+				Viereck v4 = new Viereck(10,20,30,40);
+				Viereck v5 = v4;
+				
+				System.out.println(v1.hashCode());
+				System.out.println(v2.hashCode());
+				System.out.println(v3.hashCode());
+				System.out.println(v4.hashCode());
+				System.out.println(v5.hashCode());
+				
+				System.out.printf("%n%n------------- Arrays ------------------%n%n");
+				
+				int a1 = 1;
+				int a2 = 2;
+				int a3 = 3;
+				int summe = a1 + a2 + a3;
+				
+				int[] numbers = new int[5];		// 5 Variablen vom Typ int
+				numbers[0] = 0;					// Variable mit Wertzuweisung
+				numbers[1] = 1;
+				numbers[2] = 4;
+				numbers[3] = 9;
+				numbers[4] = 16;
+				
+				int[] squares = new int[100];
+				// Schreiben --> Wertzuweisung 
+				for(int index = 0; index < 100; index++)
+				{
+					squares[index] = (index * index);
+				}
+				
+				// Lesen
+				for(int index = 0; index < 100; index++)
+				{
+					System.out.print(squares[index] + " ");
+				}
+				System.out.println();
+				
+				for(int index = 0; index < 5; index++)
+				{
+					System.out.println(numbers[index]);
+				}
+				
+				Viereck[] vierecke = new Viereck[7];
+				vierecke[0] = new Viereck(10, 20, 30 , 40);
+				vierecke[1] = new Viereck(11, 20, 30 , 40);
+				vierecke[2] = new Viereck(12, 20, 30 , 40);
+				vierecke[3] = new Viereck(13, 20, 30 , 40);
+				vierecke[4] = new Viereck(14, 20, 30 , 40);
+				vierecke[5] = new Viereck(15, 20, 30 , 40);
+				vierecke[6] = new Quadrat(25);
+				
+				for(int index = 0; index < vierecke.length; index++ )
+				{
+					vierecke[index].print();
+				}
+				
+				int[] zufallszahlen = new int[50];
+				
+				Random r = new Random();
+				for(int index = zufallszahlen.length-1; index >= 0; index--)
+				{
+					zufallszahlen[index] = r.nextInt(-99,100);
+					System.out.println(index + " : " + zufallszahlen[index]);
+				}
+				
+				double[] zahlen = new double[30];
+				for(int index = 0; index < zahlen.length; index++)
+				{
+					zahlen[index] = r.nextDouble(1.0);
+					System.out.printf("%2d : %.5f %n", index, zahlen[index]);
+				}
+				
+				String[] satz = new String[4];
+				satz[0] = "Das";
+				satz[1] = "ist";
+				satz[2] = "ein";
+				satz[3] = "Satz";
+				for(int index = 0; index < satz.length; index++)
+				{
+					/*
+					if(index < satz.length - 1)
+					{
+						System.out.print(satz[index] + " ");
+					}
+					else
+					{
+						System.out.println(satz[index] + ".");
+					}
+					*/
+					if(index == satz.length - 1)
+					{
+						System.out.println(satz[index] + ".");
+					}
+					else
+					{
+						System.out.print(satz[index] + " ");
+					}
+				}
+				
+			}
+		}
+		```
