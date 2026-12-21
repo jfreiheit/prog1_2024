@@ -1576,6 +1576,9 @@ Nächste Woche geht es mit Arrays weiter!</p>
 </span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Das heißt, wir rufen die Methode <code>getMaximum()</code> für ein Array nur dann auf, wenn wir wissen, dass dieses Array nicht leer ist. Dann arbeitet unsere Methode nämlich korrekt - und nur dann.</p>
+<p>In der folgenden interaktiven Darstellung können Sie <code>getMaximum()</code> Schritt für Schritt durchgehen. Vergleichen Sie beide Versionen (Initialisierung mit <code>0</code> bzw. mit <code>a[0]</code>) jeweils mit positiven Werten, mit ausschließlich negativen Werten und mit einem leeren Array (<code>length = 0</code>).</p>
+<iframe src="../files/array-maximum.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Maximum eines Arrays ermitteln"></iframe>
+
 <h4 id="zwei-arrays-auf-gleichheit-prufen">Zwei Arrays auf Gleichheit prüfen<a class="headerlink" href="#zwei-arrays-auf-gleichheit-prufen" title="Permanent link">&para;</a></h4>
 <p>Wir wollen eine Methode schreiben, die überprüft, ob 2 Arrays gleich sind - also vollständig gleiche Werte enthalten. Z.B. sollen diese Arrays gleich sein:</p>
 <p><div class="language-java highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">arr1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="p">};</span>
@@ -1786,6 +1789,9 @@ aber
 <p>erzeugt dann z.B. eine solche Ausgabe (bei Ihnen natürlich anders - sind ja Zufallszahlen):</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-46-1"><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a><span class="o">[</span><span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="m">7</span>,<span class="w"> </span><span class="m">5</span>,<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="m">3</span>,<span class="w"> </span><span class="m">19</span>,<span class="w"> </span><span class="m">8</span>,<span class="w"> </span><span class="m">6</span>,<span class="w"> </span><span class="m">18</span><span class="w"> </span><span class="o">]</span>
 </span></code></pre></div>
+<p>In der folgenden interaktiven Darstellung können Sie beide Versionen von <code>createAndFillArray()</code> Schritt für Schritt durchgehen: mit <code>r.nextInt()</code> und mit <code>r.nextInt(bound)</code> für <code>bound = 100</code>. Sie sehen dabei, welche Zeile gerade ausgeführt wird, welche Werte die Variablen haben und wie das Array nach und nach befüllt wird. Mit einem festgelegten Seed (z.B. <code>new Random(42)</code>) erhalten Sie dieselben Zahlen wie in einem echten Java-Programm.</p>
+<iframe src="../files/array-zufallszahlen.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Array mit Zufallszahlen befüllen"></iframe>
+
 <h4 id="array-kopieren">Array kopieren<a class="headerlink" href="#array-kopieren" title="Permanent link">&para;</a></h4>
 <p>Wir erstellen eine Methode, der ein Array als Parameter übergeben wird und die davon eine Kopie erstellt und diese Kopie zurückgibt. </p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-47-1"> 1</a></span>
@@ -1991,6 +1997,9 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 <li>in Zeile <code>11</code> geben wir den Wert von <code>found</code> zurück</li>
 </ul>
 <p>Beachten Sie, dass es wichtig ist, dass <code>found</code> initial den Wert <code>false</code> bekommt und dass die Schleife sofort verlassen wird, sobald wir das Element gefunden haben (Schleifen bedingung <code>&amp;&amp; !found</code>). </p>
+<p>In der folgenden interaktiven Darstellung können Sie <code>contains()</code> Schritt für Schritt durchgehen. Probieren Sie ein Element aus, das enthalten ist, und eines, das nicht enthalten ist, und achten Sie auf die Anzahl der Vergleiche. Schalten Sie auch einmal <code>&amp;&amp; !found</code> in der Schleifenbedingung ab.</p>
+<iframe src="../files/array-contains.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Suchen in Arrays mit contains()"></iframe>
+
 <hr />
 <p>Wir bleiben bei der Suche in unsortierten Arrays. Jetzt soll unsere Methode aber den Index zurückgeben, an dem das Element im Array enthalten ist. Wir wissen, dass der Index nur Werte zwischen <code>0</code> und <code>array.length-1</code> annehmen kann, also nur positive Werte. Wenn das Element nicht im Array enthalten ist, dann geben wir eine <code>-1</code> zurück. Hierbei sind zwei Sachen zu beachten:</p>
 <ul>
@@ -2055,6 +2064,9 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 <li>Der letzte. Man könnte beim ersten Finden des Elementes die Schleife sofort verlassen (aber nicht <code>break;</code> verwenden!)</li>
 </ul>
 </details>
+<p>In der folgenden interaktiven Darstellung können Sie <code>getIndex()</code> Schritt für Schritt durchgehen. Probieren Sie ein Element aus, das einmal, mehrfach oder gar nicht im Array vorkommt, und beobachten Sie, wie sich <code>indexAtElement</code> verändert.</p>
+<iframe src="../files/array-getindex.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Suchen in Arrays mit getIndex()"></iframe>
+
 <hr />
 <h5 id="suche-in-sortierten-arrays">Suche in sortierten Arrays<a class="headerlink" href="#suche-in-sortierten-arrays" title="Permanent link">&para;</a></h5>
 <p>In sortierten Arrays sucht es sich etwas schneller nach einem <code>element</code>. Dafür gibt es zwei Gründe:</p>
@@ -2085,6 +2097,9 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 </span><span id="__span-61-17"><a id="__codelineno-61-17" name="__codelineno-61-17" href="#__codelineno-61-17"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Im Vergleich zur <code>contains()</code>-Methode für unsortierte Arrays haben wir einen weiteren "Schalter" hinzugefügt, <code>greater</code>. Damit haben wir auch die Bedingung in der <code>for</code>-Schleife erweitert (<code>&amp;&amp; !greater</code>). Sollten wir das <code>element</code> noch nicht gefunden haben, der Wert <code>aSorted[index]</code> aber größer als <code>element</code> sein (Zeile <code>11</code>), setzen wir <code>greater</code> auf <code>true</code> und die Schleife wird verlassen. </p>
+<p>In der folgenden interaktiven Darstellung können Sie <code>containsSorted()</code> Schritt für Schritt durchgehen, zunächst mit dem Array von oben und der gesuchten <code>10</code>. Vergleichen Sie die Anzahl der Schleifendurchläufe mit der von <code>contains()</code> für unsortierte Arrays.</p>
+<iframe src="../files/array-contains-sorted.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Sequentielle Suche in sortierten Arrays"></iframe>
+
 <details class="question">
 <summary>Funktioniert die <code>contains()</code>-Methode, die wir für unsortierte Arrays implementiert haben, auch für sortierte Arrays?</summary>
 <ul>
@@ -2143,7 +2158,8 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 <li>wir beginnen mit <code>lo=0</code>, <code>hi=14</code> und also <code>mid=7</code>. Der Wert im Index <code>7</code> ist <code>34</code> und somit kleiner als die gesuchte <code>42</code> &rarr; wir suchen rechts weiter</li>
 <li><code>lo=8</code>, <code>hi=14</code> und also <code>mid=11</code>. Der Wert im Index <code>11</code> ist <code>46</code> und somit größer als die gesuchte <code>42</code> &rarr; wir suchen links weiter</li>
 <li><code>lo=8</code>, <code>hi=10</code> und also <code>mid=9</code>. Der Wert im Index <code>9</code> ist <code>41</code> und somit kleiner als die gesuchte <code>42</code> &rarr; wir suchen rechts weiter</li>
-<li><code>lo=10</code>, <code>hi=10</code> und also <code>mid=10</code>. Der Wert im Index <code>10</code> ist <code>46</code> &rarr; nicht gefunden (<code>hi</code> und <code>lo</code> haben den gleichen Wert &rarr; zu Ende)</li>
+<li><code>lo=10</code>, <code>hi=10</code> und also <code>mid=10</code>. Der Wert im Index <code>10</code> ist <code>43</code> und somit größer als die gesuchte <code>42</code> &rarr; wir suchen links weiter, also <code>hi=9</code></li>
+<li>jetzt ist <code>lo=10</code> größer als <code>hi=9</code> &rarr; der Suchraum ist leer, die Suche ist zu Ende: <code>42</code> ist nicht enthalten</li>
 </ol>
 </details>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-63-1"> 1</a></span>
@@ -2212,6 +2228,9 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 <li>wenn rechts weiter gesucht wird (Bedingung in Zeile <code>15</code> ist <code>false</code>), dann  wird <code>lo</code> neu gesetzt und die Schleifenbedingung erneut geprüft</li>
 <li>zurückgegeben (Zeile <code>25</code>)  wird <code>true</code>, wenn das <code>element</code> gefunden wurde (Zeilen <code>9-12</code>oder <code>false</code>, wenn es nicht gefunden wurde - initialer Wert von <code>found</code>)</li>
 </ul>
+<p>In der folgenden interaktiven Darstellung können Sie die binäre Suche Schritt für Schritt durchgehen. Sie verwendet das Array aus dem Bild oben; die Suche nach <code>25</code>, <code>41</code> und <code>42</code> können Sie direkt auswählen. Achten Sie darauf, wie sich <code>lo</code>, <code>mid</code> und <code>hi</code> in jedem Schritt verändern.</p>
+<iframe src="../files/array-binaersuche.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Binäre Suche"></iframe>
+
 <details class="question">
 <summary>Implementieren Sie eine <code>getIndexBinarySearch()</code>-Methode unter Verwendung des Prinzips der binären Suche!</summary>
 <div class="language-java highlight"><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getIndexBinarySearch</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">aSorted</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">element</span><span class="p">)</span>
@@ -2356,6 +2375,9 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 </ul>
 <p>Es geschieht also folgendes:</p>
 <p><img alt="unsortiert" src="../files/35_array.png" /></p>
+<p>In der folgenden interaktiven Darstellung können Sie <code>append()</code> Schritt für Schritt durchgehen, zunächst mit dem Array aus der Abbildung und dem Wert <code>13</code>.</p>
+<iframe src="../files/array-einfuegen.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Einfügen in ein unsortiertes Array"></iframe>
+
 <p>Wir merken uns also: das Einfügen in ein unsortiertes Array ist in Wirklichkeit ein Anhängen des Elementes an ein unsortiertes Array. Dazu muss ein neues Array erzeugt werden, das um <code>1</code> länger ist als das Array, an das angehängt werden soll. </p>
 <h4 id="einfugen-in-ein-sortiertes-array">Einfügen in ein sortiertes Array<a class="headerlink" href="#einfugen-in-ein-sortiertes-array" title="Permanent link">&para;</a></h4>
 <p>Das Einfügen in ein sortiertes Array ist deutlich komplizierter, denn das einzufügende Element muss korrekt, d.h. an die richtige Stelle entsprechend der Sortierung, eingefügt werden. Angenommen, wir haben folgende Ausgangsposition:</p>
@@ -2419,6 +2441,9 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 <li>in Zeile <code>12</code> wird <code>element</code> in <code>b</code> eingefügt</li>
 <li>in Zeilen <code>15-20</code> kopieren wir die restlichen Werte aus <code>a</code> nach <code>b</code></li>
 </ul>
+<p>In der folgenden interaktiven Darstellung können Sie <code>insertIntoSortedArray()</code> Schritt für Schritt durchgehen, mit dem Array aus der Abbildung. Neben der <code>13</code> können Sie auch die <code>0</code> und die <code>27</code> aus den folgenden Fragen auswählen.</p>
+<iframe src="../files/array-einfuegen.html#sortiert" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Einfügen in ein sortiertes Array"></iframe>
+
 <details class="question">
 <summary>Spielen Sie den Fall durch, dass eine <code>0</code> in das Beispiel-Array aus der Abbildung eingefügt werden soll!</summary>
 <ul>

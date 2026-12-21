@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodenstack und Heap</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Ein Java-Programm wird Schritt für Schritt ausgeführt. Man sieht, wie Methodeninstanzen mit ihren lokalen Variablen auf den Stack gelegt und wieder entfernt werden, wie Objekte im Heap entstehen, wie Referenzen als Pfeile auf Objekte zeigen und wann ein Objekt von der Garbage Collection entfernt wird.">
+<link rel="stylesheet" href="viz/viz.css">
+</head>
+<body>
+
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="mem" class="mem"></div>
+
+<div class="con"><p class="memh">Konsole</p><div class="out" id="out"></div></div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,machine}=Viz;
+
+const SC={
+/* ---------------------------------------------------------------- */
+abarbeitung:{
+  title:'Abarbeitung von Methoden im Stack',
+  lead:'Bei jedem Methodenaufruf wird eine <b>Methodeninstanz</b> mit ihren Parametern und lokalen Variablen oben auf den Stack gelegt. Ist die Methode zu Ende, wird sie samt ihrer Variablen wieder entfernt. Sichtbar sind immer nur die Variablen der obersten Methodeninstanz.',
+  heap:false,
+  code:[
+'public class Methodenstack',
+'{',
+'\tpublic static void a(int vaa)',
+'\t{',
+'\t\tint vab = 1;',
+'\t\tSystem.out.println("+--a()   --> va  = " + vaa + " vb  = " + vab);',
+'\t\tb(vaa, vab);',
+'\t}',
+'\t',
+'\tpublic static void b(int vba, int vbb)',
+'\t{',
+'\t\tSystem.out.println("+----b() --> vba = " + vba + " vbb = " + vbb);',
+'\t\tSystem.out.println();',
+'\t}',
+'\t',
+'\tpublic static void main(String[] args)',
+'\t{',
+'\t\tfor(int va=0; va<3; va++)',
+'\t\t{',
+'\t\t\tSystem.out.println("main()   --> va  = " + va);',
+'\t\t\ta(va);',
+'\t\t}',
+'\t}',
+'}'],
+  build(M){
+    M.step(15,'Programmstart','Das Programm startet mit <code>main()</code>. Eine Methodeninstanz von <code>main()</code> wird auf den Stack gelegt.',()=>M.call('main()'));
+    for(let va=0;va<3;va++){
+      M.step(17,va?'va++ und Bedingung':'Schleifenstart',
+        (va?'Zurück in <code>main()</code>: Die Methodeninstanz von <code>a()</code> wird mit <code>vaa</code> und <code>vab</code> vom Stack <b>gelöscht</b>. <code>va++</code>: va wird '+va+'. '
+           :'<code>int va=0</code>: Die lokale Variable <code>va</code> entsteht in der Methodeninstanz von <code>main()</code>. ')+`Prüfe <code>${va}&lt;3</code> → <b>true</b>.`,
+        ()=>{if(va)M.pop();M.set('va',va)});
+      M.step(19,'Ausgabe',`<code>main()</code> gibt den Wert von <code>va</code> aus: ${va}.`,()=>M.print(`main()   --> va  = ${va}\n`));
+      M.step([20,2],'Aufruf a(va)',`<code>a(va)</code> wird aufgerufen. Eine neue Methodeninstanz von <code>a()</code> kommt oben auf den Stack. Der Parameter <code>vaa</code> bekommt eine <b>Kopie</b> des Wertes von <code>va</code>, also ${va}. <code>main()</code> wartet, bis <code>a()</code> fertig ist.`,()=>M.call('a()',[['vaa',va]]));
+      M.step(4,'Lokale Variable','<code>int vab = 1</code>: Die lokale Variable <code>vab</code> entsteht in der Methodeninstanz von <code>a()</code>.',()=>M.set('vab',1));
+      M.step(5,'Ausgabe','<code>a()</code> gibt <code>vaa</code> und <code>vab</code> aus.',()=>M.print(`+--a()   --> va  = ${va} vb  = 1\n`));
+      M.step([6,9],'Aufruf b(vaa, vab)',`<code>b(vaa, vab)</code> wird aufgerufen. <code>vba</code> bekommt eine Kopie von <code>vaa</code> (${va}), <code>vbb</code> eine Kopie von <code>vab</code> (1). Jetzt liegen drei Methodeninstanzen auf dem Stack. Sichtbar sind nur die Variablen von <code>b()</code>.`,()=>M.call('b()',[['vba',va],['vbb',1]]));
+      M.step(11,'Ausgabe','<code>b()</code> gibt <code>vba</code> und <code>vbb</code> aus.',()=>M.print(`+----b() --> vba = ${va} vbb = 1\n`));
+      M.step(12,'Leerzeile','<code>System.out.println()</code> gibt eine leere Zeile aus.',()=>M.print('\n'));
+      M.step(13,'b() endet','<code>b()</code> ist zu Ende. Ein <code>return</code> ist nicht nötig, die schließende Klammer genügt.',()=>M.end());
+      M.step([6,7],'Zurück in a()','Die Methodeninstanz von <code>b()</code> wird vom Stack <b>gelöscht</b>, mit ihr <code>vba</code> und <code>vbb</code>. In <code>a()</code> folgt nach dem Aufruf keine Anweisung mehr: Auch <code>a()</code> ist zu Ende.',()=>{M.pop();M.end()});
+    }
+    M.step(17,'Schleifenende','Zurück in <code>main()</code>: Die Methodeninstanz von <code>a()</code> wird gelöscht. <code>va++</code>: va wird 3. Prüfe <code>3&lt;3</code> → <b>false</b>. Die Schleife endet.',()=>{M.pop();M.set('va',3)});
+    M.step(22,'main() endet','<code>va</code> wurde in der <code>for</code>-Schleife deklariert und existiert nach der Schleife nicht mehr. Danach ist auch <code>main()</code> zu Ende.',()=>{M.del('va');M.end()});
+    M.step(-1,'Programmende','Die Methodeninstanz von <code>main()</code> wird vom Stack gelöscht. Der Stack ist leer, das Programm ist beendet. <code>vaa</code>, <code>vab</code>, <code>vba</code> und <code>vbb</code> wurden jeweils dreimal erzeugt und dreimal gelöscht.',()=>M.pop());
+  }
+},
+/* ---------------------------------------------------------------- */
+referenzen:{
+  title:'Werte- und Referenztypen',
+  lead:'Eine Variable eines Wertetyps enthält den Wert selbst. Eine Variable eines Referenztyps enthält nur eine <b>Referenz</b> (Pfeil) auf ein Objekt im Heap. Bei <code>=</code> wird deshalb einmal der Wert und einmal die Referenz kopiert.',
+  code:[
+'public static void main(String[] args)',
+'{',
+'\tint a = 5;',
+'\tint b = a;',
+'\tb = 4;',
+'\tSystem.out.println(a);',
+'',
+'\tPoint p1 = new Point(3,4);',
+'\tPoint p2 = p1;',
+'\tp2.translate(1,2);',
+'\tSystem.out.println(p1.getX());',
+'}'],
+  types:['Point'],
+  build(M){
+    M.step(0,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step(2,'Wertetyp','<code>a</code> ist vom Wertetyp <code>int</code>. Die Variable enthält direkt den Wert <b>5</b>.',()=>M.set('a',5));
+    M.step(3,'Wert kopieren','<code>b = a</code> kopiert den <b>Wert</b>. <code>a</code> und <code>b</code> haben jetzt jeweils ihren eigenen Wert 5.',()=>M.set('b',5));
+    M.step(4,'Nur b ändert sich','<code>b = 4</code> ändert nur <code>b</code>. Der Wert von <code>a</code> bleibt 5, denn beide Werte sind unabhängig voneinander.',()=>M.set('b',4));
+    M.step(5,'Ausgabe','Ausgegeben wird <b>5</b>.',()=>M.print('5\n'));
+    M.step(7,'Objekt erzeugen','<code>new Point(3,4)</code> erzeugt ein Objekt im <b>Heap</b> mit den Objektvariablen <code>x = 3</code> und <code>y = 4</code>. <code>p1</code> enthält nicht das Objekt, sondern eine <b>Referenz</b> darauf.',()=>M.set('p1',M.obj('Point',{x:3,y:4})));
+    M.step(8,'Referenz kopieren','<code>p2 = p1</code> kopiert die <b>Referenz</b>, nicht das Objekt. Es gibt weiterhin genau <b>ein</b> Objekt, aber zwei Referenzen darauf.',()=>M.set('p2',M.get('p1')));
+    M.step(9,'Objekt ändern','<code>p2.translate(1,2)</code> verändert das Objekt, auf das <code>p2</code> zeigt: <code>x</code> wird 4, <code>y</code> wird 6. Es ist dasselbe Objekt, auf das auch <code>p1</code> zeigt.',()=>{const r=M.get('p2');M.field(r,'x',4);M.field(r,'y',6)});
+    M.step(10,'Ausgabe','<code>p1.getX()</code> liefert den <code>x</code>-Wert des einen Objekts: <b>4</b>. Es ist egal, ob man über <code>p1</code> oder <code>p2</code> zugreift.',()=>M.print('4\n'));
+    M.step(11,'Ende','<code>main()</code> ist zu Ende.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+swap:{
+  title:'Referenz als Parameter: <code>swap()</code>',
+  lead:'Beim Aufruf <code>swap(a1, 0, 1)</code> wird die <b>Referenz</b> auf das Array kopiert. <code>arr</code> in <code>swap()</code> und <code>a1</code> in <code>main()</code> zeigen dann auf <b>dasselbe</b> Array. Änderungen über <code>arr</code> sind deshalb auch über <code>a1</code> sichtbar.',
+  code:[
+'public static void swap(int[] arr, int index1, int index2)',
+'{',
+'\tif(index1 >=0 && index1<arr.length && index2 >= 0 && index2<arr.length)',
+'\t{',
+'\t\tint tmp = arr[index1];',
+'\t\tarr[index1] = arr[index2];',
+'\t\tarr[index2] = tmp;',
+'\t}',
+'}',
+'',
+'public static void main(String[] args)',
+'{',
+'\tint[] a1 = { 1, 2, 3, 4, 5 };',
+'\tswap(a1, 0, 1);\t\t\t// Uebergabe der Referenz auf das Array',
+'\tfor(int i=0; i<a1.length; i++)',
+'\t{',
+'\t\tSystem.out.print(a1[i] + " ");',
+'\t}',
+'}'],
+  build(M){
+    M.step(10,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step(12,'Array erzeugen','Das Array <code>{ 1, 2, 3, 4, 5 }</code> ist ein <b>Objekt</b> im Heap. <code>a1</code> enthält eine Referenz darauf.',()=>M.set('a1',M.arr('int[]',[1,2,3,4,5])));
+    M.step([13,0],'Aufruf swap(a1, 0, 1)','Eine Methodeninstanz von <code>swap()</code> kommt auf den Stack. <code>arr</code> bekommt eine <b>Kopie der Referenz</b> aus <code>a1</code>: Zwei Referenzen, aber nur <b>ein</b> Array. <code>index1</code> und <code>index2</code> bekommen die Werte 0 und 1.',()=>M.call('swap()',[['arr',M.get('a1')],['index1',0],['index2',1]]));
+    M.step(2,'Indizes prüfen','Beide Indizes liegen zwischen 0 und <code>arr.length-1</code> = 4.',null,{cond:'index1 &gt;= 0 → 0 &gt;= 0 → true<br>index1 &lt; arr.length → 0 &lt; 5 → true<br>index2 &gt;= 0 → 1 &gt;= 0 → true<br>index2 &lt; arr.length → 1 &lt; 5 → true<br>→ <b>true</b>'});
+    M.step(4,'Zwischenspeichern','<code>tmp</code> merkt sich <code>arr[0]</code>, also <b>1</b>.',()=>M.set('tmp',1));
+    M.step(5,'Überschreiben','<code>arr[0] = arr[1]</code>: An Index 0 steht jetzt <b>2</b>. Ohne <code>tmp</code> wäre die 1 jetzt verloren.',()=>M.field(M.get('arr'),0,2));
+    M.step(6,'Tausch fertig','<code>arr[1] = tmp</code>: An Index 1 steht jetzt <b>1</b>. Die Werte sind getauscht.',()=>M.field(M.get('arr'),1,1));
+    M.step(8,'swap() endet','<code>swap()</code> ist zu Ende.',()=>M.end());
+    M.step(13,'Zurück in main()','Die Methodeninstanz von <code>swap()</code> wird gelöscht, mit ihr <code>arr</code>, <code>index1</code>, <code>index2</code> und <code>tmp</code>. Das Array bleibt erhalten, denn <code>a1</code> zeigt noch darauf. Und es ist <b>verändert</b>.',()=>M.pop());
+    const a=[2,1,3,4,5];
+    for(let i=0;i<5;i++)M.step(i?14:14,`Ausgabe a1[${i}]`,`${i?`<code>i++</code>: i wird ${i}. `:'<code>int i=0</code>. '}Prüfe <code>${i}&lt;5</code> → <b>true</b>. <code>print</code> gibt <code>a1[${i}]</code> = ${a[i]} und ein Leerzeichen aus, ohne Zeilenumbruch.`,()=>{M.set('i',i);M.print(a[i]+' ')},{line:[14,16]});
+    M.step(14,'Schleifenende','<code>i++</code>: i wird 5. Prüfe <code>5&lt;5</code> → <b>false</b>. Die Schleife endet, <code>i</code> existiert danach nicht mehr.',()=>M.set('i',5));
+    M.step(18,'Ende','<code>main()</code> ist zu Ende. Die Methode <code>swap()</code> hat das Array von <code>main()</code> verändert, obwohl sie keinen Rückgabewert hat.',()=>{M.del('i');M.end()});
+  }
+},
+/* ---------------------------------------------------------------- */
+leben:{
+  title:'Das „Leben“ der Objekte',
+  lead:'Ein Objekt entsteht mit <code>new</code>. Es lebt, solange noch mindestens eine Referenz darauf zeigt. Zeigt keine Referenz mehr darauf, ist es für uns verloren, und die <b>Garbage Collection</b> gibt seinen Speicher frei.',
+  code:[
+'public static void main (String[] args)',
+'{',
+'\tPoint p1 = new Point(3,4);',
+'\tPoint p2 = new Point(3,4);',
+'\tPoint p3 = p1;',
+'\tp3 = p2;',
+'\tp1 = p2; \t\t// exakt gleich zu p1 = p3;',
+'}'],
+  types:['Point'],
+  build(M){
+    M.step(0,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step(2,'Objekt erzeugen','Ein <code>Point</code>-Objekt entsteht im Heap. <code>p1</code> liegt im Stack und zeigt darauf. Der einzige Zugang zu diesem Objekt ist im Moment <code>p1</code>.',()=>M.set('p1',M.obj('Point',{x:3,y:4},'Objekt 1')));
+    M.step(3,'Zweites Objekt','Ein zweites <code>Point</code>-Objekt entsteht. Es hat dieselben Werte, ist aber ein <b>anderes</b> Objekt.',()=>M.set('p2',M.obj('Point',{x:3,y:4},'Objekt 2')));
+    M.step(4,'Zweite Referenz','<code>p3 = p1</code> kopiert die Referenz. Auf Objekt 1 zeigen jetzt <b>zwei</b> Referenzen.',()=>M.set('p3',M.get('p1')));
+    M.step(5,'Referenz ändern','<code>p3 = p2</code>: <code>p3</code> zeigt jetzt auf Objekt 2. Auf Objekt 1 zeigt nur noch <code>p1</code>.',()=>M.set('p3',M.get('p2')));
+    M.step(6,'Letzte Referenz weg','<code>p1 = p2</code>: Jetzt zeigt <b>keine</b> Referenz mehr auf Objekt 1. Wir haben keinen Zugriff mehr darauf.',()=>M.set('p1',M.get('p2')));
+    M.step(6,'Garbage Collection','Die Laufzeitumgebung erkennt Objekte ohne Referenz. Die <b>Garbage Collection</b> gibt den Speicher von Objekt 1 automatisch frei. Wann genau das passiert, entscheidet die JVM.',()=>M.sweep());
+    M.step(7,'Ende','<code>main()</code> ist zu Ende. Mit der Methodeninstanz verschwinden auch <code>p1</code>, <code>p2</code> und <code>p3</code>.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+createpoint:{
+  title:'Objekt ohne Referenz nach Methodenende',
+  lead:'Eine Referenz kann auch dadurch verschwinden, dass ihre lokale Variable aufhört zu existieren. Hier zeigt nur die lokale Variable <code>p</code> von <code>createPoint()</code> auf das Objekt.',
+  code:[
+'public static void createPoint()',
+'{',
+'\tPoint p = new Point(3,4);',
+'}',
+'',
+'public static void main (String[] args)',
+'{',
+'\tcreatePoint();',
+'}'],
+  types:['Point'],
+  build(M){
+    M.step(5,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step([7,0],'Aufruf createPoint()','Eine Methodeninstanz von <code>createPoint()</code> kommt auf den Stack.',()=>M.call('createPoint()'));
+    M.step(2,'Objekt erzeugen','Ein <code>Point</code>-Objekt entsteht im Heap. Die <b>lokale</b> Variable <code>p</code> von <code>createPoint()</code> zeigt darauf.',()=>M.set('p',M.obj('Point',{x:3,y:4})));
+    M.step(3,'createPoint() endet','<code>createPoint()</code> ist zu Ende.',()=>M.end());
+    M.step(7,'Zurück in main()','Die Methodeninstanz von <code>createPoint()</code> wird gelöscht und mit ihr <code>p</code>. Auf das <code>Point</code>-Objekt zeigt jetzt <b>keine</b> Referenz mehr.',()=>M.pop());
+    M.step(7,'Garbage Collection','Die Garbage Collection gibt den Speicher des Objekts frei.',()=>M.sweep());
+    M.step(8,'Ende','<code>main()</code> ist zu Ende.',()=>M.end());
+  }
+}
+};
+
+const key=location.hash.slice(1),C=SC[key]||SC.abarbeitung;
+$('ttl').innerHTML=C.title;$('lead').innerHTML=C.lead;
+
+function build(){const M=machine();C.build(M);return M.steps}
+function draw(s,i,n,steps){
+  $('out').parentElement.hidden=!steps[steps.length-1].out;
+  Viz.code($('code'),C.code,s.line,{types:C.types});
+  Viz.msg($('msg'),s,i,n);
+  Viz.mem($('mem'),s,{heap:C.heap});
+  $('out').textContent=s.out||' ';
+}
+const P=player({build,draw,speed:1100});
+P.rebuild();
+Viz.watchArrows($('mem'));
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

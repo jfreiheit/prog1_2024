@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einfügen in Arrays</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Einfügen in Arrays Schritt für Schritt. append() hängt ein Element an ein unsortiertes Array an, insertIntoSortedArray() fügt es an der richtigen Stelle in ein sortiertes Array ein. Man sieht das alte Array a, das neue Array b, die Indizes und jede Codezeile.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>.stage{margin-bottom:8px}</style>
+</head>
+<body>
+
+<section id="hero">
+<h1 id="ttl">Einfügen in Arrays</h1>
+<p class="lead" id="lead"></p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<div class="rows" id="rows"></div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+<div class="ctl">
+  <label for="el">element =</label>
+  <input id="el" type="number" value="13" aria-label="Einzufügendes Element">
+  <div class="seg" role="group" aria-label="Beispiele aus dem Skript" id="presets"></div>
+  <div class="seg" role="group" aria-label="Array wählen">
+    <button id="ex" type="button">Array aus dem Skript</button>
+    <button id="again" type="button">Neue Zahlen</button>
+  </div>
+</div>
+<div class="out" id="out"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,R}=Viz;
+const SORTED=location.hash==='#sortiert';
+const EX=SORTED?[1,3,4,7,8,10,12,14,17,18,20,21,22,25,26]:[6,9,3,1,2,8,9,2,2,4,0,0,0,0,0];
+const PRESETS=SORTED?[13,0,27]:[13];
+const S={a:EX.slice(),el:13};
+const fill=()=>{const n=7+R(4);
+  if(SORTED){const set=new Set();while(set.size<n)set.add(1+R(30));S.a=[...set].sort((x,y)=>x-y);S.el=R(32)}
+  else{S.a=Array.from({length:n},()=>R(10));S.el=10+R(90)}};
+
+$('ttl').innerHTML=SORTED?'Einfügen in ein sortiertes Array: <code>insertIntoSortedArray()</code>':'Einfügen in ein unsortiertes Array: <code>append()</code>';
+$('lead').innerHTML=SORTED
+  ?'Zuerst werden alle Werte kopiert, die kleiner als <code>element</code> sind. Dann wird <code>element</code> eingefügt, danach folgen die restlichen Werte. Ab dem Einfügen ist <code>indexB</code> um 1 größer als <code>indexA</code>. Probieren Sie auch <code>0</code> und <code>27</code> aus den Fragen unten.'
+  :'Ein Array hat eine feste Länge. Zum „Einfügen“ wird deshalb ein neues Array <code>b</code> angelegt, das um 1 länger ist. Alle Werte aus <code>a</code> werden kopiert, und <code>element</code> kommt an die letzte Stelle.';
+$('presets').innerHTML=PRESETS.map(x=>`<button type="button" data-v="${x}">${x}</button>`).join('');
+if(PRESETS.length<2)$('presets').hidden=true;
+
+const LINES=SORTED?[
+  'public static int[] insertIntoSortedArray(int[] a, int element)',
+  '{',
+  '\tint[] b = new int[a.length+1];',
+  '\tint indexB=0, indexA =0;',
+  '\twhile(indexA<a.length && a[indexA]<element)',
+  '\t{',
+  '\t\tb[indexB]=a[indexA];',
+  '\t\tindexA++;',
+  '\t\tindexB++;',
+  '\t}',
+  '',
+  '\tb[indexB] = element;    // element einfuegen',
+  '\tindexB++;               // von nun an ist indexB um 1 groesser als indexA',
+  '',
+  '\twhile(indexB<b.length)',
+  '\t{',
+  '\t\tb[indexB]=a[indexA];',
+  '\t\tindexA++;',
+  '\t\tindexB++;',
+  '\t}',
+  '\treturn b;',
+  '}']:[
+  'public static int[] append(int[] a, int element)',
+  '{',
+  '\tint[] b = new int[a.length+1];',
+  '\tfor(int index=0; index<a.length; index++)',
+  '\t{',
+  '\t\tb[index]=a[index];',
+  '\t}',
+  '',
+  '\tb[b.length-1] = element;',
+  '\treturn b;',
+  '}'];
+
+function buildAppend(){
+  const a=S.a,n=a.length,e=S.el,st=[];
+  let b=null,ix,src=-1,dst=-1,ins=-1;
+  const v=o=>st.push(Object.assign({b:b&&b.slice(),ia:ix,ib:ix,src,dst,ins,vars:{'a.length':n,element:e,...(b?{'b.length':n+1}:{}),...(ix!==undefined?{index:ix}:{})}},o));
+  v({line:0,t:'Aufruf',m:`<code>append(a, ${e})</code>: <code>${e}</code> soll an ein Array der Länge ${n} angehängt werden.`});
+  b=Array(n+1).fill(null);
+  v({line:2,t:'Neues Array',m:`<code>new int[a.length+1]</code> erzeugt ein neues Array <code>b</code> der Länge ${n+1}. Alle Plätze haben den Standardwert 0.`,hot:'b.length'});
+  for(let i=0;;i++){
+    ix=i;src=-1;dst=-1;const go=i<n;
+    v({line:3,t:go?(i?'index++ und Bedingung':'Schleifenstart'):'Schleifenende',m:(i?`<code>index++</code> erhöht index auf ${i}. `:'<code>int index=0</code>. ')+`Prüfe <code>${i} &lt; ${n}</code> → <b>${go}</b>.`+(go?'':' Alle Werte sind kopiert.'),hot:'index'});
+    if(!go)break;
+    b[i]=a[i];src=i;dst=i;
+    v({line:5,t:`Kopieren ${i+1} von ${n}`,m:`<code>b[${i}]=a[${i}]</code>: Der Wert <b>${a[i]}</b> wird nach <code>b</code> kopiert.`});
+  }
+  ix=undefined;src=-1;
+  b[n]=e;ins=n;dst=n;
+  v({line:8,t:'Anhängen',m:`<code>b[b.length-1]</code> ist <code>b[${n}]</code>, der letzte Platz. Dort wird <b>${e}</b> gespeichert.`});
+  dst=-1;
+  v({line:9,t:'Rückgabe',m:'Das neue Array <code>b</code> wird zurückgegeben. Das alte Array <code>a</code> bleibt unverändert.',done:true});
+  return st;
+}
+
+function buildSorted(){
+  const a=S.a,n=a.length,e=S.el,st=[];
+  let b=null,ia,ib,src=-1,dst=-1,ins=-1;
+  const v=o=>st.push(Object.assign({b:b&&b.slice(),ia,ib,src,dst,ins,vars:{'a.length':n,element:e,...(b?{'b.length':n+1}:{}),...(ia!==undefined?{indexA:ia,indexB:ib}:{})}},o));
+  v({line:0,t:'Aufruf',m:`<code>insertIntoSortedArray(a, ${e})</code>: <code>${e}</code> soll an der richtigen Stelle in ein sortiertes Array der Länge ${n} eingefügt werden.`});
+  b=Array(n+1).fill(null);
+  v({line:2,t:'Neues Array',m:`<code>new int[a.length+1]</code> erzeugt ein neues Array <code>b</code> der Länge ${n+1}.`,hot:'b.length'});
+  ia=0;ib=0;
+  v({line:3,t:'Indizes',m:'<code>indexA</code> zeigt in <code>a</code>, <code>indexB</code> in <code>b</code>. Beide starten bei <b>0</b>.',hot:'indexA'});
+  let first=true;
+  for(;;){
+    src=-1;dst=-1;
+    const c1=ia<n;let c2,cond=`indexA&lt;a.length → ${ia}&lt;${n} → ${c1}`;
+    if(c1){c2=a[ia]<e;cond+=`<br>a[indexA]&lt;element → ${a[ia]}&lt;${e} → ${c2}`}
+    else cond+=`<br><span class="sk">a[indexA]&lt;element wird nicht ausgewertet (a[${ia}] existiert nicht)</span>`;
+    const go=c1&&c2;cond+=`<br>→ <b>${go}</b>`;
+    let m=first?'Erste Schleife: Prüfe die Bedingung.':'Prüfe die Bedingung der ersten Schleife.';
+    if(!go)m+=!c1?' Alle Werte aus <code>a</code> sind kleiner als <code>element</code>. Die Schleife endet.':first?` Schon <code>a[0]</code> = ${a[0]} ist nicht kleiner als ${e}. Die Schleife wird <b>gar nicht betreten</b>.`:` <code>a[${ia}]</code> = ${a[ia]} ist nicht kleiner als ${e}: Hier gehört <code>element</code> hin. Die Schleife endet.`;
+    v({line:4,t:go?'Erste Schleife':'Ende erste Schleife',m,cond});
+    first=false;
+    if(!go)break;
+    b[ib]=a[ia];src=ia;dst=ib;
+    v({line:6,t:'Kopieren',m:`<code>b[${ib}]=a[${ia}]</code>: <b>${a[ia]}</b> ist kleiner als ${e} und wird kopiert.`});
+    ia++;ib++;src=-1;dst=-1;
+    v({line:[7,8],t:'Weiterzählen',m:`Beide Indizes werden erhöht: <code>indexA = ${ia}</code>, <code>indexB = ${ib}</code>.`,hot:'indexA'});
+  }
+  b[ib]=e;ins=ib;dst=ib;
+  v({line:11,t:'Einfügen',m:`<code>b[${ib}] = element</code>: <b>${e}</b> wird an Index ${ib} eingefügt.`});
+  ib++;dst=-1;
+  v({line:12,t:'Versatz',m:`<code>indexB</code> wird auf ${ib} erhöht, <code>indexA</code> bleibt bei ${ia}. Ab jetzt gilt <code>indexB == indexA+1</code>.`,hot:'indexB'});
+  first=true;
+  for(;;){
+    src=-1;dst=-1;const go=ib<n+1;
+    let m=`Zweite Schleife: Prüfe <code>indexB&lt;b.length</code>, also <code>${ib}&lt;${n+1}</code> → <b>${go}</b>.`;
+    if(!go)m+=first?' <code>element</code> war der größte Wert und steht schon am Ende. Die Schleife wird <b>gar nicht betreten</b>.':' Alle restlichen Werte sind kopiert.';
+    v({line:14,t:go?'Zweite Schleife':'Ende zweite Schleife',m});
+    first=false;
+    if(!go)break;
+    b[ib]=a[ia];src=ia;dst=ib;
+    v({line:16,t:'Rest kopieren',m:`<code>b[${ib}]=a[${ia}]</code>: <b>${a[ia]}</b> wird um eine Stelle nach rechts versetzt kopiert.`});
+    ia++;ib++;src=-1;dst=-1;
+    v({line:[17,18],t:'Weiterzählen',m:`Beide Indizes werden erhöht: <code>indexA = ${ia}</code>, <code>indexB = ${ib}</code>.`,hot:'indexB'});
+  }
+  ia=undefined;
+  v({line:20,t:'Rückgabe',m:'Das neue, weiterhin sortierte Array <code>b</code> wird zurückgegeben.',done:true});
+  return st;
+}
+
+function row(name,arr,ptrName,ptr,o){
+  return `<p class="rowlab">${name}</p><div class="row">`+arr.map((x,k)=>{
+    const cur=o.isB?k===o.dst:k===o.src,hit=o.isB&&k===o.ins,empty=o.isB&&x===null;
+    return Viz.cell({i:k,v:x===null?0:x,cur:cur&&!hit,tag:hit?'neu':'',cls:hit?'hit':empty?'new':'',ptr:k===ptr?ptrName:''})}).join('')+'</div>';
+}
+
+function draw(s,i,n,steps){
+  Viz.code($('code'),LINES,s.line);
+  Viz.msg($('msg'),s,i,n);
+  const pa=SORTED?'indexA':'index',pb=SORTED?'indexB':'index';
+  $('rows').innerHTML=row('a',S.a,pa,s.ia,{src:s.src})+(s.b?row('b',s.b,pb,s.ib,{dst:s.dst,ins:s.ins,isB:true}):'');
+  Viz.vars($('vars'),Object.entries(s.vars).map(([k,v])=>[k,v,{hot:k===s.hot,big:/^index/.test(k)}]));
+  const fin=steps[steps.length-1].b;
+  $('out').innerHTML=`<span>int[] a = {${S.a.join(', ')}};</span><br>`+(s.done?`int[] b = {${fin.join(', ')}};`:'<span>Ergebnis erscheint nach dem letzten Schritt.</span>');
+  if(document.activeElement!==$('el'))$('el').value=S.el;
+}
+
+const P=player({build:SORTED?buildSorted:buildAppend,draw,speed:600});
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b){S.a=EX.slice();S.el=+b.dataset.v;P.rebuild()}};
+$('ex').onclick=()=>{S.a=EX.slice();S.el=13;P.rebuild()};
+$('again').onclick=()=>{fill();P.rebuild()};
+$('el').oninput=e=>{const v=parseInt(e.target.value,10);if(Number.isFinite(v)){S.el=v;P.rebuild()}};
+P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

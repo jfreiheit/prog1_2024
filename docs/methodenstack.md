@@ -105,6 +105,10 @@ In unserem Beispiel passiert also folgendes:
 14. Zurück zur Ausführung von `a()`. Keine weitere Anweisung - die Ausführung der `a()`-Methode zu Ende. Alles, was mit der `a()`-Methode zu tun hat, insb. die Variablen `vaa` und `vab` werden aus dem Speicher **gelöscht**.  
 15. Zurück zur Ausführung von `main()`. Die Variable `va` bekommt innerhalb der Schleife den neuen Wert `3`. Die Bedingung der Schleife `va<3` ist somit `false`. Die Schleife wird verlassen, keine weitere Anweisung in `main()`. Die Abarbeitung des Programms ist zu Ende. Alles, was mit der `main()`-Methode zu tun hat, insb. Variable `va` wird aus dem Speicher gelöscht. 
 
+In der folgenden interaktiven Darstellung können Sie das Programm Schritt für Schritt durchgehen. Sie sehen, wie die Methodeninstanzen auf den Stack gelegt und wieder entfernt werden und welche Ausgabe dabei entsteht.
+
+<iframe src="../files/stack-heap.html#abarbeitung" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Abarbeitung von Methoden im Stack"></iframe>
+
 
 ## Lebensdauer und Sichtbarkeit von lokalen Variablen
 
@@ -210,6 +214,10 @@ System.out.println(p1.getX());
 
 der Wert der Objektvariablen `x` des **einen** Objektes ausgegeben wird, das existiert. Durch die `translate()`-Methode ist der `x`-Wert des Objektes nun `4` (und der `y`-Wert ist `6`). Das heißt, es wird eine `4` ausgegeben. Dabei ist völlig egal, ob die `translate()`-Methode über die Referenz `p1` oder über die Referenz `p2` aufgerufen wird und es ist auch völlig egal, ob die `print()`-Methode über die Referenz `p1` oder über die Referenz `p2` aufgerufen wird. Beide referenzieren dasselbe Objekt.
 
+In der folgenden interaktiven Darstellung können Sie beide Beispiele Schritt für Schritt durchgehen. Achten Sie darauf, wann ein Wert und wann eine Referenz kopiert wird.
+
+<iframe src="../files/stack-heap.html#referenzen" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Werte- und Referenztypen"></iframe>
+
 ### Arrays sind (auch) Objekte!
 
 Schauen wir uns folgenden Fall an:
@@ -246,7 +254,7 @@ int[] a1 = { 1, 2, 3, 4, 5 };
 swap(a1, 0, 1);			// Uebergabe der Referenz auf das Array
 for(int i=0; i<a1.length; i++)
 {
-	System.out.println(a1[i] + " ");
+	System.out.print(a1[i] + " ");
 }
 ```
 , dann ist die Ausgabe 
@@ -256,6 +264,10 @@ for(int i=0; i<a1.length; i++)
 ```
 
 Wir übergeben bei Aufruf der Methode `swap(a1, 0, 1);` die Referenz auf das Array und in der Methode wird die lokale Variable `arr` mit genau dieser Referenz initialisiert, d.h. es existieren dann zwei Referenzen auf das Array! Die Referenz `arr` innnerhalb der `swap()`-Methode und die Referenz `a1` innerhalb der `main()`-Methode. Zwei Referenzen, aber nur ein Objekt!
+
+In der folgenden interaktiven Darstellung können Sie den Aufruf von `swap()` Schritt für Schritt durchgehen.
+
+<iframe src="../files/stack-heap.html#swap" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Referenz als Parameter"></iframe>
 
 Lösen Sie die folgenden Übungsaufgaben durch Überlegen!
 
@@ -345,7 +357,7 @@ Wir wissen, wann Objekte anfangen, zu existieren (wenn sie erzeugt werden), aber
 	}
 	```
 
-	Damit ist bereits eine Referenz mit dem Namen `p1` auf ein `Point`-Objekt definiert. Das Objekt existiert aber noch gar nicht! Aber es sind schonmal 64Bit im Heap reserviert. 
+	Damit ist bereits eine Referenzvariable mit dem Namen `p1` vom Typ `Point` deklariert. Das Objekt existiert aber noch gar nicht! Im Heap ist noch kein Speicherplatz für ein `Point`-Objekt reserviert, das geschieht erst mit `new`. 
 
 	Die (Referenz-)Variable `p1` ist eine *lokale* Variable der Methode `main()`. `p1` ist nur in der `main()`-Methode sichtbar, sie existiert so lange, solange `main()` ausgeführt wird und sie existiert im *Stack*. 
 
@@ -446,6 +458,10 @@ Wir wissen, wann Objekte anfangen, zu existieren (wenn sie erzeugt werden), aber
 
 	Was passiert mit einem solchen Objekt? Es wird aus dem Speicher gelöscht. Dies erfolgt automatisch. Die Laufzeitumgebung erkennt solche Objekte, auf die keine Referenz mehr zeigt. Die sogenannte *Garbage Collection* gibt diesen Speicher wieder für die weitere Verwendung frei. In Java müssen wir uns - im Gegensatz zu anderen Programmiersprachen - nicht um die Speicherfreigabe kümmern. Das erfolgt im Hintergrund und ganz automatisch. 
 
+In der folgenden interaktiven Darstellung können Sie die Schritte 2 bis 6 noch einmal am Stück durchgehen.
+
+<iframe src="../files/stack-heap.html#leben" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Das Leben der Objekte"></iframe>
+
 Neben der Änderung einer Referenz kann eine Referenzvariable auch aufhören, zu existieren und damit ist ein Objekt ohne Referenz. Das folgende Beispiel zeigt einen solchen Fall:
 
 ```java
@@ -462,6 +478,10 @@ public static void main (String[] args)
 
 In der `main()`-Methode wird die `createPoint()`-Methode aufgerufen. Darin wird eine Referenz `p` erzeugt und ein `Point`-Objekt. `p` zeigt auf dieses Objekt. Sobald die Methode abgearbeitet ist und verlassen wird, hört die lokale Variable `p` jedoch auf zu existieren. Sie wird aus dem Stack gelöscht. Somit ist das `Point`-Objekt im Heap ohne eine Referenz und muss von der *Garbage Collection* entsorgt werden. 
 
+In der folgenden interaktiven Darstellung können Sie dieses Beispiel Schritt für Schritt durchgehen.
+
+<iframe src="../files/stack-heap.html#createpoint" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Objekt ohne Referenz nach Methodenende"></iframe>
+
 ??? "Erweitern Sie obiges Programm so, dass eine Referenz auf das `Point`-Objekt nicht verloren geht"
 
 ### Der `null`-Wert
@@ -471,11 +491,16 @@ Zeigt eine Referenzvariable auf **kein** Objekt, so ist ihr Wert `null`. Beispie
 ```java
 public static void main (String[] args)
 {
-	Point p1;	// p1 hat den Wert null
+	Point p1 = null;	// p1 zeigt auf kein Objekt
 }
 ```
 
-Die Referenzvariable `p1` vom Typ `Point` existiert bereits, aber es existiert (noch) kein `Point`-Objekt, auf das sie zeigt. Somit ist der "Wert" der Referenzvariable `p1` `null`. Referenzvariablen können auch explizit auf `null` gesetzt werden:
+Die Referenzvariable `p1` vom Typ `Point` existiert, aber es existiert kein `Point`-Objekt, auf das sie zeigt. Der "Wert" der Referenzvariable `p1` ist `null`.
+
+!!! note "Lokale Variablen werden nicht automatisch initialisiert"
+	Schreiben wir nur `Point p1;`, dann hat die lokale Variable `p1` noch **gar keinen** Wert, auch nicht `null`. Der Compiler verhindert, dass sie gelesen wird, bevor ihr ein Wert zugewiesen wurde (Fehlermeldung `variable p1 might not have been initialized`). Automatisch mit `null` belegt werden nur Objektvariablen und die Elemente eines neu erzeugten Arrays, deren Typ ein Referenztyp ist.
+
+Eine Referenzvariable kann auch nachträglich auf `null` gesetzt werden:
 
 ```java
 public static void main (String[] args)
@@ -499,7 +524,7 @@ public static void main (String[] args)
 	Point p3 = p1;
 	System.out.println(p1 == p2); 	// false - nicht die gleiche Referenz (zwei verschiedene Objekte)
 	System.out.println(p1 == p3); 	// true - die gleiche Referenz (ein Objekt)
-	Point p4;
+	Point p4 = null;
 	System.out.println(p4 == null); // true - keine Referenz auf ein Objekt
 	System.out.println(p1 != null); // true - Referenz auf ein Objekt, deshalb ungleich null
 

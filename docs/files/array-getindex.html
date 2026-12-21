@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suchen in Arrays: getIndex</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Die Methode getIndex(int[] a, int element) durchsucht ein unsortiertes Array Schritt für Schritt und merkt sich den Index des gesuchten Elements in indexAtElement. Man sieht jeden Vergleich, die Konstante NOT_FOUND = -1 und was passiert, wenn das Element mehrfach oder gar nicht vorkommt.">
+<link rel="stylesheet" href="viz/viz.css">
+</head>
+<body>
+
+<section id="hero">
+<h1>Suchen in Arrays: <code>getIndex()</code></h1>
+<p class="lead"><code>indexAtElement</code> startet mit <code>NOT_FOUND</code> (also <code>-1</code>) und merkt sich bei jedem Treffer den aktuellen Index. Probieren Sie ein Element, das einmal, mehrfach oder gar nicht im Array vorkommt. Welcher Index wird zurückgegeben?</p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div>
+      <p class="arrlab">Array <code>a</code> · dunkelrot: Index in <code>indexAtElement</code> · gestrichelt: alter, überschriebener Treffer</p>
+      <div class="arr" id="arr"></div>
+    </div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+  <button id="again" type="button">Neue Zahlen</button>
+</div>
+<div class="ctl">
+  <label for="el">element =</label>
+  <input id="el" type="number" value="7" aria-label="Gesuchtes Element">
+  <div class="seg" role="group" aria-label="Element wählen">
+    <button id="once" type="button">einmal</button>
+    <button id="multi" type="button">mehrfach</button>
+    <button id="none" type="button">nicht enthalten</button>
+  </div>
+  <label for="len">length = <b id="lenv" class="mono">8</b></label>
+  <input id="len" type="range" min="0" max="12" value="8" aria-label="Länge des Arrays">
+</div>
+<div class="out" id="out"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,R}=Viz;
+const S={len:8,a:[],el:7};
+const fill=()=>{S.a=Array.from({length:S.len},()=>R(20))};
+const count=v=>S.a.filter(x=>x===v).length;
+const pickOnce=()=>{const u=S.a.filter(x=>count(x)===1);
+  if(u.length){S.el=u[R(u.length)];return}
+  const i=R(S.a.length),f=[...Array(20).keys()].filter(x=>!S.a.includes(x));S.a[i]=f.length?f[R(f.length)]:20+R(10);S.el=S.a[i]};
+const pickMulti=()=>{if(S.a.length<2)return;
+  const d=S.a.filter(x=>count(x)>1);
+  if(d.length){S.el=d[R(d.length)];return}
+  const i=R(S.a.length);let j=R(S.a.length-1);if(j>=i)j++;S.a[j]=S.a[i];S.el=S.a[i]};
+const pickNone=()=>{const f=[...Array(20).keys()].filter(x=>!S.a.includes(x));S.el=f.length?f[R(f.length)]:20};
+
+const LINES=[
+  'public static int getIndex(int[] a, int element)',
+  '{',
+  '\tfinal int NOT_FOUND = -1;',
+  '\tint indexAtElement = NOT_FOUND;',
+  '\tfor(int index=0; index<a.length; index++)',
+  '\t{',
+  '\t\tif(a[index]==element)',
+  '\t\t{',
+  '\t\t\tindexAtElement = index;',
+  '\t\t}',
+  '\t}',
+  '\treturn indexAtElement;',
+  '}'];
+
+function build(){
+  const a=S.a,n=a.length,e=S.el,st=[];
+  let iae,nf,ix,cmp=0,hits=[];
+  const v=o=>st.push(Object.assign({iae,nf,ix,cmp,hits:hits.slice()},o));
+  v({line:0,t:'Aufruf',m:`<code>getIndex(a, ${e})</code>: Gesucht wird der Index von <code>element = ${e}</code> in einem Array der Länge ${n}.`});
+  nf=-1;
+  v({line:2,t:'Konstante',m:'Die Konstante <code>NOT_FOUND</code> bekommt den Wert <b>-1</b>. Dieser Wert kann kein gültiger Index sein, denn Indizes beginnen bei 0.'});
+  iae=-1;
+  v({line:3,t:'Startwert',m:'<code>indexAtElement</code> startet mit <code>NOT_FOUND</code>, also <b>-1</b>: noch nichts gefunden.'});
+  for(let i=0;;i++){
+    ix=i;const go=i<n;
+    let m=(i===0?'<code>int index=0</code>. ':`<code>index++</code> erhöht index auf ${i}. `)+`Prüfe <code>${i} &lt; ${n}</code> → <b>${go}</b>.`;
+    if(!go)m+=' Die Schleife endet: Alle Elemente wurden geprüft.';
+    v({line:4,t:go?(i?'index++ und Bedingung':'Schleifenstart'):'Schleifenende',m});
+    if(!go)break;
+    cmp++;const eq=a[i]===e;
+    v({line:6,t:`Vergleich mit a[${i}]`,m:`Ist <code>a[${i}]==element</code>, also <code>${a[i]}==${e}</code>? → <b>${eq}</b>.`});
+    if(eq){const old=iae;iae=i;hits.push(i);
+      v({line:8,t:'Treffer',m:old===-1?`Treffer bei Index ${i}: <code>indexAtElement</code> wird von -1 auf <b>${i}</b> gesetzt.`
+        :`Erneuter Treffer bei Index ${i}: Der bisher gemerkte Index ${old} wird mit <b>${i}</b> <b>überschrieben</b>.`});}
+  }
+  ix=undefined;
+  let m=`Die Methode gibt <b>${iae}</b> zurück.`;
+  if(iae===-1)m+=' Das ist <code>NOT_FOUND</code>: Das Element ist nicht im Array enthalten.';
+  else if(hits.length>1)m+=` Das Element steht ${hits.length}-mal im Array (Indizes ${hits.join(', ')}). Zurückgegeben wird der <b>letzte</b> Index, weil jeder Treffer den vorherigen überschreibt.`;
+  else m+=` An diesem Index steht das gesuchte Element ${e}.`;
+  m+=` Verglichen wurden alle ${n} Elemente.`;
+  v({line:11,t:'Rückgabe',m,done:true});
+  return st;
+}
+
+function draw(s,i,n){
+  const a=S.a;
+  Viz.code($('code'),LINES,s.line);
+  Viz.msg($('msg'),s,i,n);
+  const checked=k=>s.ix===undefined?k<s.cmp:k<s.ix||(k===s.ix&&s.line>=6);
+  $('arr').innerHTML=a.length?a.map((x,k)=>{const cur=k===s.ix&&s.line!==4,hit=k===s.iae,old=!hit&&s.hits.includes(k);
+    return Viz.cell({i:k,v:x,cur,tag:hit?'gemerkt':old?'alt':'',tagCls:old?'o':'',cls:hit?'hit':old?'old':checked(k)?'':'todo'})}).join('')
+    :'<div class="ph">Leeres Array: <code>a.length</code> ist 0.</div>';
+  const vars=[['element',S.el],['a.length',a.length]];
+  if(s.nf!==undefined)vars.push(['NOT_FOUND',s.nf,{hot:s.line===2}]);
+  if(s.ix!==undefined)vars.push(['index',s.ix,{hot:s.line===4}]);
+  if(s.iae!==undefined)vars.push(['indexAtElement',s.iae,{big:true,hot:s.line===8||s.line===3}]);
+  vars.push(['Vergleiche',s.cmp,{sep:':'}]);
+  Viz.vars($('vars'),vars);
+  $('out').innerHTML=`<span>int[] a = {${a.join(', ')}};</span><br>`+(s.done?`getIndex(a, ${S.el}) → ${s.iae}${s.iae===-1?' <span>(NOT_FOUND)</span>':''}`:'<span>Ergebnis erscheint nach dem letzten Schritt.</span>');
+  $('lenv').textContent=S.len;$('len').value=S.len;
+  if(document.activeElement!==$('el'))$('el').value=S.el;
+  $('again').disabled=S.len===0;$('once').disabled=S.len===0;$('multi').disabled=S.len<2;
+}
+
+const P=player({build,draw});
+$('again').onclick=()=>{fill();P.rebuild()};
+$('once').onclick=()=>{pickOnce();P.rebuild()};
+$('multi').onclick=()=>{pickMulti();P.rebuild()};
+$('none').onclick=()=>{pickNone();P.rebuild()};
+$('el').oninput=e=>{const v=parseInt(e.target.value,10);if(Number.isFinite(v)){S.el=v;P.rebuild()}};
+$('len').oninput=e=>{S.len=+e.target.value;fill();P.rebuild()};
+fill();pickOnce();P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

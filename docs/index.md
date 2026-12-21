@@ -2046,3 +2046,120 @@ Nachfolgend der vorläufige Wochenplan (wird eventuell angepasst).
 			}
 		}
 		```
+
+
+??? hint "Vorlesung Arrays II 21.12.2026"
+
+	=== "Vorlesung1221.java"
+		```java
+		package vorlesungen.vorlesung1221;
+
+		import java.util.Random;
+
+		public class Vorlesung1221
+		{
+			
+			public static int[] createAndFillArray(int length, int bound)
+			{
+				// Array erzeugen
+				int[] randomNumbers = new int[length];
+				
+				// Array befuellen
+				Random r = new Random();
+				for(int index = 0; index < randomNumbers.length; index++)
+				{
+					randomNumbers[index] = r.nextInt(bound);
+				}
+				
+				// Referenz auf das befuellte Array zurueck
+				return randomNumbers;
+			}
+			
+			public static void printArray(int[] arr)
+			{	
+				System.out.print("[ ");
+				for(int index = 0; index < arr.length; index++)
+				{
+					if(index == arr.length-1)
+					{
+						System.out.print(arr[index]);
+					}
+					else
+					{
+						System.out.print(arr[index] + ", ");
+					}
+				}
+				System.out.println(" ]");
+			}
+			
+			public static void printArray(char[] arr)
+			{	
+				System.out.print("[ ");
+				for(int index = 0; index < arr.length; index++)
+				{
+					if(index == arr.length-1)
+					{
+						System.out.print(arr[index]);
+					}
+					else
+					{
+						System.out.print(arr[index] + ", ");
+					}
+				}
+				System.out.println(" ]");
+			}
+			
+			public static int getMaximum(int[] numbers)
+			{
+				if(numbers.length > 0)
+				{
+					int aktMax = numbers[0];
+					
+					for(int index = 1; index < numbers.length; index++)
+					{
+						if(numbers[index] > aktMax)
+						{
+							aktMax = numbers[index];
+						}
+					}
+					
+					return aktMax;
+				}
+				else
+				{
+					return Integer.MIN_VALUE;
+				}
+			}
+
+			public static void main(String[] args)
+			{
+				int[] arr1 = createAndFillArray(7, 10);
+				printArray(arr1);
+				System.out.println(getMaximum(arr1));
+				
+				int[] arr2 = new int[0];
+				printArray(arr2);
+				System.out.println(getMaximum(arr2));
+				
+				int[] arr3 = createAndFillArray(20, 100);
+				printArray(arr3);
+				System.out.println(getMaximum(arr3));
+				
+				char[] arr4 = { 'a', 'c', 'e', 'r' };
+				printArray(arr4);
+				
+				char[] arr5 = new char[4];
+				arr5[0] = 'a';
+				arr5[1] = 'c';
+				arr5[2] = 'e';
+				arr5[3] = 'r';
+				printArray(arr5);
+				
+				System.out.println(arr4.equals(arr5));	// false
+				System.out.println(arr4 == arr5);		// false
+			}
+
+		}
+
+		```
+

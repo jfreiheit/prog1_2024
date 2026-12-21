@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array mit Zufallszahlen</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Ein int-Array der Länge length wird erzeugt und in einer for-Schleife mit Zufallszahlen aus Random.nextInt() bzw. nextInt(bound) befüllt. Man geht den Code Schritt für Schritt durch und sieht die markierte Codezeile, die Variablen und die Array-Zellen.">
+<link rel="stylesheet" href="viz/viz.css">
+</head>
+<body>
+
+<section id="hero">
+<h1>Ein int-Array mit Zufallszahlen befüllen</h1>
+<p class="lead">Mit <code>new int[length]</code> entsteht ein Array mit <code>length</code> Plätzen, die zunächst alle <code>0</code> sind. Eine <code>for</code>-Schleife läuft über alle Indizes und schreibt in jeden Platz eine Zufallszahl. Vergleichen Sie beide Versionen: <code>r.nextInt()</code> liefert beliebige <code>int</code>-Werte, <code>r.nextInt(bound)</code> mit <code>bound = 100</code> nur Zahlen von 0 bis 99.</p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div>
+      <p class="arrlab">Array <code>a</code></p>
+      <div class="arr" id="arr"></div>
+    </div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+  <button id="again" type="button">Neue Zufallszahlen</button>
+</div>
+<div class="ctl">
+  <div class="seg" role="group" aria-label="Version">
+    <button id="v1" type="button"><span class="mono">nextInt()</span></button>
+    <button id="v2" type="button"><span class="mono">nextInt(bound)</span></button>
+  </div>
+  <label for="len">length = <b id="lenv" class="mono">8</b></label>
+  <input id="len" type="range" min="1" max="16" value="8" aria-label="Länge des Arrays">
+  <label for="useSeed"><input id="useSeed" type="checkbox"> Seed festlegen</label>
+  <input id="seed" type="number" value="42" aria-label="Seed" disabled>
+</div>
+<div class="out" id="out"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,JRandom,R}=Viz;
+const S={ver:2,len:8,useSeed:false,seed:42,rnd:R(2**40)};
+
+const lines=()=>[
+  S.ver===1?'public static int[] createAndFillArray(int length)':'public static int[] createAndFillArray(int length, int bound)',
+  '{',
+  '\tint[] a = new int[length];',
+  `\tRandom r = new Random(${S.useSeed?S.seed:''});`,
+  '\tfor(int i=0; i<a.length; i++)',
+  '\t{',
+  S.ver===1?'\t\ta[i]=r.nextInt();':'\t\ta[i]=r.nextInt(bound);',
+  '\t}',
+  '\treturn a;',
+  '}'];
+
+function build(){
+  const n=S.len,rng=JRandom(S.useSeed?S.seed:S.rnd),st=[],b1=S.ver===1;
+  let a=null,vars={length:n};if(!b1)vars.bound=100;
+  const v=o=>st.push(Object.assign({a:a&&a.slice(),vars:{...vars}},o));
+  v({line:0,hot:'length',t:'Aufruf',m:b1?`Aufruf <code>createAndFillArray(${n})</code>: also <code>length = ${n}</code>.`:`Aufruf <code>createAndFillArray(${n}, 100)</code>: also <code>length = ${n}</code> und <code>bound = 100</code>.`});
+  a=Array(n).fill(null);vars['a.length']=n;
+  v({line:2,hot:'a.length',t:'Array anlegen',m:`<code>new int[${n}]</code> reserviert ${n} Plätze mit den Indizes 0 bis ${n-1}. Jeder Platz hat den Standardwert <b>0</b>.`});
+  vars.r='Random';
+  v({line:3,hot:'r',t:'Zufallsgenerator',m:S.useSeed?`Ein <code>Random</code>-Objekt mit Seed <code>${S.seed}</code> entsteht. Gleicher Seed ergibt immer dieselbe Zahlenfolge.`:'Ein <code>Random</code>-Objekt entsteht. Es wird für alle Zahlen wiederverwendet.'});
+  for(let i=0;i<n;i++){
+    vars.i=i;
+    v({line:4,i,hot:'i',t:i?'i++ und Bedingung':'Schleifenstart',m:`${i?`<code>i++</code> erhöht i auf ${i}. `:'<code>int i = 0</code>. '}Prüfe <code>${i} &lt; ${n}</code> → <b>true</b>, also läuft der Schleifenrumpf.`});
+    const x=b1?rng.nextInt():rng.nextInt(100);a[i]=x;
+    v({line:6,i,hot:'i',t:`Durchlauf ${i+1} von ${n}`,m:`${b1?'<code>r.nextInt()</code>':'<code>r.nextInt(bound)</code>, also <code>r.nextInt(100)</code>,'} liefert <b>${x}</b>. Dieser Wert wird in <code>a[${i}]</code> gespeichert.`});
+  }
+  vars.i=n;
+  v({line:4,hot:'i',t:'Schleifenende',m:`<code>i++</code> erhöht i auf ${n}. Prüfe <code>${n} &lt; ${n}</code> → <b>false</b>. Die Schleife endet, i ist danach nicht mehr gültig.`});
+  delete vars.i;delete vars.r;
+  v({line:8,t:'Fertig',m:`Das Array ist vollständig befüllt und wird zurückgegeben. ${b1?'Die Werte können beliebige <code>int</code>-Werte sein, also von -2147483648 bis 2147483647, auch negativ.':`Alle ${n} Werte liegen zwischen 0 und 99.`}`,done:true});
+  return st;
+}
+
+function draw(s,i,n,steps){
+  Viz.code($('code'),[{html:'<span class="kw">import</span> java.util.<span class="ty">Random</span>;'},' ',...lines()],s.line+2);
+  Viz.msg($('msg'),s,i,n);
+  const cur=s.line===6?s.i:-1;
+  $('arr').classList.toggle('wide',S.ver===1);
+  $('arr').innerHTML=s.a?s.a.map((x,k)=>Viz.cell({i:k,v:x===null?0:x,cls:x===null?'todo':'',cur:k===cur})).join('')
+    :'<div class="ph">Noch kein Array vorhanden.</div>';
+  Viz.vars($('vars'),Object.entries(s.vars).map(([k,v])=>[k,v,{hot:k===s.hot}]));
+  const last=steps[steps.length-1].a;
+  $('out').innerHTML=s.done?`<span>System.out.println(Arrays.toString(a));</span><br>[${last.join(', ')}]`:'<span>Ausgabe erscheint nach dem letzten Schritt.</span>';
+  $('lenv').textContent=S.len;$('len').value=S.len;$('useSeed').checked=S.useSeed;$('seed').value=S.seed;$('seed').disabled=!S.useSeed;
+  $('again').disabled=S.useSeed;
+  Viz.pressed({v1:S.ver===1,v2:S.ver===2});
+}
+
+const P=player({build,draw});
+$('again').onclick=()=>{S.rnd=R(2**40);P.rebuild()};
+$('v1').onclick=()=>{S.ver=1;P.rebuild()};
+$('v2').onclick=()=>{S.ver=2;P.rebuild()};
+$('len').oninput=e=>{S.len=+e.target.value;P.rebuild()};
+$('useSeed').onchange=e=>{S.useSeed=e.target.checked;P.rebuild()};
+$('seed').oninput=e=>{const v=parseInt(e.target.value,10);if(Number.isFinite(v)){S.seed=v;P.rebuild()}};
+P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

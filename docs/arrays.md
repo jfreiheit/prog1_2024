@@ -414,6 +414,10 @@ if(!isEmpty(arr1))
 
 Das heißt, wir rufen die Methode `getMaximum()` für ein Array nur dann auf, wenn wir wissen, dass dieses Array nicht leer ist. Dann arbeitet unsere Methode nämlich korrekt - und nur dann.
 
+In der folgenden interaktiven Darstellung können Sie `getMaximum()` Schritt für Schritt durchgehen. Vergleichen Sie beide Versionen (Initialisierung mit `0` bzw. mit `a[0]`) jeweils mit positiven Werten, mit ausschließlich negativen Werten und mit einem leeren Array (`length = 0`).
+
+<iframe src="../files/array-maximum.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Maximum eines Arrays ermitteln"></iframe>
+
 #### Zwei Arrays auf Gleichheit prüfen
 
 Wir wollen eine Methode schreiben, die überprüft, ob 2 Arrays gleich sind - also vollständig gleiche Werte enthalten. Z.B. sollen diese Arrays gleich sein:
@@ -625,6 +629,10 @@ erzeugt dann z.B. eine solche Ausgabe (bei Ihnen natürlich anders - sind ja Zuf
 [ 2, 17, 7, 5, 17, 3, 19, 8, 6, 18 ]
 ```
 
+In der folgenden interaktiven Darstellung können Sie beide Versionen von `createAndFillArray()` Schritt für Schritt durchgehen: mit `r.nextInt()` und mit `r.nextInt(bound)` für `bound = 100`. Sie sehen dabei, welche Zeile gerade ausgeführt wird, welche Werte die Variablen haben und wie das Array nach und nach befüllt wird. Mit einem festgelegten Seed (z.B. `new Random(42)`) erhalten Sie dieselben Zahlen wie in einem echten Java-Programm.
+
+<iframe src="../files/array-zufallszahlen.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Array mit Zufallszahlen befüllen"></iframe>
+
 #### Array kopieren
 
 Wir erstellen eine Methode, der ein Array als Parameter übergeben wird und die davon eine Kopie erstellt und diese Kopie zurückgibt. 
@@ -831,6 +839,10 @@ Wir prüfen also, ob `element` als Wert in `a` enthalten ist.
 
 Beachten Sie, dass es wichtig ist, dass `found` initial den Wert `false` bekommt und dass die Schleife sofort verlassen wird, sobald wir das Element gefunden haben (Schleifen bedingung `&& !found`). 
 
+In der folgenden interaktiven Darstellung können Sie `contains()` Schritt für Schritt durchgehen. Probieren Sie ein Element aus, das enthalten ist, und eines, das nicht enthalten ist, und achten Sie auf die Anzahl der Vergleiche. Schalten Sie auch einmal `&& !found` in der Schleifenbedingung ab.
+
+<iframe src="../files/array-contains.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Suchen in Arrays mit contains()"></iframe>
+
 ---
 
 Wir bleiben bei der Suche in unsortierten Arrays. Jetzt soll unsere Methode aber den Index zurückgeben, an dem das Element im Array enthalten ist. Wir wissen, dass der Index nur Werte zwischen `0` und `array.length-1` annehmen kann, also nur positive Werte. Wenn das Element nicht im Array enthalten ist, dann geben wir eine `-1` zurück. Hierbei sind zwei Sachen zu beachten:
@@ -877,6 +889,10 @@ Eine [Konstante](variablen.md#konstanten) ist eine Variable, die genau einmal ei
 ??? question "Angenommen, das `element` kommt mehrmals im Array `a` vor. Wird der erste Index des Auftretens von `element` im Array zurückgegeben oder der letzte Index? Wie könnte man das ändern?"
 	- Der letzte. Man könnte beim ersten Finden des Elementes die Schleife sofort verlassen (aber nicht `break;` verwenden!)
 
+In der folgenden interaktiven Darstellung können Sie `getIndex()` Schritt für Schritt durchgehen. Probieren Sie ein Element aus, das einmal, mehrfach oder gar nicht im Array vorkommt, und beobachten Sie, wie sich `indexAtElement` verändert.
+
+<iframe src="../files/array-getindex.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Suchen in Arrays mit getIndex()"></iframe>
+
 ---
 
 
@@ -916,6 +932,10 @@ public static boolean containsSorted(int[] aSorted, int element)
 ```
 
 Im Vergleich zur `contains()`-Methode für unsortierte Arrays haben wir einen weiteren "Schalter" hinzugefügt, `greater`. Damit haben wir auch die Bedingung in der `for`-Schleife erweitert (`&& !greater`). Sollten wir das `element` noch nicht gefunden haben, der Wert `aSorted[index]` aber größer als `element` sein (Zeile `11`), setzen wir `greater` auf `true` und die Schleife wird verlassen. 
+
+In der folgenden interaktiven Darstellung können Sie `containsSorted()` Schritt für Schritt durchgehen, zunächst mit dem Array von oben und der gesuchten `10`. Vergleichen Sie die Anzahl der Schleifendurchläufe mit der von `contains()` für unsortierte Arrays.
+
+<iframe src="../files/array-contains-sorted.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Sequentielle Suche in sortierten Arrays"></iframe>
 
 ??? question "Funktioniert die `contains()`-Methode, die wir für unsortierte Arrays implementiert haben, auch für sortierte Arrays?"
 	- Ja, wir nutzen nur die Möglichkeit des früheren Abbruchs der Suche nicht aus. 
@@ -971,7 +991,8 @@ Diese Suche nennt sich **binäre Suche** (*binary search*), in jedem Schritt wir
 	1. wir beginnen mit `lo=0`, `hi=14` und also `mid=7`. Der Wert im Index `7` ist `34` und somit kleiner als die gesuchte `42` --> wir suchen rechts weiter
 	2. `lo=8`, `hi=14` und also `mid=11`. Der Wert im Index `11` ist `46` und somit größer als die gesuchte `42` --> wir suchen links weiter
 	3. `lo=8`, `hi=10` und also `mid=9`. Der Wert im Index `9` ist `41` und somit kleiner als die gesuchte `42` --> wir suchen rechts weiter
-	4. `lo=10`, `hi=10` und also `mid=10`. Der Wert im Index `10` ist `46` --> nicht gefunden (`hi` und `lo` haben den gleichen Wert --> zu Ende)
+	4. `lo=10`, `hi=10` und also `mid=10`. Der Wert im Index `10` ist `43` und somit größer als die gesuchte `42` --> wir suchen links weiter, also `hi=9`
+	5. jetzt ist `lo=10` größer als `hi=9` --> der Suchraum ist leer, die Suche ist zu Ende: `42` ist nicht enthalten
 
 ```java linenums="1"
 public static boolean containsBinarySearch(int[] aSorted, int element)
@@ -1012,6 +1033,10 @@ public static boolean containsBinarySearch(int[] aSorted, int element)
 - wenn links weiter gesucht wird (Bedingung in Zeile `15` ist `true`), dann  wird `hi` neu gesetzt und die Schleifenbedingung erneut geprüft
 - wenn rechts weiter gesucht wird (Bedingung in Zeile `15` ist `false`), dann  wird `lo` neu gesetzt und die Schleifenbedingung erneut geprüft
 - zurückgegeben (Zeile `25`)  wird `true`, wenn das `element` gefunden wurde (Zeilen `9-12`oder `false`, wenn es nicht gefunden wurde - initialer Wert von `found`)
+
+In der folgenden interaktiven Darstellung können Sie die binäre Suche Schritt für Schritt durchgehen. Sie verwendet das Array aus dem Bild oben; die Suche nach `25`, `41` und `42` können Sie direkt auswählen. Achten Sie darauf, wie sich `lo`, `mid` und `hi` in jedem Schritt verändern.
+
+<iframe src="../files/array-binaersuche.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Binäre Suche"></iframe>
 
 
 ??? question "Implementieren Sie eine `getIndexBinarySearch()`-Methode unter Verwendung des Prinzips der binären Suche!"
@@ -1152,6 +1177,10 @@ Es geschieht also folgendes:
 
 ![unsortiert](./files/35_array.png)
 
+In der folgenden interaktiven Darstellung können Sie `append()` Schritt für Schritt durchgehen, zunächst mit dem Array aus der Abbildung und dem Wert `13`.
+
+<iframe src="../files/array-einfuegen.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Einfügen in ein unsortiertes Array"></iframe>
+
 Wir merken uns also: das Einfügen in ein unsortiertes Array ist in Wirklichkeit ein Anhängen des Elementes an ein unsortiertes Array. Dazu muss ein neues Array erzeugt werden, das um `1` länger ist als das Array, an das angehängt werden soll. 
 
 
@@ -1202,6 +1231,10 @@ public static int[] insertIntoSortedArray(int[] a, int element)
 - in Zeilen `5-10` kopieren wir alle Werte aus `a` nach `b`, die kleiner sind als unser `element`
 - in Zeile `12` wird `element` in `b` eingefügt
 - in Zeilen `15-20` kopieren wir die restlichen Werte aus `a` nach `b`
+
+In der folgenden interaktiven Darstellung können Sie `insertIntoSortedArray()` Schritt für Schritt durchgehen, mit dem Array aus der Abbildung. Neben der `13` können Sie auch die `0` und die `27` aus den folgenden Fragen auswählen.
+
+<iframe src="../files/array-einfuegen.html#sortiert" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Einfügen in ein sortiertes Array"></iframe>
 
 
 ??? question "Spielen Sie den Fall durch, dass eine `0` in das Beispiel-Array aus der Abbildung eingefügt werden soll!"

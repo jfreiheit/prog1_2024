@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suche in sortierten Arrays</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Die Methode containsSorted(int[] aSorted, int element) durchsucht ein aufsteigend sortiertes Array sequentiell und bricht ab, sobald ein größerer Wert erreicht ist. Man sieht jede Codezeile, die drei Teile der Schleifenbedingung und die Anzahl der Durchläufe im Vergleich zu contains().">
+<link rel="stylesheet" href="viz/viz.css">
+</head>
+<body>
+
+<section id="hero">
+<h1>Sequentielle Suche in sortierten Arrays: <code>containsSorted()</code></h1>
+<p class="lead">Weil das Array aufsteigend sortiert ist, kann die Suche abbrechen, sobald ein Wert <em>größer</em> als <code>element</code> ist: Danach kann das Element nicht mehr kommen. Vergleichen Sie die Durchläufe mit <code>contains()</code> für unsortierte Arrays.</p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div>
+      <p class="arrlab">Array <code>aSorted</code> · dunkelrot: gefunden · gestrichelt: erster größerer Wert</p>
+      <div class="arr" id="arr"></div>
+    </div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+<div class="ctl">
+  <label for="el">element =</label>
+  <input id="el" type="number" value="10" aria-label="Gesuchtes Element">
+  <div class="seg" role="group" aria-label="Element wählen">
+    <button id="inA" type="button">enthalten</button>
+    <button id="notA" type="button">nicht enthalten</button>
+  </div>
+  <div class="seg" role="group" aria-label="Array wählen">
+    <button id="ex" type="button">Array aus dem Skript</button>
+    <button id="again" type="button">Neue Zahlen</button>
+  </div>
+</div>
+<div class="out" id="out"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,R}=Viz;
+const EX=[0,2,2,3,4,4,5,7,8,9,11,11,11,14,16,16,18,18,18,19];
+const S={a:EX.slice(),el:10};
+const fill=()=>{S.a=Array.from({length:12},()=>R(30)).sort((x,y)=>x-y)};
+const pickIn=()=>{S.el=S.a[R(S.a.length)]};
+const pickOut=()=>{const f=[...Array(S.a[S.a.length-1]+1).keys()].filter(x=>!S.a.includes(x));S.el=f.length?f[R(f.length)]:S.a[S.a.length-1]+1};
+
+const LINES=[
+  'public static boolean containsSorted(int[] aSorted, int element)',
+  '{',
+  '\tboolean found = false;',
+  '\tboolean greater = false;',
+  '\tfor(int index=0; index<aSorted.length && !found && !greater; index++)',
+  '\t{',
+  '\t\tif(aSorted[index]==element)',
+  '\t\t{',
+  '\t\t\tfound = true;',
+  '\t\t}',
+  '\t\tif(aSorted[index]>element)',
+  '\t\t{',
+  '\t\t\tgreater = true;',
+  '\t\t}',
+  '\t}',
+  '\treturn found;',
+  '}'];
+
+function build(){
+  const a=S.a,n=a.length,e=S.el,st=[];
+  let found,greater,ix,runs=0,hit=-1,gt=-1;
+  const v=o=>st.push(Object.assign({found,greater,ix,runs,hit,gt},o));
+  v({line:0,t:'Aufruf',m:`<code>containsSorted(aSorted, ${e})</code>: Gesucht wird <code>element = ${e}</code> in einem sortierten Array der Länge ${n}.`});
+  found=false;
+  v({line:2,t:'Startwert',m:'<code>found</code> startet mit <b>false</b>: noch nicht gefunden.'});
+  greater=false;
+  v({line:3,t:'Startwert',m:'<code>greater</code> startet mit <b>false</b>: noch kein Wert größer als <code>element</code> gesehen.'});
+  for(let i=0;;i++){
+    ix=i;
+    const c1=i<n;
+    let cond=`index &lt; aSorted.length → ${i} &lt; ${n} → ${c1}`,go=c1;
+    if(c1){cond+=`<br>!found → ${!found}`;go=!found;
+      if(!found){cond+=`<br>!greater → ${!greater}`;go=!greater}
+      else cond+='<br><span class="sk">!greater wird nicht mehr ausgewertet</span>';
+    }else cond+='<br><span class="sk">!found und !greater werden nicht mehr ausgewertet</span>';
+    cond+=`<br>→ <b>${go}</b>`;
+    let m=i===0?'<code>int index=0</code>. Prüfe die Schleifenbedingung.':`<code>index++</code> erhöht index auf ${i}. Prüfe die Schleifenbedingung.`;
+    if(!go)m+=found?' Die Schleife endet, weil das Element gefunden wurde.':greater?` Die Schleife endet, weil <code>greater</code> true ist. <b>${n-i} Element${n-i===1?'':'e'}</b> müssen nicht mehr geprüft werden.`:' Die Schleife endet: Alle Elemente wurden geprüft.';
+    v({line:4,t:go?(i?'index++ und Bedingung':'Schleifenstart'):'Schleifenende',m,cond});
+    if(!go)break;
+    runs++;
+    const eq=a[i]===e;
+    v({line:6,t:`Durchlauf ${runs}: gleich?`,m:`Ist <code>aSorted[${i}]==element</code>, also <code>${a[i]}==${e}</code>? → <b>${eq}</b>.`});
+    if(eq){found=true;hit=i;v({line:8,t:'Gefunden',m:`Das Element steht bei Index ${i}. <code>found</code> wird auf <b>true</b> gesetzt.`})}
+    const g=a[i]>e;
+    v({line:10,t:`Durchlauf ${runs}: größer?`,m:`Ist <code>aSorted[${i}]&gt;element</code>, also <code>${a[i]}&gt;${e}</code>? → <b>${g}</b>.${g?'':' Weitersuchen.'}`});
+    if(g){greater=true;gt=i;v({line:12,t:'Größerer Wert',m:`${a[i]} ist größer als ${e}. Weil das Array sortiert ist, kommen danach nur noch Werte ≥ ${a[i]}. <code>greater</code> wird auf <b>true</b> gesetzt.`})}
+  }
+  ix=undefined;
+  const full=found?hit+1:n;
+  v({line:15,t:'Rückgabe',m:`Die Methode gibt <b>${found}</b> zurück, nach <b>${runs}</b> Schleifendurchl${runs===1?'auf':'äufen'}. <code>contains()</code> für unsortierte Arrays bräuchte hier ${full}.`,done:true,full});
+  return st;
+}
+
+function draw(s,i,n){
+  const a=S.a;
+  Viz.code($('code'),LINES,s.line);
+  Viz.msg($('msg'),s,i,n);
+  const checked=k=>s.ix===undefined?k<s.runs:k<s.ix||(k===s.ix&&s.line>=6);
+  $('arr').innerHTML=a.map((x,k)=>{const cur=k===s.ix&&s.line!==4,hit=k===s.hit,gt=k===s.gt;
+    return Viz.cell({i:k,v:x,cur,tag:hit?'gefunden':gt?'größer':'',tagCls:gt?'o':'',cls:hit?'hit':gt?'old':checked(k)?'':'todo'})}).join('');
+  const vars=[['element',S.el],['aSorted.length',a.length]];
+  if(s.ix!==undefined)vars.push(['index',s.ix,{hot:s.line===4}]);
+  if(s.found!==undefined)vars.push(['found',s.found,{big:true,hot:s.line===8}]);
+  if(s.greater!==undefined)vars.push(['greater',s.greater,{big:true,hot:s.line===12}]);
+  vars.push(['Durchläufe',s.runs,{sep:':'}]);
+  Viz.vars($('vars'),vars);
+  $('out').innerHTML=`<span>int[] aSorted = {${a.join(', ')}};</span><br>`+(s.done?`containsSorted(aSorted, ${S.el}) → ${s.found} <span>(${s.runs} Durchläufe, contains(): ${s.full})</span>`:'<span>Ergebnis erscheint nach dem letzten Schritt.</span>');
+  if(document.activeElement!==$('el'))$('el').value=S.el;
+}
+
+const P=player({build,draw,speed:800});
+$('ex').onclick=()=>{S.a=EX.slice();S.el=10;P.rebuild()};
+$('again').onclick=()=>{fill();pickOut();P.rebuild()};
+$('inA').onclick=()=>{pickIn();P.rebuild()};
+$('notA').onclick=()=>{pickOut();P.rebuild()};
+$('el').oninput=e=>{const v=parseInt(e.target.value,10);if(Number.isFinite(v)){S.el=v;P.rebuild()}};
+P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>
