@@ -41,6 +41,8 @@ p.lead{max-width:70ch;margin:8px 0 18px;font-size:15.5px}
 .box.new{background:#fff;color:#bdbdbd;border:2px dashed #d0d0d0}
 .box.hit,.box.max{background:var(--acc);color:#fff;border-color:var(--acc)}
 .box.old{background:var(--accbg);color:var(--acc);border:2px dashed var(--acc)}
+.box.fin{background:#36464e;color:#fff;border-color:#36464e}
+.box.part{background:#e3e3e3;border-color:#757575}
 .box.cur{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc)}
 .box.src{box-shadow:0 0 0 2px #fff,0 0 0 4px #757575}
 .idx{font:13px var(--mono);color:var(--mut);margin-top:3px}

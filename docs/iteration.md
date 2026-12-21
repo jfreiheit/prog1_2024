@@ -274,6 +274,10 @@ Die Zeilen `3-10` beschreiben die *äußere* `for`-Schleife und die Zeilen `5-8`
 - Dann wird der Wert von `row` um `1` erhöht (`row++`) und hat somit den Wert `2`. Die Bedingung `row < height` ist `true` und somit wird erneut der Anweisungsblock der äußeren Schleife ausgeführt. 
 - usw. bis der Wert von `row` `5` ist. Dann wird die äußere `for`-Schleife verlassen und die Abarbeitung der Methode ist beendet. 
 
+In der folgenden interaktiven Darstellung können Sie diesen Ablauf Schritt für Schritt nachvollziehen. Breite und Höhe sind einstellbar. Mit „innere Schleife in einem Schritt“ wird jede Zeile in einem Schritt ausgegeben.
+
+<iframe src="../files/schleifen.html#rechteck" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Verschachtelte Schleifen, Rechteck"></iframe>
+
 Wichtig ist, dass die innere Schleife jedes Mal vollständig abgearbeitet wird, ehe der Zeilenumbruch erfolgt und dann der Wert von `row` erhöht wird. Wir ändern die Ausgabe unserer Methode mal ein wenig, um das Prinzip besser zu erkennen:
 
 ```java linenums="1"
@@ -371,6 +375,10 @@ public static void printTriangle(int height)
 	}
 }
 ```
+
+In der folgenden interaktiven Darstellung sehen Sie, wie die Anzahl der Durchläufe der inneren Schleife von `row` abhängt.
+
+<iframe src="../files/schleifen.html#dreieck" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Verschachtelte Schleifen, Dreieck"></iframe>
 
 #### 2 Schleifen in einer Schleife
 
@@ -495,6 +503,10 @@ public static void printTriangleR(int height)
 	}
 }
 ```
+
+In der folgenden interaktiven Darstellung sehen Sie, wie in jeder Zeile zuerst die Leerzeichen und dann die Sterne ausgegeben werden.
+
+<iframe src="../files/schleifen.html#dreieckR" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Zwei Schleifen in einer Schleife"></iframe>
 
 ??? note "Übung linksbündiges Dreieck"
 	Schreiben Sie die Methode `printTriangle(int height)` so um, dass bei z.B. `printTriangle(7);` nicht folgende Ausgabe ensteht:

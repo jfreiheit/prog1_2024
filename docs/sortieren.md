@@ -103,6 +103,10 @@ return b;
 - Zeilen `7-9` zeigt den Tausch der Werte zweier Nachbarn. Wir gehen auf diesen Tausch gleich nochmal ausführlich ein. 
 - Wenn die äußere `for`-Schleife abgearbeitet wurde, also alle Bubble-Phasen durchlaufen wurden, ist das Array `b` sortiert und kann zurückgegeben werden. 
 
+In der folgenden interaktiven Darstellung können Sie Bubble-Sort Schritt für Schritt durchgehen. Sie sehen jeden Vergleich und jeden Tausch. Unter dem Array können Sie auch andere Zahlen ausprobieren.
+
+<iframe src="../files/sortieren.html#bubble" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Bubble-Sort"></iframe>
+
 ??? "Sortieren.java zum Ausprobieren"
 	```java
 	package themen.arrays.sortieren;
@@ -252,6 +256,10 @@ for(int bubble=1; bubble<=b.length-1 && swapped; bubble++)
 }
 return b;
 ```
+
+Vergleichen Sie in der folgenden interaktiven Darstellung die Anzahl der Vergleiche mit der Version ohne `swapped`, z.B. für das Array aus dem Skript oder für „fast sortiert“.
+
+<iframe src="../files/sortieren.html#swapped" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Bubble-Sort mit swapped"></iframe>
 
 Damit ist die Implementierung von Bubble-Sort vollständig. So kann sie bleiben und genutzt werden. Wir wollen jetzt nur noch ein paar Ausgaben hinzufügen, die aber einzig und allein dem Verständnis des Ablaufs der Sortierung mit Bubble-Sort dienen soll. 
 
@@ -610,7 +618,7 @@ public static int[] selectionsort(int[] a)
 {
 	int[] b = copy(a);  // copy erzeugt eine Kopie von a und gibt diese zurueck
 	
-	for (int durchlauf = 0; durchlauf < b.length; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
+	for (int durchlauf = 0; durchlauf < b.length-1; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
 	{
 		int minValue = b[durchlauf];	// in minValue merken wir uns den aktuell kleinsten Wert
 		int minIndex = durchlauf;		// in minIndex merken wir uns den Index des aktuell kleinsten Wertes
@@ -651,6 +659,10 @@ public static int[] copy(int[] a)
 	return b;
 }
 ```
+
+In der folgenden interaktiven Darstellung können Sie Selection-Sort Schritt für Schritt durchgehen. Achten Sie darauf, wie sich `minValue` und `minIndex` bei der Suche nach dem kleinsten Wert ändern.
+
+<iframe src="../files/sortieren.html#selection" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Selection-Sort"></iframe>
 
 Wir werden jetzt die Implementierung des Selection-Sort-Algorithmus um einige Ausgaben erweitern, damit das Prinzip noch deutlicher wird (wie bei Bubble-Sort). Die Ausgaben haben in der Methode natürlich eigentlich nichts zu suchen - es ist hier nur zur näheren Information:
 
@@ -752,11 +764,6 @@ Wir werden jetzt die Implementierung des Selection-Sort-Algorithmus um einige Au
 ----> kleinster Wert ist  49 auf dem Index  18 
   vor Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 31, 38, 49, 49 ]
  nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 31, 38, 49, 49 ]
-
- 20. Durchlauf - kleinstes Element soll auf den index 19 
-----> kleinster Wert ist  49 auf dem Index  19 
-  vor Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 31, 38, 49, 49 ]
- nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 31, 38, 49, 49 ]
 ```
 
 Wenn wir nur alle Zeilen *nach dem Tausch* betrachten, dann sehen wir die Entwicklung der Sortierung von links nach rechts:
@@ -780,7 +787,6 @@ Wenn wir nur alle Zeilen *nach dem Tausch* betrachten, dann sehen wir die Entwic
  nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 31, 49, 30, 38, 31, 49 ]
  nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 49, 31, 38, 31, 49 ]
  nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 49, 38, 31, 49 ]
- nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 31, 38, 49, 49 ]
  nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 31, 38, 49, 49 ]
  nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 31, 38, 49, 49 ]
  nach Tausch  : --> [  1,  5,  6,  9, 10, 11, 12, 14, 15, 18, 19, 22, 22, 24, 30, 31, 31, 38, 49, 49 ]
@@ -1034,7 +1040,7 @@ Die Komplexität des Selection-Sort-Algorithmus ist die gleiche, wie bei Bubble-
 			print(b);		// Ausgangs-Array
 			System.out.println();
 			
-			for (int durchlauf = 0; durchlauf < b.length; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
+			for (int durchlauf = 0; durchlauf < b.length-1; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
 			{
 				System.out.printf("%3d. Durchlauf - kleinstes Element soll auf den index %2d %n----> ", durchlauf+1, durchlauf);
 				int minValue = b[durchlauf];	// in minValue merken wir uns den aktuell kleinsten Wert
@@ -1065,7 +1071,7 @@ Die Komplexität des Selection-Sort-Algorithmus ist die gleiche, wie bei Bubble-
 		{
 			int[] b = copy(a);  // copy erzeugt eine Kopie von a und gibt diese zurueck
 			
-			for (int durchlauf = 0; durchlauf < b.length; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
+			for (int durchlauf = 0; durchlauf < b.length-1; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
 			{
 				int minValue = b[durchlauf];	// in minValue merken wir uns den aktuell kleinsten Wert
 				int minIndex = durchlauf;		// in minIndex merken wir uns den Index des aktuell kleinsten Wertes
@@ -1303,6 +1309,10 @@ Jetzt muss nur noch der zwischengespeicherte Wert aus `tmp` nach `b[indexLinks]`
 
 ![insert](./files/49_insert.png)
 
+In der folgenden interaktiven Darstellung können Sie Insertion-Sort Schritt für Schritt durchgehen: Position suchen, Wert in `tmp` merken, größere Werte nach rechts verschieben, Wert einfügen.
+
+<iframe src="../files/sortieren.html#insertion" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Insertion-Sort"></iframe>
+
 Wir fügen zum besseren Verständnis des Algorithmus wieder Ausgaben in unsere Methode ein. Die erste Zeile enthält das Ausgangsarray:
 
 ```bash
@@ -1433,6 +1443,10 @@ Wir betrachten einmal den Methodenstack bei der Ausführung der Methode für den
 ![fakultaet](./files/62_fakultaet.png)
 
 Beginnend, mit `fakultatet(5)` (links oben) wird im Ausdruck `5 * fakulatet(4)` die Methode `fakultatet(4)` aufgerufen. Darin gibt es den Ausdruck `4 * fakulatet(3)`, so dass dort `fakultaet(3)` aufgerufen wird usw. bis zum Aufruf von `fakulaet(1)`. Dieser Aufruf gibt `1` zurück. Damit wird die Ausführung der Methode `fakultaet(1)` beendet und wir landen im Stack zurück beim Aufruf von `fakultaet(2)`. Darin wird nun `2 * 1` zurückgegeben, also `2` und wir landen im Stack zurück beim Aufruf von `fakultaet(3)`. Darin wird nun `3 * 2` zurückgegeben, also `6` usw. bis der Aufruf von `fakultaet(5)` die `5 * 24`, also `120` zurückgibt. Das ist der Wert, dem der Aufruf von `fakultaet(5)` entspricht. 
+
+In der folgenden interaktiven Darstellung können Sie den Aufruf `fakultaet(5)` Schritt für Schritt im Methodenstack verfolgen.
+
+<iframe src="../files/stack-heap.html#fakultaet" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Rekursion im Methodenstack"></iframe>
 
 Mit Rekursion kann nicht mehr berechnet werden als mit Iteration, d.h. die Rekursion ist kein mächtigeres Konzept als die Iteration. Alles, was mit Iteration geht, geht auch mit Rekursion und umgedreht. Manchmal sind die Algorithmen aber als Rekursion leichter zu implementieren als ohne. Beispiele dafür sind 
 
@@ -1710,6 +1724,10 @@ Insgesamt sieht die Implementierung von Merge-Sort also so aus:
 	}
 	```
 
+In der folgenden interaktiven Darstellung können Sie Merge-Sort für das Array `{ 2, 4, 1, 6, 8, 5, 3, 7 }` Schritt für Schritt durchgehen. Der Aufrufbaum zeigt, welche Aufrufe gerade warten und welche schon ein sortiertes Teilarray zurückgegeben haben. Darunter sehen Sie `b`, `left` und `right` der Methodeninstanz, die gerade oben auf dem Stack liegt.
+
+<iframe src="../files/mergesort.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Merge-Sort"></iframe>
+
 ??? "Sortieren.java"
 	```java
 	package themen.arrays.sortieren;
@@ -1857,7 +1875,7 @@ Insgesamt sieht die Implementierung von Merge-Sort also so aus:
 			print(b);		// Ausgangs-Array
 			System.out.println();
 
-			for (int durchlauf = 0; durchlauf < b.length; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
+			for (int durchlauf = 0; durchlauf < b.length-1; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
 			{
 				System.out.printf("%3d. Durchlauf - kleinstes Element soll auf den index %2d %n----> ", durchlauf+1, durchlauf);
 				int minValue = b[durchlauf];	// in minValue merken wir uns den aktuell kleinsten Wert
@@ -1888,7 +1906,7 @@ Insgesamt sieht die Implementierung von Merge-Sort also so aus:
 		{
 			int[] b = copy(a);  // copy erzeugt eine Kopie von a und gibt diese zurueck
 
-			for (int durchlauf = 0; durchlauf < b.length; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
+			for (int durchlauf = 0; durchlauf < b.length-1; durchlauf++)	// durchlauf ist in Vorgehen j (siehe oben)
 			{
 				int minValue = b[durchlauf];	// in minValue merken wir uns den aktuell kleinsten Wert
 				int minIndex = durchlauf;		// in minIndex merken wir uns den Index des aktuell kleinsten Wertes

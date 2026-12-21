@@ -187,6 +187,81 @@ leben:{
   }
 },
 /* ---------------------------------------------------------------- */
+vergleich:{
+  title:'Referenzvergleiche mit <code>==</code>',
+  lead:'Bei Referenzvariablen vergleicht <code>==</code> nur die <b>Referenzen</b>: Zeigen beide Pfeile auf dasselbe Objekt? Ob zwei verschiedene Objekte gleiche Werte haben, spielt dafür keine Rolle.',
+  code:[
+'public static void main (String[] args)',
+'{',
+'\tPoint p1 = new Point(3,4);',
+'\tPoint p2 = new Point(3,4);',
+'\tPoint p3 = p1;',
+'\tSystem.out.println(p1 == p2); \t// false - nicht die gleiche Referenz (zwei verschiedene Objekte)',
+'\tSystem.out.println(p1 == p3); \t// true - die gleiche Referenz (ein Objekt)',
+'\tPoint p4 = null;',
+'\tSystem.out.println(p4 == null); // true - keine Referenz auf ein Objekt',
+'\tSystem.out.println(p1 != null); // true - Referenz auf ein Objekt, deshalb ungleich null',
+'',
+'}'],
+  types:['Point'],
+  build(M){
+    M.step(0,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step(2,'Objekt 1','<code>p1</code> zeigt auf ein neues <code>Point</code>-Objekt.',()=>M.set('p1',M.obj('Point',{x:3,y:4},'Objekt 1')));
+    M.step(3,'Objekt 2','<code>p2</code> zeigt auf ein <b>zweites</b> Objekt mit denselben Werten.',()=>M.set('p2',M.obj('Point',{x:3,y:4},'Objekt 2')));
+    M.step(4,'Referenz kopieren','<code>p3</code> bekommt eine Kopie der Referenz aus <code>p1</code> und zeigt damit auf Objekt 1.',()=>M.set('p3',M.get('p1')));
+    M.step(5,'p1 == p2','<code>p1</code> zeigt auf Objekt 1, <code>p2</code> auf Objekt 2. Die Werte der Objekte sind zwar gleich, aber es sind <b>verschiedene</b> Objekte. Ausgabe: <b>false</b>.',()=>{M.mark('p1');M.mark('p2');M.print('false\n')});
+    M.step(6,'p1 == p3','<code>p1</code> und <code>p3</code> zeigen auf <b>dasselbe</b> Objekt. Ausgabe: <b>true</b>.',()=>{M.mark('p1');M.mark('p3');M.print('true\n')});
+    M.step(7,'null','<code>p4</code> wird mit <code>null</code> initialisiert: Sie zeigt auf kein Objekt.',()=>M.set('p4',null));
+    M.step(8,'p4 == null','<code>p4</code> hat den „Wert“ <code>null</code>. Ausgabe: <b>true</b>.',()=>{M.mark('p4');M.print('true\n')});
+    M.step(9,'p1 != null','<code>p1</code> zeigt auf ein Objekt, ist also ungleich <code>null</code>. Ausgabe: <b>true</b>.',()=>{M.mark('p1');M.print('true\n')});
+    M.step(11,'Ende','<code>main()</code> ist zu Ende.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+fakultaet:{
+  title:'Rekursion im Methodenstack: <code>fakultaet(5)</code>',
+  lead:'Jeder rekursive Aufruf bekommt eine <b>eigene</b> Methodeninstanz mit eigenen Variablen <code>n</code> und <code>fak</code>. Erst wenn das Rekursionsende <code>n == 1</code> erreicht ist, werden die wartenden Ausdrücke <code>n * fakultaet(n-1)</code> von oben nach unten ausgerechnet.',
+  heap:false,
+  code:[
+'public static int fakultaet(int n)',
+'{',
+'\tint fak = 1;',
+'\tif(n>1)',
+'\t{',
+'\t\tfak = n * fakultaet(n-1);',
+'\t}',
+'\treturn fak;',
+'}',
+'',
+'public static void main(String[] args)',
+'{',
+'\tSystem.out.println(fakultaet(5));',
+'}'],
+  build(M){
+    M.step(10,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step([12,0],'Aufruf fakultaet(5)','Um <code>fakultaet(5)</code> auszugeben, muss der Wert erst berechnet werden. Eine Methodeninstanz von <code>fakultaet()</code> mit <code>n = 5</code> kommt auf den Stack.',()=>M.call('fakultaet(5)',[['n',5]]));
+    for(let n=5;n>=1;n--){
+      M.step(2,'Lokale Variable',`<code>int fak = 1</code>: Diese Methodeninstanz hat ihr eigenes <code>fak</code>.`+(n<5?` Die anderen <code>n</code> und <code>fak</code> weiter unten im Stack sind davon unabhängig.`:''),()=>M.set('fak',1));
+      if(n>1){
+        M.step(3,'Bedingung',`<code>n</code> ist ${n}, also ist <code>n&gt;1</code> <b>true</b>.`,()=>M.mark('n'),{cond:`n &gt; 1 → ${n} &gt; 1 → <b>true</b>`});
+        M.step([5,0],`Aufruf fakultaet(${n-1})`,`Für <code>${n} * fakultaet(${n-1})</code> muss zuerst <code>fakultaet(${n-1})</code> berechnet werden. Diese Methodeninstanz <b>wartet</b>, und eine neue mit <code>n = ${n-1}</code> kommt oben auf den Stack.`,()=>M.call(`fakultaet(${n-1})`,[['n',n-1]]));
+      }else{
+        M.step(3,'Rekursionsende','<code>n</code> ist 1, also ist <code>n&gt;1</code> <b>false</b>. Es gibt keinen weiteren Aufruf: Das ist die <b>Abbruchbedingung</b> der Rekursion. Jetzt liegen 6 Methodeninstanzen auf dem Stack.',()=>M.mark('n'),{cond:'n &gt; 1 → 1 &gt; 1 → <b>false</b>'});
+        M.step(7,'Rückgabe','<code>fakultaet(1)</code> gibt <b>1</b> zurück.',()=>{M.mark('fak');M.end()});
+      }
+    }
+    let r=1;
+    for(let n=2;n<=5;n++){
+      const v=n*r;
+      M.step(5,`Zurück in fakultaet(${n})`,`Die Methodeninstanz von <code>fakultaet(${n-1})</code> wird gelöscht. Ihr Rückgabewert ${r} wird eingesetzt: <code>fak = ${n} * ${r} = ${v}</code>.`,()=>{M.pop();M.set('fak',v)});
+      M.step(7,'Rückgabe',`<code>fakultaet(${n})</code> gibt <b>${v}</b> zurück.`,()=>{M.mark('fak');M.end()});
+      r=v;
+    }
+    M.step(12,'Ausgabe','Zurück in <code>main()</code>: Die letzte Methodeninstanz von <code>fakultaet()</code> wird gelöscht, und <code>fakultaet(5)</code> hat den Wert <b>120</b>. Er wird ausgegeben.',()=>{M.pop();M.print('120\n')});
+    M.step(13,'Ende','<code>main()</code> ist zu Ende.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
 createpoint:{
   title:'Objekt ohne Referenz nach Methodenende',
   lead:'Eine Referenz kann auch dadurch verschwinden, dass ihre lokale Variable aufhört zu existieren. Hier zeigt nur die lokale Variable <code>p</code> von <code>createPoint()</code> auf das Objekt.',

@@ -107,6 +107,7 @@ function machine(){
     call(name,vars=[]){frames.push({name,vars:vars.map(v=>[...v]),ending:false});vars.forEach(([k])=>hot.add(fi()+'.'+k))},
     set(k,v){const f=top(),e=f.vars.find(x=>x[0]===k);if(e)e[1]=v;else f.vars.push([k,v]);hot.add(fi()+'.'+k)},
     get(k){const e=top().vars.find(x=>x[0]===k);return e&&e[1]},
+    mark(k){hot.add(fi()+'.'+k)},
     del(k){const f=top();f.vars=f.vars.filter(x=>x[0]!==k)},
     end(){top().ending=true},
     pop(){frames.pop()},

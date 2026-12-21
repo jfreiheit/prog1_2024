@@ -1367,6 +1367,9 @@
 <li>Dann wird der Wert von <code>row</code> um <code>1</code> erhöht (<code>row++</code>) und hat somit den Wert <code>2</code>. Die Bedingung <code>row &lt; height</code> ist <code>true</code> und somit wird erneut der Anweisungsblock der äußeren Schleife ausgeführt. </li>
 <li>usw. bis der Wert von <code>row</code> <code>5</code> ist. Dann wird die äußere <code>for</code>-Schleife verlassen und die Abarbeitung der Methode ist beendet. </li>
 </ul>
+<p>In der folgenden interaktiven Darstellung können Sie diesen Ablauf Schritt für Schritt nachvollziehen. Breite und Höhe sind einstellbar. Mit „innere Schleife in einem Schritt“ wird jede Zeile in einem Schritt ausgegeben.</p>
+<iframe src="../files/schleifen.html#rechteck" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Verschachtelte Schleifen, Rechteck"></iframe>
+
 <p>Wichtig ist, dass die innere Schleife jedes Mal vollständig abgearbeitet wird, ehe der Zeilenumbruch erfolgt und dann der Wert von <code>row</code> erhöht wird. Wir ändern die Ausgabe unserer Methode mal ein wenig, um das Prinzip besser zu erkennen:</p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-15-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-15-2"> 2</a></span>
@@ -1468,6 +1471,9 @@
 </span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10"></a><span class="w">    </span><span class="p">}</span>
 </span><span id="__span-21-11"><a id="__codelineno-21-11" name="__codelineno-21-11"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
+<p>In der folgenden interaktiven Darstellung sehen Sie, wie die Anzahl der Durchläufe der inneren Schleife von <code>row</code> abhängt.</p>
+<iframe src="../files/schleifen.html#dreieck" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Verschachtelte Schleifen, Dreieck"></iframe>
+
 <h4 id="2-schleifen-in-einer-schleife">2 Schleifen in einer Schleife<a class="headerlink" href="#2-schleifen-in-einer-schleife" title="Permanent link">&para;</a></h4>
 <p>Wir betrachten noch ein letztes Beispiel. Wir könnten Schleifen natürlich noch weiter verschachteln, also noch eine weitere Schleife in der inneren Schleife implementieren. Das ist möglich, wird aber schnell unübersichtlich. Prinzipiell ist die Verschachtelungstiefe aber unbegrenzt endlich. Stattdessen wollen wir uns in unserem letzten Beispiel aber einmal überlegen, wie wir erneut ein gleichschenkliges rechtwinkliges Dreieck erzeugen könnten. Dieses Mal soll es aber nicht "linksbündig", sondern "rechtsbündig" sein, also so:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="w">      </span>*
@@ -1607,6 +1613,9 @@ Warum sind die beiden folgenden Schleifen nur fast identisch? Was ist der Unters
 </span><span id="__span-32-14"><a id="__codelineno-32-14" name="__codelineno-32-14"></a><span class="w">    </span><span class="p">}</span>
 </span><span id="__span-32-15"><a id="__codelineno-32-15" name="__codelineno-32-15"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
+<p>In der folgenden interaktiven Darstellung sehen Sie, wie in jeder Zeile zuerst die Leerzeichen und dann die Sterne ausgegeben werden.</p>
+<iframe src="../files/schleifen.html#dreieckR" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Zwei Schleifen in einer Schleife"></iframe>
+
 <details class="note">
 <summary>Übung linksbündiges Dreieck</summary>
 <p>Schreiben Sie die Methode <code>printTriangle(int height)</code> so um, dass bei z.B. <code>printTriangle(7);</code> nicht folgende Ausgabe ensteht:

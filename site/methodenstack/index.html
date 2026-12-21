@@ -1388,6 +1388,9 @@
 </span><span id="__span-22-12"><a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Es ist eigentlich ungünstig, den Gleichheitsoperator <code>==</code> von Werten auch für Referenzen zu verwenden, da dies am Anfang verwirrend sein kann. Wichtig ist, dass der "Wert" einer Referenz die Referenz(-adresse) auf ein Objekt ist. Haben zwei Referenzvariablen den gleichen "Wert", dann zeigen sie auf dasselbe Objekt (und somit ist <code>==</code> <code>true</code>). Der Gleichheitsoperator <code>==</code> prüft <strong>nicht</strong> die Gleichheit von Objekten (z.B. beide <code>x</code>-variablen <code>3</code> und beide <code>y</code>-Variablen <code>4</code> - das erledigen wir später, indem wir die <code>equals()</code>-Methode überschreiben)!</p>
+<p>In der folgenden interaktiven Darstellung können Sie die Vergleiche Schritt für Schritt nachvollziehen. Die beiden verglichenen Referenzen sind jeweils markiert.</p>
+<iframe src="../files/stack-heap.html#vergleich" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Referenzvergleiche mit =="></iframe>
+
 <blockquote>
 <p>Wird der Vergleichsoperator <code>==</code> für Referenztypen verwendet, so wird nur die Gleichheit von Referenzen verglichen, nicht aber die Gleichheit von Objekten!</p>
 </blockquote>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge-Sort</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Merge-Sort wird Schritt für Schritt ausgeführt. Ein Aufrufbaum zeigt, wie sich mergesort() rekursiv selbst aufruft, welche Aufrufe gerade warten und welche Teilarrays schon sortiert zurückgegeben wurden. Darunter sieht man das Teilen in left und right und das Zusammenfügen (merge) mit indexLeft, indexRight und indexB.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+#code{max-height:520px;overflow:auto;position:relative}
+.tree{display:grid;gap:8px 6px;margin:4px 0 6px}
+.tn{display:flex;gap:2px;padding:3px;border-radius:6px;border:1.5px solid transparent}
+.tn .c{flex:1;min-width:0;height:30px;display:grid;place-items:center;font:600 14px var(--mono);background:var(--codebg);color:#222;border:1.5px solid #9e9e9e;border-radius:3px}
+.tn.active{border-color:var(--acc);background:var(--accbg)}
+.tn.wait{border:1.5px dashed var(--acc)}
+.tn.done .c{background:#36464e;color:#fff;border-color:#36464e}
+.tn .c.hot{background:var(--acc);color:#fff;border-color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:3px}
+.legend i.a{border:2px solid var(--acc);background:var(--accbg)}
+.legend i.w{border:2px dashed var(--acc)}
+.legend i.d{background:#36464e}
+#own{width:15em}
+#rows{display:flex;flex-wrap:wrap;gap:4px 36px}
+#rows .ptr{height:22px}
+.dh{font-size:14px;color:var(--mut);margin:4px 0 2px}
+.dh code{color:var(--acc)}
+</style>
+</head>
+<body>
+
+<section id="hero">
+<h1>Merge-Sort rekursiv</h1>
+<p class="lead">Jeder Aufruf von <code>mergesort()</code> teilt sein Array in <code>left</code> und <code>right</code> und ruft sich für beide Hälften selbst auf. Ein Array mit nur einem Element ist schon sortiert (Rekursionsende). Danach werden die sortierten Hälften zusammengefügt (<i>merge</i>). Die Block-Kommentare des Codes aus dem Skript sind hier ausgeblendet.</p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<p class="arrlab">Aufrufe von <code>mergesort()</code></p>
+<div class="tree" id="tree"></div>
+<p class="legend"><span><i class="a"></i>wird gerade ausgeführt</span><span><i class="w"></i>wartet auf einen rekursiven Aufruf</span><span><i class="d"></i>sortiert zurückgegeben</span></p>
+
+<p class="dh" id="dh"></p>
+<div class="rows" id="rows"></div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+<div class="ctl">
+  <div class="seg" role="group" aria-label="Array wählen">
+    <button id="ex" type="button">Array aus dem Skript</button>
+    <button id="again" type="button">Neue Zahlen</button>
+  </div>
+  <label for="own">eigene Zahlen:</label>
+  <input id="own" type="text" placeholder="z.B. 5, 3, 9, 1" aria-label="Eigene Zahlen, durch Komma getrennt">
+</div>
+<div class="out" id="out"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,R}=Viz;
+const C=["public static int[] mergesort(int[] a)", "{", "\tint[] b = copy(a);", "", "\tif(b.length > 1)", "\t{", "\t\tint mid = b.length / 2;", "", "\t\tint[] left = new int[mid];", "\t\tfor(int index = 0; index < mid; index++)", "\t\t{", "\t\t\tleft[index] = b[index];", "\t\t}", "", "\t\tint[] right = new int[b.length - mid];", "\t\tfor(int index = mid; index < b.length; index++)", "\t\t{", "\t\t\tright[index - mid] = b[index];", "\t\t}", "", "\t\tleft = mergesort(left);", "\t\tright = mergesort(right);", "", "\t\tint indexLeft = 0;", "\t\tint indexRight = 0;", "\t\tint indexB = 0;", "", "\t\twhile(indexLeft < left.length && indexRight < right.length)", "\t\t{", "\t\t\tif(left[indexLeft] < right[indexRight])", "\t\t\t{", "\t\t\t\tb[indexB] = left[indexLeft];", "\t\t\t\tindexLeft++;", "\t\t\t}", "\t\t\telse", "\t\t\t{", "\t\t\t\tb[indexB] = right[indexRight];", "\t\t\t\tindexRight++;", "\t\t\t}", "\t\t\tindexB++;", "\t\t}", "", "\t\twhile(indexLeft < left.length)", "\t\t{", "\t\t\tb[indexB] = left[indexLeft];", "\t\t\tindexLeft++;", "\t\t\tindexB++;", "\t\t}", "", "\t\twhile(indexRight < right.length)", "\t\t{", "\t\t\tb[indexB] = right[indexRight];", "\t\t\tindexRight++;", "\t\t\tindexB++;", "\t\t}", "\t}", "\treturn b;", "}"];
+const L=(t,from=0)=>{const k=C.findIndex((l,i)=>i>=from&&l.includes(t));if(k<0)throw new Error('Zeile fehlt: '+t);return k};
+const rng=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k);
+const EX=[2,4,1,6,8,5,3,7];
+const S={a:EX.slice()};
+const fmt=a=>'{'+a.join(', ')+'}';
+
+const lHead=L('public static int[] mergesort'),lCopy=L('int[] b = copy(a);'),lIf=L('if(b.length > 1)'),lMid=L('int mid'),
+  lLD=L('int[] left = new'),lLB=L('left[index] = b[index]'),lRD=L('int[] right = new'),lRB=L('right[index - mid] = b[index]'),
+  lRecL=L('left = mergesort(left)'),lRecR=L('right = mergesort(right)'),lIdx=[L('int indexLeft = 0'),L('int indexRight = 0'),L('int indexB = 0')],
+  lW1=L('while(indexLeft < left.length &&'),lCmp=L('if(left[indexLeft] < right[indexRight])'),
+  lTL=L('b[indexB] = left[indexLeft];'),lTR=L('b[indexB] = right[indexRight];'),lIncB=L('indexB++;'),
+  lW2=L('while(indexLeft < left.length)'),lW3=L('while(indexRight < right.length)'),lRet=L('return b;');
+const lTL2=L('b[indexB] = left[indexLeft];',lW2),lTR2=L('b[indexB] = right[indexRight];',lW3);
+
+function build(){
+  const st=[],nodes=[],stack=[];let calls=0,cmp=0;
+  const top=()=>stack[stack.length-1];
+  const snap=(o,hl={})=>{
+    const f=top();
+    st.push(Object.assign({
+      nodes:nodes.map(n=>({lo:n.lo,depth:n.depth,state:n.state,vals:n.f.b.slice(),hot:n.f===f?(hl.b||[]):[]})),
+      f:f&&{a:f.a.slice(),b:f.b.slice(),left:f.left&&f.left.slice(),right:f.right&&f.right.slice(),mid:f.mid,il:f.il,ir:f.ir,ib:f.ib,depth:stack.length},
+      hl,calls,cmp},o));
+  };
+  function ms(a,lo,depth){
+    calls++;
+    const f={a:a.slice(),b:a.slice(),left:null,right:null};
+    const node={lo,depth,state:'active',f};nodes.push(node);
+    stack.forEach(g=>g.node.state='wait');f.node=node;stack.push(f);
+    snap({line:[lHead,lCopy],t:'Aufruf',m:`<code>mergesort(${fmt(a)})</code> wird aufgerufen`+(depth?` (Rekursionstiefe ${depth})`:'')+`. Eine neue Methodeninstanz liegt oben auf dem Stack. <code>b</code> ist eine Kopie von <code>a</code>.`});
+    if(a.length<=1){
+      snap({line:lIf,t:'Rekursionsende',m:`<code>b.length</code> ist ${a.length}, die Bedingung ist <b>false</b>. Ein Array mit einem Element ist schon sortiert, hier gibt es keinen weiteren rekursiven Aufruf.`,cond:`b.length &gt; 1 → ${a.length} &gt; 1 → <b>false</b>`});
+    }else{
+      f.mid=Math.floor(a.length/2);
+      snap({line:[lIf,lMid],t:'Teilen',m:`<code>b.length</code> ist ${a.length}, also wird geteilt. <code>mid = ${a.length} / 2 = ${f.mid}</code> (ganzzahlige Division).`,cond:`b.length &gt; 1 → ${a.length} &gt; 1 → <b>true</b>`});
+      f.left=f.b.slice(0,f.mid);
+      snap({line:rng(lLD,lLB+1),t:'Linker Teil',m:`Die ersten ${f.mid} Werte von <code>b</code> werden in das neue Array <code>left</code> kopiert: ${fmt(f.left)}.`},{b:rng(0,f.mid-1),left:rng(0,f.mid-1)});
+      f.right=f.b.slice(f.mid);
+      snap({line:rng(lRD,lRB+1),t:'Rechter Teil',m:`Die restlichen ${a.length-f.mid} Werte kommen in das neue Array <code>right</code>: ${fmt(f.right)}.`},{b:rng(f.mid,a.length-1),right:rng(0,a.length-f.mid-1)});
+      snap({line:lRecL,t:'Rekursiver Aufruf (links)',m:`<code>mergesort()</code> ruft sich selbst für <code>left</code> = ${fmt(f.left)} auf. Diese Methodeninstanz <b>wartet</b>, bis der Aufruf das sortierte Array zurückgibt.`},{left:rng(0,f.left.length-1)});
+      f.left=ms(f.left,lo,depth+1);
+      snap({line:lRecL,t:'Zurück (links)',m:`Der Aufruf ist fertig. <code>left</code> zeigt jetzt auf das sortierte Array ${fmt(f.left)}.`},{left:rng(0,f.left.length-1)});
+      snap({line:lRecR,t:'Rekursiver Aufruf (rechts)',m:`Jetzt ruft <code>mergesort()</code> sich für <code>right</code> = ${fmt(f.right)} auf und wartet wieder.`},{right:rng(0,f.right.length-1)});
+      f.right=ms(f.right,lo+f.mid,depth+1);
+      snap({line:lRecR,t:'Zurück (rechts)',m:`<code>right</code> zeigt jetzt auf das sortierte Array ${fmt(f.right)}. Beide Hälften sind sortiert, jetzt wird zusammengefügt.`},{right:rng(0,f.right.length-1)});
+      f.il=0;f.ir=0;f.ib=0;
+      snap({line:lIdx,t:'Merge vorbereiten',m:'Drei Indizes: <code>indexLeft</code> zeigt in <code>left</code>, <code>indexRight</code> in <code>right</code> und <code>indexB</code> auf den nächsten freien Platz in <code>b</code>. Die alten Werte in <code>b</code> werden überschrieben.'});
+      const nl=f.left.length,nr=f.right.length;
+      for(;;){
+        const c1=f.il<nl,c2=c1&&f.ir<nr;
+        let cond=`indexLeft &lt; left.length → ${f.il} &lt; ${nl} → ${c1}`+(c1?`<br>indexRight &lt; right.length → ${f.ir} &lt; ${nr} → ${f.ir<nr}`:'<br><span class="sk">zweiter Teil wird nicht ausgewertet</span>')+`<br>→ <b>${c2}</b>`;
+        if(!c2){snap({line:lW1,t:'Merge-Schleife endet',m:`${!c1?'<code>left</code>':'<code>right</code>'} ist komplett übernommen. Im anderen Array können aber noch Werte übrig sein.`,cond});break}
+        cmp++;const x=f.left[f.il],y=f.right[f.ir],lt=x<y,ib=f.ib;
+        if(lt){f.b[ib]=x;snap({line:[lW1,lCmp,lTL,lTL+1,lIncB],t:'Vergleichen und übernehmen',m:`${x} &lt; ${y}: Der kleinere Wert <b>${x}</b> aus <code>left</code> kommt nach <code>b[${ib}]</code>. Dann <code>indexLeft++</code> und <code>indexB++</code>.`,cond:cond+`<br>left[indexLeft] &lt; right[indexRight] → ${x} &lt; ${y} → <b>true</b>`},{b:[ib],left:[f.il],right:[f.ir]});f.il++}
+        else{f.b[ib]=y;snap({line:[lW1,lCmp,lTR,lTR+1,lIncB],t:'Vergleichen und übernehmen',m:`${x} ist nicht kleiner als ${y}: <b>${y}</b> aus <code>right</code> kommt nach <code>b[${ib}]</code>. Dann <code>indexRight++</code> und <code>indexB++</code>.`,cond:cond+`<br>left[indexLeft] &lt; right[indexRight] → ${x} &lt; ${y} → <b>false</b>`},{b:[ib],left:[f.il],right:[f.ir]});f.ir++}
+        f.ib++;
+        st[st.length-1].f.il=f.il;st[st.length-1].f.ir=f.ir;st[st.length-1].f.ib=f.ib;
+      }
+      if(f.il>=nl)snap({line:lW2,t:'Rest aus left',m:`<code>indexLeft &lt; left.length</code> → ${f.il} &lt; ${nl} → <b>false</b>: In <code>left</code> ist nichts übrig.`});
+      while(f.il<nl){const ib=f.ib;f.b[ib]=f.left[f.il];
+        snap({line:[lW2,lTL2,lTL2+1,lTL2+2],t:'Rest aus left',m:`In <code>left</code> ist noch <b>${f.left[f.il]}</b> übrig. Er wird ohne Vergleich nach <code>b[${ib}]</code> kopiert.`},{b:[ib],left:[f.il]});
+        f.il++;f.ib++;st[st.length-1].f.il=f.il;st[st.length-1].f.ib=f.ib}
+      if(f.ir>=nr)snap({line:lW3,t:'Rest aus right',m:`<code>indexRight &lt; right.length</code> → ${f.ir} &lt; ${nr} → <b>false</b>: In <code>right</code> ist nichts übrig.`});
+      while(f.ir<nr){const ib=f.ib;f.b[ib]=f.right[f.ir];
+        snap({line:[lW3,lTR2,lTR2+1,lTR2+2],t:'Rest aus right',m:`In <code>right</code> ist noch <b>${f.right[f.ir]}</b> übrig. Er wird ohne Vergleich nach <code>b[${ib}]</code> kopiert.`},{b:[ib],right:[f.ir]});
+        f.ir++;f.ib++;st[st.length-1].f.ir=f.ir;st[st.length-1].f.ib=f.ib}
+    }
+    snap({line:lRet,t:'Rückgabe',m:`<code>b</code> = ${fmt(f.b)} ist sortiert und wird zurückgegeben.`+(depth?' Die Methodeninstanz wird vom Stack gelöscht, und die aufrufende Methode macht weiter.':' Das war der erste Aufruf: Das ganze Array ist sortiert.'),done:!depth});
+    stack.pop();node.state='done';if(stack.length)top().node.state='active';
+    return f.b;
+  }
+  ms(S.a,0,0);
+  const last=st[st.length-1];last.m+=` Insgesamt gab es ${calls} Aufrufe von <code>mergesort()</code> und ${cmp} Vergleiche.`;
+  return st;
+}
+
+function row(name,arr,ptrName,ptr,hot,mut){
+  return `<div><p class="rowlab">${name}</p><div class="row">`+arr.map((v,k)=>Viz.cell({i:k,v,cls:(hot||[]).includes(k)?'hit':(mut&&ptr!==undefined&&k<ptr?'fin':''),ptr:ptrName&&k===ptr?ptrName:''})).join('')+'</div></div>';
+}
+function draw(s,i,n){
+  Viz.code($('code'),C,s.line);
+  const on=$('code').querySelector('.ln.on');if(on)$('code').scrollTop=Math.max(0,on.offsetTop-$('code').clientHeight/3);
+  Viz.msg($('msg'),s,i,n);
+  const f=s.f;
+  Viz.vars($('vars'),[['Stack-Tiefe',f?f.depth:0,{big:true}],['b.length',f?f.b.length:'–'],['mid',f&&f.mid!==undefined?f.mid:'–'],
+    ['indexLeft',f&&f.il!==undefined?f.il:'–'],['indexRight',f&&f.ir!==undefined?f.ir:'–'],['indexB',f&&f.ib!==undefined?f.ib:'–'],
+    ['Aufrufe',s.calls,{sep:':'}],['Vergleiche',s.cmp,{sep:':'}]]);
+  const N=S.a.length;
+  $('tree').style.gridTemplateColumns=`repeat(${N},minmax(30px,1fr))`;
+  $('tree').innerHTML=s.nodes.map(nd=>`<div class="tn ${nd.state}" style="grid-column:${nd.lo+1} / span ${nd.vals.length};grid-row:${nd.depth+1}">`+
+    nd.vals.map((v,k)=>`<div class="c${nd.hot.includes(k)?' hot':''}">${v}</div>`).join('')+'</div>').join('');
+  if(f){
+    $('dh').innerHTML=`Methodeninstanz oben auf dem Stack: <code>mergesort(${fmt(f.a)})</code>`;
+    const merging=f.ib!==undefined;
+    $('rows').innerHTML=row('b',f.b,merging?'indexB':'',f.ib,s.hl.b,merging)+
+      (f.left?row('left',f.left,merging?'indexLeft':'',f.il,s.hl.left):'')+(f.right?row('right',f.right,merging?'indexRight':'',f.ir,s.hl.right):'');
+  }
+  $('out').innerHTML=`<span>int[] a = ${fmt(S.a)};</span>`+(s.done?`<br>int[] sorted = ${fmt(s.f.b)};`:'<br><span>Ergebnis erscheint nach dem letzten Schritt.</span>');
+}
+
+const P=player({build,draw,speed:900});
+$('ex').onclick=()=>{S.a=EX.slice();$('own').value='';P.rebuild()};
+$('again').onclick=()=>{S.a=Array.from({length:5+R(4)},()=>1+R(99));$('own').value='';P.rebuild()};
+$('own').oninput=e=>{const v=(e.target.value.match(/-?\d+/g)||[]).map(Number).filter(x=>Math.abs(x)<1000).slice(0,10);if(v.length>=1){S.a=v;P.rebuild()}};
+P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

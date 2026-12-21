@@ -533,6 +533,10 @@ public static void main (String[] args)
 
 Es ist eigentlich ungünstig, den Gleichheitsoperator `==` von Werten auch für Referenzen zu verwenden, da dies am Anfang verwirrend sein kann. Wichtig ist, dass der "Wert" einer Referenz die Referenz(-adresse) auf ein Objekt ist. Haben zwei Referenzvariablen den gleichen "Wert", dann zeigen sie auf dasselbe Objekt (und somit ist `==` `true`). Der Gleichheitsoperator `==` prüft **nicht** die Gleichheit von Objekten (z.B. beide `x`-variablen `3` und beide `y`-Variablen `4` - das erledigen wir später, indem wir die `equals()`-Methode überschreiben)!
 
+In der folgenden interaktiven Darstellung können Sie die Vergleiche Schritt für Schritt nachvollziehen. Die beiden verglichenen Referenzen sind jeweils markiert.
+
+<iframe src="../files/stack-heap.html#vergleich" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Referenzvergleiche mit =="></iframe>
+
 > Wird der Vergleichsoperator `==` für Referenztypen verwendet, so wird nur die Gleichheit von Referenzen verglichen, nicht aber die Gleichheit von Objekten!
 
 ??? note "Übung 1 – Werte- vs. Referenztyp"

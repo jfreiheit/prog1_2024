@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verschachtelte for-Schleifen</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Verschachtelte for-Schleifen geben ein Rechteck oder ein Dreieck aus Sternen auf der Konsole aus. Schritt für Schritt sieht man die Werte von row, col und spaces, die geprüften Schleifenbedingungen und wie die Ausgabe Zeichen für Zeichen entsteht.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.term{font:16px/1.35 var(--mono);background:var(--codebg);border-radius:6px;padding:10px 12px;white-space:pre;overflow-x:auto;min-height:3em;margin:4px 0 8px;color:#222}
+.term .sp{color:#bdbdbd}
+.term .nw{color:var(--acc);font-weight:700}
+.term .cu{background:var(--acc);color:var(--acc);animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.term .cu{animation:none}}
+.ctl input[type=number]{width:4.5em}
+.note{font-size:13px;color:var(--mut);margin:0}
+</style>
+</head>
+<body>
+
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<p class="arrlab">Konsole</p>
+<div class="term" id="term" aria-label="Konsolenausgabe"></div>
+<p class="note">Leerzeichen sind als <span style="color:#9e9e9e">·</span> dargestellt, der rote Block ist die Position des Cursors.</p>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+<div class="ctl">
+  <span id="wbox"><label for="w">width =</label> <input id="w" type="number" min="1" max="15"></span>
+  <label for="h">height =</label> <input id="h" type="number" min="1" max="9">
+  <div class="seg" role="group" aria-label="Schrittweite">
+    <button id="fine" type="button">jeder Durchlauf ein Schritt</button>
+    <button id="coarse" type="button">innere Schleife in einem Schritt</button>
+  </div>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,pressed}=Viz;
+const CODE={"rechteck": ["public static void printRectangle(int width, int height)", "{", "\tfor(int row = 0; row < height; row++)", "\t{", "\t\tfor(int col = 0; col < width; col++)", "\t\t{", "\t\t\tSystem.out.print(\"*\");", "\t\t}", "\t\tSystem.out.println();", "\t}", "}"], "dreieck": ["public static void printTriangle(int height)", "{", "\tfor(int row=0; row<height; row++)", "\t{", "\t\tfor(int col = 0; col <= row; col++)", "\t\t{", "\t\t\tSystem.out.print(\"*\");", "\t\t}", "\t\tSystem.out.println();", "\t}", "}"], "dreieckR": ["public static void printTriangleR(int height)", "{", "\tfor(int row=0; row<height; row++)", "\t{", "\t\tfor(int spaces = 1; spaces < height - row; spaces++)", "\t\t{", "\t\t\tSystem.out.print(\" \");", "\t\t}", "\t\tfor(int col = 0; col <= row; col++)", "\t\t{", "\t\t\tSystem.out.print(\"*\");", "\t\t}", "\t\tSystem.out.println();", "\t}", "}"]};
+const KEY=['rechteck','dreieck','dreieckR'].includes(location.hash.slice(1))?location.hash.slice(1):'rechteck';
+const C=CODE[KEY];
+const L=t=>{const k=C.findIndex(l=>l.includes(t));if(k<0)throw new Error('Zeile fehlt: '+t);return k};
+const S={w:8,h:KEY==='rechteck'?4:7,fine:true};
+
+const INFO={
+  rechteck:['Verschachtelte Schleifen: <code>printRectangle()</code>','Die äußere Schleife zählt die Zeilen (<code>row</code>), die innere die Sterne in einer Zeile (<code>col</code>). Für <b>jeden</b> Wert von <code>row</code> läuft die innere Schleife <b>vollständig</b> durch, erst danach folgen der Zeilenumbruch und <code>row++</code>.'],
+  dreieck:['Verschachtelte Schleifen: <code>printTriangle()</code>','Jetzt hängt die Bedingung der inneren Schleife von <code>row</code> ab: <code>col &lt;= row</code>. In Zeile <code>row</code> werden deshalb <code>row+1</code> Sterne ausgegeben.'],
+  dreieckR:['2 Schleifen in einer Schleife: <code>printTriangleR()</code>','In jeder Zeile laufen nacheinander <b>zwei</b> innere Schleifen: zuerst die Leerzeichen (<code>height - row - 1</code> Stück), dann die Sterne (<code>row + 1</code> Stück).']
+};
+$('ttl').innerHTML=INFO[KEY][0];$('lead').innerHTML=INFO[KEY][1];
+if(KEY!=='rechteck')$('wbox').hidden=true;
+
+const lHead=0,lOuter=L('for(int row'),lCol=L('for(int col'),lStar=L('System.out.print("*")'),lNl=L('System.out.println();');
+const lSp=KEY==='dreieckR'?L('for(int spaces'):-1,lSpP=KEY==='dreieckR'?L('System.out.print(" ")'):-1;
+
+function build(){
+  const W=S.w,H=S.h,st=[];let out='',row,col,spaces,inner=0,prev=0;
+  const ev=(o)=>{
+    const v=[['row',row??'–',{big:true}]];
+    if(KEY==='dreieckR')v.push(['spaces',spaces??'–',{big:true}]);
+    v.push(['col',col??'–',{big:true}]);
+    if(KEY==='rechteck')v.push(['width',W]);
+    v.push(['height',H],['Durchläufe innere Schleife'+(KEY==='dreieckR'?'n':''),inner,{sep:':'}]);
+    st.push(Object.assign({out,prev,vars:v},o));prev=out.length;
+  };
+  const call=KEY==='rechteck'?`printRectangle(${W},${H})`:KEY==='dreieck'?`printTriangle(${H})`:`printTriangleR(${H})`;
+  ev({line:lHead,t:'Aufruf',m:`<code>${call}</code> wird aufgerufen.`});
+  /* eine innere Schleife: name, Startwert, Bedingung, Zeilen, Zeichen */
+  function loop(name,lineFor,lineBody,ch,limitTxt,limit){
+    const set=v=>{if(name==='col')col=v;else spaces=v};
+    const what=ch==='*'?'Stern':'Leerzeichen',whatP=ch==='*'?'Sterne':'Leerzeichen';
+    const start=name==='col'?0:1,n=Math.max(0,limit-start);
+    const cond=v=>`${name} ${limitTxt.op} ${limitTxt.txt} → ${v} ${limitTxt.op} ${limitTxt.val} → <b>${v<limit}</b>`;
+    if(S.fine){
+      for(let v=start;;v++){
+        set(v);
+        if(v>=limit){ev({line:lineFor,t:`Ende der Schleife über ${name}`,m:(v===start?`Schon der Startwert erfüllt die Bedingung nicht: Es wird <b>kein</b> ${what} ausgegeben.`:`Die Bedingung ist <b>false</b>. In dieser Zeile wurden ${n} ${n===1?what:whatP} ausgegeben.`),cond:cond(v),hot:name});break}
+        out+=ch;inner++;
+        ev({line:[lineFor,lineBody],t:`${name} = ${v}`,m:(v===start?`<code>int ${name} = ${start}</code>`:`<code>${name}++</code>`)+`. Die Bedingung ist <b>true</b>, also wird ${ch==='*'?'ein <b>Stern</b>':'ein <b>Leerzeichen</b>'} ausgegeben (mit <code>print</code>, also <b>ohne</b> Zeilenumbruch).`,cond:cond(v),hot:name});
+      }
+    }else{
+      set(limit>start?limit:start);
+      out+=ch.repeat(n);inner+=n;
+      ev({line:[lineFor,lineBody],t:`Schleife über ${name}`,m:n?`Die Schleife läuft vollständig durch: <code>${name}</code> = ${start} … ${limit-1}, also <b>${n}</b> ${n===1?what:whatP}. Dann ist <code>${name}</code> = ${limit} und die Bedingung <b>false</b>.`:`Schon für <code>${name} = ${start}</code> ist die Bedingung false: <b>kein</b> ${what}.`,cond:cond(Math.max(start,limit)),hot:name});
+    }
+    set(undefined);
+  }
+  for(row=0;;row++){
+    const go=row<H;
+    if(!go){ev({line:lOuter,t:'Ende der äußeren Schleife',m:`<code>row++</code>: row ist ${H}. Die Bedingung ist <b>false</b>, die Methode ist zu Ende. Die innere${KEY==='dreieckR'?'n':''} Schleife${KEY==='dreieckR'?'n':''} wurde${KEY==='dreieckR'?'n':''} insgesamt <b>${inner}</b> Mal durchlaufen.`,cond:`row &lt; height → ${row} &lt; ${H} → <b>false</b>`,hot:'row',done:true});break}
+    ev({line:lOuter,t:`Zeile ${row+1}`,m:(row?'<code>row++</code>':'<code>int row = 0</code>')+`. Die Bedingung ist <b>true</b>: Die äußere Schleife beginnt mit der ${row+1}. Zeile.`+(KEY==='dreieck'?` Jetzt werden <code>row+1</code> = ${row+1} Sterne erwartet.`:KEY==='dreieckR'?` Jetzt werden ${H-row-1} Leerzeichen und ${row+1} Sterne erwartet.`:''),cond:`row &lt; height → ${row} &lt; ${H} → <b>true</b>`,hot:'row'});
+    if(KEY==='dreieckR')loop('spaces',lSp,lSpP,' ',{op:'&lt;',txt:'height - row',val:H-row},H-row);
+    if(KEY==='rechteck')loop('col',lCol,lStar,'*',{op:'&lt;',txt:'width',val:W},W);
+    else loop('col',lCol,lStar,'*',{op:'&lt;=',txt:'row',val:row},row+1);
+    out+='\n';
+    ev({line:lNl,t:'Zeilenumbruch',m:'<code>System.out.println()</code>: Der Cursor springt an den Anfang der nächsten Zeile.'});
+  }
+  return st;
+}
+
+function draw(s,i,n){
+  Viz.code($('code'),C,s.line);
+  Viz.msg($('msg'),s,i,n);
+  Viz.vars($('vars'),s.vars.map(([k,v,o={}])=>[k,v,{...o,hot:k===s.hot}]));
+  let h='';
+  for(let k=0;k<s.out.length;k++){const c=s.out[k],nw=k>=s.prev;
+    h+=c==='\n'?'\n':`<span class="${c===' '?'sp':''}${nw?' nw':''}">${c===' '?'·':c}</span>`}
+  $('term').innerHTML=h+(s.done?'':'<span class="cu">█</span>');
+}
+
+const P=player({build,draw,speed:500});
+const sync=()=>{$('w').value=S.w;$('h').value=S.h;pressed({fine:S.fine,coarse:!S.fine})};
+const num=(id,k,max)=>$(id).oninput=e=>{const v=parseInt(e.target.value,10);if(v>=1&&v<=max){S[k]=v;P.rebuild()}};
+num('w','w',15);num('h','h',9);
+$('fine').onclick=()=>{S.fine=true;sync();P.rebuild()};
+$('coarse').onclick=()=>{S.fine=false;sync();P.rebuild()};
+sync();P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>
