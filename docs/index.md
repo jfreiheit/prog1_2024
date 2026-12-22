@@ -2163,3 +2163,96 @@ Nachfolgend der vorläufige Wochenplan (wird eventuell angepasst).
 
 		```
 
+
+??? hint "Vorlesung Arrays III 22.12.2026"
+
+	=== "Vorlesung1222.java"
+		```java
+		package vorlesungen.vorlesung1222;
+
+		import vorlesungen.vorlesung1221.Vorlesung1221;
+
+		public class Vorlesung1222
+		{
+			public static boolean arraysAreEqual(int[] a, int[] b)
+			{
+				if(a.length != b.length)
+				{
+					return false;
+				}
+				
+				// a und b haben gleiche Laenge 
+				for(int index = 0; index < a.length; index++)
+				{
+					if(a[index] != b[index])
+					{
+						return false;
+					}
+				}
+				
+				return true;
+			}
+			
+			public static int[] concatArrays(int[] a, int[] b)
+			{
+				// neues Array erzeugen
+				int[] c = new int[a.length + b.length];
+				
+				// neues Array befuellen 
+				// erst alle Werte aus a
+				for(int index = 0; index < a.length; index++)
+				{
+					c[index] = a[index];
+				}
+				
+				// jetzt alle Werte aus b
+				for(int index = a.length; index < c.length; index++)
+				{
+					c[index] = b[index - a.length];
+				}
+				
+				// neues Array zurueckgeben
+				return c;
+			}
+			
+			public static boolean contains(int[] arr, int element)
+			{
+				// arr: 4 6 2 5 8 
+				// element: 5 --> true
+				// element: 7 --> false
+				for (int index = 0; index < arr.length; index++)
+				{
+					if(arr[index] == element)
+					{
+						return true;
+					}
+				}
+				return false;
+			}
+
+			public static void main(String[] args)
+			{
+				int[] arr1 = { 4, 6, 2, 5, 8 };
+				int[] arr2 = { 4, 6, 2, 5, 8 };
+				int[] arr3 = { 4, 6, 7, 5, 8 };
+				int[] arr4 = { 4, 6, 7, 5, 8 , 9};
+				
+				System.out.println(arr1.equals(arr2));
+
+				System.out.println(arraysAreEqual(arr1, arr2));
+				System.out.println(arraysAreEqual(arr1, arr3));
+				System.out.println(arraysAreEqual(arr3, arr4));
+				
+				int[] arr5 = concatArrays(arr1, arr2);
+				Vorlesung1221.printArray(arr5);
+				
+				int[] arr6 = new int[0];
+				int[] arr7 = concatArrays(arr6, arr5);
+				Vorlesung1221.printArray(arr7);
+				System.out.println(contains(arr7, 5));
+				System.out.println(contains(arr7, 7));
+			}
+
+		}
+
+		```
