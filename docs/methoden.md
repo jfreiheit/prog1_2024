@@ -132,6 +132,10 @@ Wir schauen uns die Ausführung des obigen Programms nochmal im Detail an, um di
 19. Nach Ausgabe des Strings in Zeile `6` ist die Abarbeitung der `add()`-Methode beendet. Diese Methode wird verlassen und es wird zurück zur `main()`-Methode gegangen.
 20. in der `main()`-Methode gibt es keine weitere Anweisung mehr. Das Programm ist beendet.
 
+In der folgenden interaktiven Darstellung sehen Sie die drei Aufrufe von `add()` noch einmal Schritt für Schritt: Die Werte aus dem Aufruf werden in die Parameter kopiert, aber es kommt kein Wert zurück.
+
+<iframe src="../files/methode.html#void" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Methode ohne Rückgabewert"></iframe>
+
 ## Methode gibt einen Wert zurück
 
 Unsere Methode `add()` hat keinen Wert zurückgegeben. Das wurde im Methodenkopf festgelegt, wo wir mit `void` definiert haben, dass der Aufruf der Methode keinem Wert entspricht. Dies ist typisch für Methoden, die etwas auf die Konsole ausgeben. Alle Methoden, deren Aufgabe es ist, etwas auszugeben, sind (sollten sein) vom Rückgabetyp[^1] `void`.
@@ -168,6 +172,10 @@ Ein solcher Aufruf macht aber gar keinen Sinn, weil die Methode selbst ja z.B. n
 int sum = computeSum(3,4);				// sum wird mit dem Wert 7 initialisiert
 System.out.println(computeSum(5,9)); 	// es wird 14 ausgegeben
 ```
+
+In der folgenden interaktiven Darstellung sehen Sie, wie die Werte beim Aufruf in die Parameter gelangen und wie der Rückgabewert an die Stelle des Aufrufs tritt.
+
+<iframe src="../files/methode.html#rueckgabe" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Parameter und Rückgabewert"></iframe>
 
 Der Aufruf der Methode ist somit ein arithmetischer Ausdruck und kann auch als solcher behandelt werden, z.B. mit anderen arithmetischen Ausdrücken mittels arithmetischer Operatoren zu einem weiteren arithmetischen Ausdruck verknüpft werden. 
 

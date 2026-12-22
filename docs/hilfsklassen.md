@@ -18,7 +18,7 @@ Die Verwendung dieser Klasse durch uns erfolgt durch
 
 ### Erzeugen eines `Scanner`-Objektes
 
-Wir haben oben zwei begriffe verwendet, deren Bedeutung wir erst später kennenlernen: *Objekt* und *Objektmethode*. Das soll uns aber nicht aufhalten, einfach einmal ein `Scanner`-Objekt zu erzeugen:
+Wir haben oben zwei Begriffe verwendet, deren Bedeutung wir erst später kennenlernen: *Objekt* und *Objektmethode*. Das soll uns aber nicht aufhalten, einfach einmal ein `Scanner`-Objekt zu erzeugen:
 
 ```java
 Scanner sc = new Scanner(System.in);
@@ -85,7 +85,7 @@ In Zeile `6` sehen Sie den Aufruf der Methode `nextInt()` für das `sc`-Objekt, 
 Wenn Sie auf der Konsole dann eine Zahl eingeben, sieht das so aus:
 ![scanner](./files/23_scanner.png)
 
-Was passiert, wenn Sie keine Zahl eingeben? Dann wird eine sogenannte * Exception* geworfen. Eine Exception ist ein Fehler, der zur Laufzeit passiert. Wir werden bald lernen, wie man soclhe Exceptions abfängt, damit es nicht einen solchen "Systemabsturz" gibt. Derzeit müssen wir damit noch leben. Eine solche fehlerhafte Eingabe würde so aussehenen:
+Was passiert, wenn Sie keine Zahl eingeben? Dann wird eine sogenannte *Exception* geworfen. Eine Exception ist ein Fehler, der zur Laufzeit passiert. Wir werden bald lernen, wie man solche Exceptions abfängt, damit es nicht einen solchen "Systemabsturz" gibt. Derzeit müssen wir damit noch leben. Eine solche fehlerhafte Eingabe würde so aussehenen:
 ![scanner](./files/24_scanner.png)
 
 Für diejenigen, die es interessiert, ist hier eine Methode, die einen solchen Fehlerfall abfängt. Das müssen sie jetzt aber noch nicht verstehen - es ist, wie gesagt, nur für eventuelles Interesse:
@@ -164,6 +164,10 @@ Beachten Sie:
 1. Bei der Eingabe einer `double`-Zahl müssen Sie anstelle des Punktes ein **Komma** eingeben. Das hängt mit den ländertypischen Einstellungen von Eclipse zusammen. (Bei manchen ist es vielleicht ein Punkt.)
 2. Wenn Sie ein `String` eingeben, dann wird bei der Methode `next()` nur der String bis zum ersten Leerzeichen eingelesen. (Das lässt sich ändern, aber darauf gehen wir hier nicht näher ein.) 
 
+In der folgenden Simulation können Sie die Methode `weitereBeispiele()` selbst mit Eingaben „füttern“. Probieren Sie auch aus, was passiert, wenn Sie alle vier Werte in eine Zeile schreiben, eine `double`-Zahl mit Punkt eingeben oder einen String mit Leerzeichen.
+
+<iframe src="../files/scanner.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Scanner-Simulator"></iframe>
+
 !!! success 
 	Wir können jetzt Eingaben über unsere Konsole tätigen!
 
@@ -199,7 +203,7 @@ Mithilfe der Klasse `Random` können wir Zufallszahlen erzeugen. Bei der Klasse 
 
 ### Ein `Random`-Objekt erzeugen
 
-Wir erzwugen uns ein `Random`-Objekt wie folgt
+Wir erzeugen uns ein `Random`-Objekt wie folgt
 ```java
 Random r = new Random();
 ```
@@ -218,23 +222,23 @@ public class Hilfsklassen
 In Zeile `3` wird die Klasse `Random` importiert. 
 
 
-### Objektemethoden der Klasse `Random`
+### Objektmethoden der Klasse `Random`
 
 Die Klasse `Random` bietet verschiedene Methoden, um Zufallswerte der einzelnen Datentypen zu generieren:
 
-- `nextDouble()`: erzeugt eine `double`-Zahl (aus dem Bereich `0.0` inklusive bis `1.0` exclusive)
-- `nextFloat()`: erzeugt eine `float`-Zahl (aus dem Bereich `0.0` inklusive bis `1.0` exclusive)
-- `nextLong()`: erzeugt eine `long`-Zahl (aus (fast) dem Bereich gesamten Bereich von `long`)
+- `nextDouble()`: erzeugt eine `double`-Zahl (aus dem Bereich `0.0` inklusive bis `1.0` exklusive)
+- `nextFloat()`: erzeugt eine `float`-Zahl (aus dem Bereich `0.0` inklusive bis `1.0` exklusive)
+- `nextLong()`: erzeugt eine `long`-Zahl (aus (fast) dem gesamten Bereich von `long`)
 - `nextBoolean()`: erzeugt einen `boolean`-Wert zufällig (`true` oder `false`)
 
 Wir betrachten jedoch hauptsächlich die Methoden, die uns zufällig einen `int`-Wert liefern:
 
 - `nextInt()`: erzeugt eine `int`-Zahl aus dem gesamten Wertebereich von `int` - also auch negative Zahlen,
-- `nextInt(int bound)`: erzeugt eine `int`-Zahl aus dem Bereich `0` inklusive bis `bound` exclusive)
+- `nextInt(int bound)`: erzeugt eine `int`-Zahl aus dem Bereich `0` inklusive bis `bound` exklusive)
 
 #### `nextInt()` 
 
-Schauen wir uns zunächst `nextInt()` an. Wir implementieren eine Methode, die uns 10 Zufallszahlen mithilfe der Methode `nextInt()`erzeugt und auf die Konsole ausgibt:
+Schauen wir uns zunächst `nextInt()` an. Wir implementieren eine Methode, die uns 10 Zufallszahlen mithilfe der Methode `nextInt()` erzeugt und auf die Konsole ausgibt:
 ```java linenums="1"
 public static void printIntRandomNumbers()
 {
@@ -317,6 +321,10 @@ public static int getRandomNumber(int fromInclusive, int toInclusive)
 }
 ```
 
+In der folgenden interaktiven Darstellung können Sie `getRandomNumber()` für beliebige Bereiche aufrufen. Das Balkendiagramm zeigt, wie oft jede Zahl erzeugt wurde.
+
+<iframe src="../files/random.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Zufallszahlen aus einem Bereich"></iframe>
+
 Die Methode ist nicht besonders stabil. Wir müssten eigentlich überprüfen, ob `toInclusive` größer ist als `fromInclusive`, aber wir wollen hier zunächst nur das Prinzip erläutern.
 
 Wir "testen" unsere Methode und schauen mal, ob wir Zufallszahlen aus dem Bereich `[90, ... , 99]` erzeugen:
@@ -352,7 +360,7 @@ Von `[-10, ... , 10]` geht auch:
 ```java
 for(int i=0; i<50; i++)
 {
-	System.out.print(getRandomNumber(-10, -10)+" ");
+	System.out.print(getRandomNumber(-10, 10)+" ");
 }
 ```
 
@@ -391,7 +399,7 @@ System.out.println("Hallo FIW!".length());		// 10
 
 das gilt für alle der folgenden Objektmethoden. Beachten Sie, dass Länge (`length()`) eines Strings um 1 größer ist als der größte Indexwert. In der obigen Abbildung sehen wir, dass das Ausrufezeichen (`!`) mit dem Index `9` nummeriert ist. Das liegt daran, dass der erste Index die `0` ist.  
 
-Nun wollen wir den Index verwenden, also die "Nummer" jedes einzelnen Zeichens in einem String. Die Methode `charAt(int index)` liefrt das Zeichen eines Strings an dem Index `index` zurück. Also z.B.:
+Nun wollen wir den Index verwenden, also die "Nummer" jedes einzelnen Zeichens in einem String. Die Methode `charAt(int index)` liefert das Zeichen eines Strings an dem Index `index` zurück. Also z.B.:
 
 ```java
 char c = "Hallo FIW!".charAt(6);		// 'F'
@@ -446,7 +454,7 @@ W
 	Ibmmp!GJX"
 	```
 
-Wir können auch einen bestimmten Index erfragen. Die Methode `indexOf(char c)` gibt den Index zurück, an dem das Zeichen zum **ersten** Mal im String autaucht. Die Methode `lastIndexOf(char c)` gibt den Index zurück, an dem das Zeichen zum **letzten** Mal im String autaucht. 
+Wir können auch einen bestimmten Index erfragen. Die Methode `indexOf(char c)` gibt den Index zurück, an dem das Zeichen zum **ersten** Mal im String auftaucht. Die Methode `lastIndexOf(char c)` gibt den Index zurück, an dem das Zeichen zum **letzten** Mal im String auftaucht. 
 
 ```java
 int first = "Hallo FIW!".indexOf('l');					// 2
@@ -486,6 +494,14 @@ int result3 = "abc".compareTo("abc");			// 0
 - In Zeile `2` ruft der String `"abd"` die `compareTo()`-Methode auf und vergleicht sich mit dem String `"abc"`. Da `"abd"` "größer" ist als `"abc"`, ist der Rückgabewert **positiv** `1`. 
 - In Zeile `3` ruft der String `"abc"` die `compareTo()`-Methode auf und vergleicht sich mit dem String `"abc"`. Da beide Strings gleich sind, ist der Rückgabewert `0`. 
 
+In der folgenden interaktiven Darstellung können Sie alle hier vorgestellten Methoden mit eigenen Strings und Parametern ausprobieren.
+
+<iframe src="../files/strings.html" width="100%" height="700" style="border:0; display:block;" loading="lazy" title="Interaktiv: String-Methoden"></iframe>
+
+**Achtung beim Vergleich von Strings:** `compareTo()` und `equals()` vergleichen die **Zeichen** zweier Strings. Der Operator `==` vergleicht dagegen nur die **Referenzen**, also ob beide Variablen auf dasselbe Objekt zeigen. Strings sollten deshalb immer mit `equals()` verglichen werden. Die folgende interaktive Darstellung zeigt den Unterschied.
+
+<iframe src="../files/stack-heap.html#stringvergleich" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Strings vergleichen"></iframe>
+
 Um einen Wert von einem Wertetypen (also die primitiven Datentypen `int`, `boolean`, `double` usw.) in einen String umzuwandeln, stehen die *Klassenmethoden* `valueOf()` zur Verfügung. Der Zugriff auf eine solche Methode erfolgt mittels Punktschreibweise und dem Namen der Klasse, also `String.valueOf()` (es handelt sich um `static` Methoden). Die Umwandlung erfolgt also wie folgt:
 
 ```java 
@@ -497,7 +513,7 @@ String sd = String.valueOf(5.5);		// double --> String
 
 ### `format()`-Methode und `printf()`
 
-In der [Übung 2](uebungen.md#ubungsblatter-wochenweise) sollte das kleine 1x1 einaml als Liste und einmal als Matrix ausgegeben werden. Bei beiden war die Formatierung der Ausgabe nicht besonders schön, da die Zahlen unterschiedliche Längen hatten. Schöner wäre es gewesen, die Ausgabe der Zahlen rechtsbündig zu gestalten. Das geht mit der `System.out.printf()`-Methode. Die `printf()`-Methode verwendet die `format()`-Methode von Strings zur Formatierung der Ausgabe. Wir schauen uns zunächst ein einführendes Beispiel an:
+In der [Übung 2](uebungen.md#ubungsblatter-wochenweise) sollte das kleine 1x1 einmal als Liste und einmal als Matrix ausgegeben werden. Bei beiden war die Formatierung der Ausgabe nicht besonders schön, da die Zahlen unterschiedliche Längen hatten. Schöner wäre es gewesen, die Ausgabe der Zahlen rechtsbündig zu gestalten. Das geht mit der `System.out.printf()`-Methode. Die `printf()`-Methode verwendet die `format()`-Methode von Strings zur Formatierung der Ausgabe. Wir schauen uns zunächst ein einführendes Beispiel an:
 
 ```java linenums="1"
 String output = String.format("in %s angemeldet : %d Studentinnen", "FIW", 44);
@@ -542,7 +558,7 @@ Dabei sind:
 - `Schalter` (optional): verändert das Format der Ausgabe (Minuszeichen (-) = linksbündige Ausgabe)
 - `Breite` : Anzahl der ausgegebenen Zeichen 
 - `Genauigkeit` (optional): Nachkommastellen 
-- `Typ` : Ausgabetyp (`s` (String): Zeichenkette kleingeschrieben, `S`: Zeichenkette großgeschrieben, `d` (decimal): Ganzzahl, `f` (floating-point): Nachkommazahl)
+- `Typ` : Ausgabetyp (`s` (String): Zeichenkette unverändert, `S`: Zeichenkette großgeschrieben, `d` (decimal): Ganzzahl, `f` (floating-point): Nachkommazahl)
 
 Dazu ein Beispiel:
 
@@ -553,14 +569,14 @@ public static void createTable(int rows)
 	int number1 = 0;
 	int number2 = 0;
 
-	System.out.println("  a   |   b   |  a + b   |  a - b  |  a * b  |  a / b  |  a % b ");
+	System.out.println("  a   |   b   |  a + b   |  a - b  |  a * b  |  a / b  |  a % b ");
 	System.out.println("----------------------------------------------------------------");
 
 	for(int i=0; i<rows; i++)
 	{
 		number1 = r.nextInt(100)+1;
 		number2 = r.nextInt(100)+1;
-		System.out.printf("%4d  | %4d  |  %5d   | %5d   |%7d  |  %5d  | %4d %n",
+		System.out.printf("%4d  | %4d  |  %5d   | %5d   |%7d  |  %5d  | %4d %n",
 			number1, number2, number1+number2, number1-number2, number1*number2,
 			number1/number2, number1%number2);
 	}
@@ -570,34 +586,38 @@ public static void createTable(int rows)
 Bei Aufruf von `createTable(8);` erreichen wir zum Beispiel folgende Ausgabe:
 
 ```bash
-  a   |   b   |  a + b   |  a - b  |  a * b  |  a / b  |  a % b 
+  a   |   b   |  a + b   |  a - b  |  a * b  |  a / b  |  a % b 
 ----------------------------------------------------------------
-   4  |   39  |     43   |   -35   |    156  |      0  |    4 
-  60  |    2  |     62   |    58   |    120  |     30  |    0 
-  93  |   60  |    153   |    33   |   5580  |      1  |   33 
-   8  |   68  |     76   |   -60   |    544  |      0  |    8 
-  80  |   82  |    162   |    -2   |   6560  |      0  |   80 
-  31  |   10  |     41   |    21   |    310  |      3  |    1 
-   7  |   30  |     37   |   -23   |    210  |      0  |    7 
-  54  |   12  |     66   |    42   |    648  |      4  |    6 
+   4  |   39  |     43   |   -35   |    156  |      0  |    4 
+  60  |    2  |     62   |    58   |    120  |     30  |    0 
+  93  |   60  |    153   |    33   |   5580  |      1  |   33 
+   8  |   68  |     76   |   -60   |    544  |      0  |    8 
+  80  |   82  |    162   |    -2   |   6560  |      0  |   80 
+  31  |   10  |     41   |    21   |    310  |      3  |    1 
+   7  |   30  |     37   |   -23   |    210  |      0  |    7 
+  54  |   12  |     66   |    42   |    648  |      4  |    6 
 ```
 
 Die Zahlen erscheinen also alle geordnet untereinander und rechtsbündig. Wie gesagt, `System.out.printf()` und `String.format()` funktionieren exakt gleich, da `printf()` `format()` verwendet. Weitere Beispiele für Schalter und ihre Breitenangaben:
 
 ```java
 String output;
-output = String.format("|%10d|", 1234); 			// |      1234|
-output = String.format("|%-10d|", 1234); 			// |1234      |
+output = String.format("|%10d|", 1234); 			// |      1234|
+output = String.format("|%-10d|", 1234); 			// |1234      |
 output = String.format("|%010d|", 1234); 			// |0000001234|
-output = String.format("|%+10d|", 1234); 			// |     +1234|
-output = String.format("|%,10d|", 1234); 			// |     1.234|
-output = String.format("|%10.2f|", 1234.567); 		// |   1234,57|
-output = String.format("|%-10.2f|", 1234.567); 		// |1234,57   |
+output = String.format("|%+10d|", 1234); 			// |     +1234|
+output = String.format("|%,10d|", 1234); 			// |     1.234|
+output = String.format("|%10.2f|", 1234.567); 		// |   1234,57|
+output = String.format("|%-10.2f|", 1234.567); 		// |1234,57   |
 output = String.format("|%5.2f|", 1234.567); 		// |1234,57|
-output = String.format("|%15s|", "Hallo FIW!"); 	// |     Hallo FIW!|
-output = String.format("|%-15s|", "Hallo FIW!"); 	// |Hallo FIW!     |
+output = String.format("|%15s|", "Hallo FIW!"); 	// |     Hallo FIW!|
+output = String.format("|%-15s|", "Hallo FIW!"); 	// |Hallo FIW!     |
 output = String.format("|%.7s|", "Hallo FIW!"); 	// |Hallo F|
 ```
+
+In der folgenden interaktiven Spielwiese können Sie diese und eigene Formatierungen ausprobieren. Wählen Sie oben ein Beispiel aus dem Skript oder ändern Sie Formatstring und Werte selbst.
+
+<iframe src="../files/printf.html#1" width="100%" height="900" style="border:0; display:block;" loading="lazy" title="Interaktiv: printf-Spielwiese"></iframe>
 
 Unsere beiden Methoden des kleinen 1x1 aus Übung 2 hätten dann auch eine schönere Ausgabe:
 
@@ -760,7 +780,7 @@ Nämlich so:
 
 ```
 
-#### Formatierung von Gleikommazahlen
+#### Formatierung von Gleitkommazahlen
 
 Um Gleitkommazahlen in der Standardnotation (nicht wissenschaftliche Notation) formatiert auszugeben, wird der Platzhalter `%f` verwendet. Die allgemeine Syntax ist also
 
@@ -770,7 +790,7 @@ Um Gleitkommazahlen in der Standardnotation (nicht wissenschaftliche Notation) f
 
 Der `Schalter` kann `-` sein, dann wird die Zahl linksbündig dargestellt. Ist kein `Schalter` angegeben, erfolgt die Ausgabe rechtsbündig. Die `Breite` beschreibt die gesamte Anzahl der Stellen für die Zahl. Die `Breite` enthält insbesondere auch eine Stelle für das Komma und die Anzahl der Stellen für die `Genauigkeit`. Die `Genauigkeit` gibt die Anzahl der Nachkommastellen an.  
 
-Angenommen, der Plathalter lautet `%7.2f`. Dann werden insgesamt sieben Stellen für die gesamte Zahl reserviert, inklusive dem Komma und den `2` Nachkommastellen, also
+Angenommen, der Platzhalter lautet `%7.2f`. Dann werden insgesamt sieben Stellen für die gesamte Zahl reserviert, inklusive dem Komma und den `2` Nachkommastellen, also
 
 ```bash
 _ _ _ _ , _ _ 
@@ -778,16 +798,20 @@ _ _ _ _ , _ _
 
 Wenn die Gesamtlänge beliebig ist, Sie aber nur genau 2 Nachkommastellen haben möchten, dann können Sie auch `%.2f` als Platzhalter angeben. Für eine Nachkommastelle `%.1f`. Die Nachkommastellen werden sogar gerundet. 
 
-Hier nochmal einige Beispiele von oben nur für Gleikommazahlen:
+Hier nochmal einige Beispiele von oben nur für Gleitkommazahlen:
 
 ```java linenums="1"
-System.out.printf("|%10.2f|", 1234.567); 		// |   1234,57|
-System.out.printf("|%-10.2f|", 1234.567); 		// |1234,57   |
+System.out.printf("|%10.2f|", 1234.567); 		// |   1234,57|
+System.out.printf("|%-10.2f|", 1234.567); 		// |1234,57   |
 System.out.printf("|%7.2f|", 1234.567); 		// |1234,57|
 System.out.printf("|%5.2f|", 1234.567); 		// |1234,57|
 ```
 
 Beachten Sie auch das letzte Beispiel (Zeile `4`). Es wurden nur insgesamt `5` Stellen für die gesamte Zahl reserviert. Davon benötigen wir alleine `2` Stellen für die Nachkommastellen und `1` Stelle für das Komma. Die Vorkommastellen hätten also nur `2`Stellen Platz. Vorne wird die Zahl aber **nie** abgeschnitten. Sollte der reservierte Platz für die Vorkommastellen nicht ausreichen, wird der Vorkommabereich trotzdem vollständig dargestellt. Es kann also trotz der Formatierung zu Verzerrungen in der Ausgabe kommen!
+
+Probieren Sie es in der Spielwiese aus: Klicken Sie auf den Platzhalter und verkleinern Sie die Breite. Die Zahl wird vorne nie abgeschnitten.
+
+<iframe src="../files/printf.html#13" width="100%" height="900" style="border:0; display:block;" loading="lazy" title="Interaktiv: printf mit Gleitkommazahlen"></iframe>
 
 ## Übungen
 

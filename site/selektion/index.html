@@ -682,6 +682,46 @@
   
   
     <li class="md-nav__item">
+      <a href="../refactoring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Refactoring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Debugging mit Eclipse
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tools/" class="md-nav__link">
         
   
@@ -925,7 +965,7 @@
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kt">boolean</span><span class="w"> </span><span class="n">cond3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cond1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w">          </span><span class="c1">// kann genutzt werden als if(cond3) oder if(cond1 &amp;&amp; true)</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="kt">boolean</span><span class="w"> </span><span class="n">cond4</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">7</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w">               </span><span class="c1">// kann genutzt werden als if(cond4) oder if(7 &gt;= 4)</span>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="kt">boolean</span><span class="w"> </span><span class="n">cond5</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">7</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="mi">3</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w">    </span><span class="c1">// kann genutzt werden als if(cond5) oder if((7 &gt;= 4) &amp;&amp; (3 &lt; 5))</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="kt">boolean</span><span class="w"> </span><span class="n">cond6</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cond5</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">cond3</span><span class="p">;</span><span class="w">         </span><span class="c1">// kann genutzt werden als if(cond6) oder if(cond5 || cond3)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="kt">boolean</span><span class="w"> </span><span class="n">cond6</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cond5</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">cond3</span><span class="p">;</span><span class="w">         </span><span class="c1">// kann genutzt werden als if(cond6) oder if(cond5 || cond3)</span>
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="kt">boolean</span><span class="w"> </span><span class="n">cond7</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">isOdd</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">notZero</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span><span class="w"> </span><span class="c1">// kann genutzt werden als if(cond7) oder if(isOdd(3) &amp;&amp; notZero(3))</span>
 </span></code></pre></div>
 <p>Wichtig ist also, dass alle Werte, die vom Typ <code>boolean</code> sind, als Bedingungen verwendet werden können. Achten Sie auch darauf, dass die Ausdrücke selbst (also die Bedingungen) kein Semikolon am Ende haben - Ausdrücke sind keine Anweisungen.</p>
@@ -1139,12 +1179,15 @@
 </span><span id="__span-9-29"><a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Betrachten wir die Anweisung zunächst etwas genauer. Die Fallunterscheidungen betreffen den Wert der <code>int</code>-Variablen <code>monat</code>. Das bedeutet schonmal, dass in den runden Klammern der <code>switch()</code>-Anweisung keine Bedingung steht, sondern ein Ausdruck, der von verschiedenen Datentypen sein kann, z.B. <code>byte</code>, <code>short</code>, <code>int</code> und <code>String</code>. </p>
-<p>Der Ablauf einer <code>switch()</code>-Anweisung ist nun so, dass für den entsprechenden Wert der <code>case</code> gesucht wird, also z.B. wenn <code>month</code> den Wert <code>6</code> hat, dann ist <code>case 6:</code> der "Einsprungspunkt". Dort werden nun alle Anweisungen abgearbeitet, bis</p>
+<p>Der Ablauf einer <code>switch()</code>-Anweisung ist nun so, dass für den entsprechenden Wert der <code>case</code> gesucht wird, also z.B. wenn <code>monat</code> den Wert <code>6</code> hat, dann ist <code>case 6:</code> der "Einsprungspunkt". Dort werden nun alle Anweisungen abgearbeitet, bis</p>
 <ul>
 <li>entweder ein <code>break;</code> kommt oder</li>
 <li>die <code>switch()</code>-Anweisung beendet ist. </li>
 </ul>
-<p><code>break;</code> stoppt also die Abarbeitung. Würde in unserem Beispiel kein <code>break</code> enthalten sien und wäre <code>month</code>z.B. <code>6</code>, dann würden alle Monate ab und inkl. Juli ausgegeben werden. Der <code>default:</code>-Fall ist dafür, falls keine der <code>case</code> passt. Der <code>default:</code>-Fall ist optional. </p>
+<p><code>break;</code> stoppt also die Abarbeitung. Würde in unserem Beispiel kein <code>break</code> enthalten sein und wäre <code>monat</code> z.B. <code>6</code>, dann würden alle Monate ab und inkl. Juli ausgegeben werden. Der <code>default:</code>-Fall ist dafür, falls keine der <code>case</code> passt. Der <code>default:</code>-Fall ist optional. </p>
+<p>In der folgenden interaktiven Darstellung können Sie einen Monat wählen und die <code>switch</code>-Anweisung Schritt für Schritt ausführen. Mit dem Häkchen „ohne <code>break</code>“ sehen Sie, was ohne <code>break</code> passiert.</p>
+<iframe src="../files/switch.html#alt" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: switch in der alten Form"></iframe>
+
 <p>Dass die Anweisungen nach <code>case x:</code> nicht in Anweisungsblöcken stehen und dass die Verwendung von <code>break;</code> erforderlich ist, um die Ausführung von Anweisungen zu stoppen, macht diese alte Syntax der <code>switch()</code>-Anweisung unschön. Wir betrachten noch ein Beispiel in der alten Syntax, um den Unterschied zur neuen noch besser zu erläutern:</p>
 <div class="language-java highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1">// monat vom Typ `int`</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kt">int</span><span class="w"> </span><span class="n">anzahlTageImMonat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
@@ -1181,6 +1224,9 @@
 <li>hat sich die Schreibweise beim <code>case</code> geändert. Aus dem Doppelpunkt wurde ein Pfeil und es können mit einem <code>case</code> auch mehrere durch Komma getrennte Werte aufgeführt werden</li>
 <li>und - besonders gut - wir benötigen kein <code>break</code>mehr. Es wird immer nur der <code>case</code> ausgeführt. Die Abarbeitung der dort beschriebenen Anweisungen stoppt beim nächsten <code>case</code> bzw. bei <code>default</code> oder am Ende der <code>switch()</code>-Anweisung</li>
 </ol>
+<p>In der folgenden interaktiven Darstellung können Sie die neue Schreibweise mit der alten vergleichen (Schaltflächen oben).</p>
+<iframe src="../files/switch.html#neu" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: switch in der neuen Form"></iframe>
+
 <details class="note">
 <summary>Übung 1 – Noten-Ausgabe</summary>
 <p>Schreiben Sie eine Methode <code>public static String notenText(int note)</code>, die zu einer Note (1–5) den deutschen Notentext zurückgibt (z.B. <code>1</code> → <code>"sehr gut"</code>, <code>5</code> → <code>"nicht ausreichend"</code>). Verwenden Sie dafür eine <code>switch</code>-Anweisung in der neuen Schreibweise.</p>
@@ -1200,7 +1246,7 @@
 </details>
 <div class="admonition success">
 <p class="admonition-title">Zusammenfassung</p>
-<p>Wir haben 2 Möglichkeiten kennengelernt, die Selktion in Java zu implementieren. Die eine (und bedeutendste) Möglichkeit ist die <code>if...else</code>-Anweisung. Dort wird in Abhängigkeit vom Wahreheitswert einer Bedingung entweder der eine oder der andere Anweisungsblock ausgeführt. Der <code>else</code>-Block kann auch weggelassen werden. Innerhalb eines Anweisungsblockes können beliebige Kontrollstrukturen stehen: Sequenzen, Iterationen und Selektionen. 
+<p>Wir haben 2 Möglichkeiten kennengelernt, die Selektion in Java zu implementieren. Die eine (und bedeutendste) Möglichkeit ist die <code>if...else</code>-Anweisung. Dort wird in Abhängigkeit vom Wahrheitswert einer Bedingung entweder der eine oder der andere Anweisungsblock ausgeführt. Der <code>else</code>-Block kann auch weggelassen werden. Innerhalb eines Anweisungsblockes können beliebige Kontrollstrukturen stehen: Sequenzen, Iterationen und Selektionen. 
 Die zweite Möglichkeit ist die <code>switch()</code>-Anweisung, die seit Java 12 auch selbst ein Ausdruck sein kann. Wir haben die alte Syntax der <code>switch()</code>-Anweisung kritisch betrachtet und die neue Syntax kennengelernt.</p>
 </div>
 

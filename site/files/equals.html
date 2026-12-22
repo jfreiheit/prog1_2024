@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>equals() und toString()</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Die überschriebene Methode equals(Object other) der Klasse Viereck wird Schritt für Schritt ausgeführt, für frei wählbare Objekte (gleiche Seiten, andere Seiten, dasselbe Objekt, null, ein Point-Objekt). Man sieht, an welcher Prüfung die Methode endet, und im Vergleich das Ergebnis von ==. Eine zweite Ansicht zeigt, wie System.out.println(v) die Methode toString() aufruft, mit und ohne Überschreiben.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.eqobjs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.ob{border:1.5px solid #bdbdbd;border-radius:6px;background:#fff;font:13px var(--mono);min-width:8.5em}
+.ob h4{margin:0;padding:3px 8px;font:700 13px var(--mono);border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px}
+.ob h4 small{font-weight:400;color:var(--mut)}
+.ob .f{display:flex;justify-content:space-between;padding:0 8px}
+.ob .f.hot b{background:var(--acc);color:#fff;border-radius:3px;padding:0 3px}
+.ob .f.bad b{background:#c62828;color:#fff;border-radius:3px;padding:0 3px}
+.ob.this{border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
+.ob.other{border-color:#36464e;box-shadow:0 0 0 2px #e3e3e3}
+.tg{font:11px var(--mono);border-radius:9px;padding:0 6px;color:#fff}
+.tg.t{background:var(--acc)}.tg.o{background:#36464e}
+.pick{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:4px 0}
+.pick .g{display:flex;align-items:center;gap:6px;font:14px var(--mono)}
+.cmp{display:grid;grid-template-columns:auto auto;gap:2px 14px;font:14px var(--mono);margin-top:6px;align-items:baseline}
+.cmp .k{color:var(--mut)}
+.cmp b.t{color:#1c7d4d}.cmp b.f{color:#c62828}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px var(--mono);margin:8px 0}
+.chain span{border:1.5px solid #bdbdbd;border-radius:5px;padding:3px 8px;background:#fff}
+.chain span.on{border-color:var(--acc);background:var(--accbg);color:var(--acc);font-weight:700}
+.chain span.miss{border-style:dashed;color:#9e9e9e}
+.chain i{color:var(--mut);font-style:normal}
+.chk{display:flex;align-items:center;gap:6px;font-size:15px}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+<div class="pick" id="pick"></div>
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div id="side"></div>
+  </div>
+</div>
+<div id="below"></div>
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc,pressed}=Viz;
+const C={"equals": ["@Override", "public boolean equals(Object other)", "{", "\tif(other==null) return false; \t\t// Null-Akzeptanz", "\tif(this==other) return true; \t\t// Reflexivität", "\tif(this.getClass() != other.getClass()) return false; \t\t\t// ungleiche Typen", "", "\t// wenn wir hier die Methode noch nicht verlassen haben, dann", "\t// wissen wir, dass other vom Typ Viereck ist und auf ein ", "\t// Viereck-Objekt zeigt", "", "\t// jetzt kommt der eigentliche Objektvergleich auf Gleichheit", "\t// damit wir ueberhaupt auf die Objektvariablen a, b, c, d von other", "\t// zugreifen können, muessen wir es nach Viereck konvertieren", "\tViereck otherV = (Viereck)other;", "\treturn this.a==otherV.a && this.b==otherV.b && this.c==otherV.c  && this.d==otherV.d;", "}"], "vts": ["public class Viereck", "{", "\tprotected int a,b,c,d;\t\t\t// Seiten", "\t", "\tpublic Viereck(int a, int b, int c, int d)", "\t{", "\t\tthis.a = a;", "\t\tthis.b = b;", "\t\tthis.c = c;", "\t\tthis.d = d;", "\t}", "\t", "\tpublic int umfang()", "\t{", "\t\treturn this.a + this.b + this.c + this.d;", "\t}", "\t", "\tpublic void print()", "\t{", "\t\tSystem.out.print(this.toString());\t\t// siehe unten", "\t\tSystem.out.println(\" Umfang des Vierecks : \" + this.umfang());", "\t}", "\t", "\t@Override", "\tpublic String toString()", "\t{", "\t\treturn \"[ a=\" + this.a + \", b=\" + this.b + \", c=\" + this.c + \", d=\" + this.d + \" ] \";", "\t}", "}"], "vplain": ["public class Viereck", "{", "\tprotected int a,b,c,d;\t\t\t// Seiten", "\t", "\tpublic Viereck(int a, int b, int c, int d)", "\t{", "\t\tthis.a = a;", "\t\tthis.b = b;", "\t\tthis.c = c;", "\t\tthis.d = d;", "\t}", "\t", "\tpublic int umfang()", "\t{", "\t\treturn this.a + this.b + this.c + this.d;", "\t}", "\t", "\tpublic void print()", "\t{", "\t\tSystem.out.print(this.toString());\t\t// geerbt von Object", "\t\tSystem.out.println(\" Umfang des Vierecks : \" + this.umfang());", "\t}", "}"], "tsmain": ["Viereck v = new Viereck(10,20,30,40);", "System.out.println(v);\t\t// entspricht System.out.println(v.toString());"]};
+const MODE=location.hash.slice(1)==='tostring'?'tostring':'equals';
+const OBJ={v3:{t:'Viereck',f:{a:10,b:20,c:30,d:40}},v4:{t:'Viereck',f:{a:10,b:20,c:30,d:40}},v5:{t:'Viereck',f:{a:11,b:22,c:33,d:44}},v6:{t:'Viereck',f:{a:10,b:20,c:30,d:44}},p:{t:'Point',f:{x:3,y:4}}};
+const S={x:'v3',y:'v4',ov:true};
+const ln=(L,s,from=0)=>{for(let k=from;k<L.length;k++)if(L[k].includes(s))return k;throw Error(s)};
+
+function objsHTML(s){
+  return '<p class="arrlab" style="margin:0">Objekte im Heap</p><div class="eqobjs">'+Object.entries(OBJ).map(([n,o])=>{
+    const isT=s.th===n,isO=s.ot===n;
+    return `<div class="ob${isT?' this':''}${isO?' other':''}"><h4><span>${n}</span><small>${o.t}</small>${isT?'<span class="tg t">this</span>':''}${isO?`<span class="tg o">${s.cast?'other, otherV':'other'}</span>`:''}</h4>`+
+      Object.entries(o.f).map(([k,v])=>`<div class="f${(isT||isO)&&s.hf&&s.hf[0]===k?(s.hf[1]?' hot':' bad'):''}"><span>${k}</span><b>${v}</b></div>`).join('')+'</div>'}).join('')+'</div>';
+}
+
+if(MODE==='equals'){
+  const L=C.equals;
+  $('ttl').innerHTML='Die Methode <code>equals()</code> Schritt für Schritt';
+  $('lead').innerHTML='Wählen Sie das aufrufende Objekt und das Objekt, mit dem verglichen wird. Die Methode prüft zuerst <code>null</code>, dann ob es <b>dasselbe</b> Objekt ist, dann den Typ. Erst danach werden die Seiten verglichen. Rechts sehen Sie zum Vergleich, was <code>==</code> ergeben würde.';
+  const xs=['v3','v4','v5'],ys=['v4','v3','v5','v6','null','p'];
+  $('pick').innerHTML=`<span class="g"><div class="seg" role="group" aria-label="aufrufendes Objekt">${xs.map(x=>`<button type="button" id="x_${x}" data-x="${x}">${x}</button>`).join('')}</div>.equals(<div class="seg" role="group" aria-label="Parameter">${ys.map(y=>`<button type="button" id="y_${y}" data-y="${y}">${y}</button>`).join('')}</div>)</span>`;
+  const build=()=>{
+    const {x,y}=S,st=[],X=OBJ[x],Y=y==='null'?null:OBJ[y];
+    const v=o=>st.push(Object.assign({th:x,ot:y==='null'?null:y},o));
+    const L4=ln(L,'other==null'),L5=ln(L,'this==other'),L6=ln(L,'getClass()'),L15=ln(L,'Viereck otherV'),L16=ln(L,'return this.a');
+    v({line:0,t:'Aufruf',m:`<code>${x}.equals(${y})</code>: <code>this</code> zeigt auf <code>${x}</code>, der Parameter <code>other</code> ${y==='null'?'ist <code>null</code>':`zeigt auf <code>${y}</code>`}. <code>other</code> hat den Compilertyp <code>Object</code>.`});
+    if(!Y){v({line:L4,t:'Null-Akzeptanz',m:'<code>other</code> ist <code>null</code>. Ein existierendes Objekt ist nie gleich „nichts“. Die Methode gibt <b>false</b> zurück. Ohne diese Prüfung gäbe es später eine <code>NullPointerException</code>.',cond:'other==null → <b>true</b> → return false',res:false});return st}
+    v({line:L4,t:'Null-Akzeptanz',m:'<code>other</code> ist nicht <code>null</code>. Weiter.',cond:'other==null → <b>false</b>'});
+    if(x===y){v({line:L5,t:'Reflexivität',m:'<code>this</code> und <code>other</code> zeigen auf <b>dasselbe</b> Objekt. Ein Objekt ist immer gleich zu sich selbst: <b>true</b>, ohne die Seiten zu vergleichen.',cond:'this==other → <b>true</b> → return true',res:true});return st}
+    v({line:L5,t:'Reflexivität',m:'<code>this</code> und <code>other</code> zeigen auf verschiedene Objekte. Weiter.',cond:'this==other → <b>false</b>'});
+    if(Y.t!==X.t){v({line:L6,t:'Typ prüfen',m:`<code>this</code> ist ein <code>${X.t}</code>, <code>other</code> ein <code>${Y.t}</code>. Objekte verschiedener Klassen sind nicht gleich: <b>false</b>.`,cond:`${X.t} != ${Y.t} → <b>true</b> → return false`,res:false});return st}
+    v({line:L6,t:'Typ prüfen',m:'Beide Objekte haben den Laufzeittyp <code>Viereck</code>. Weiter.',cond:'Viereck != Viereck → <b>false</b>'});
+    v({line:L15,t:'Typecast',m:'<code>other</code> hat den Compilertyp <code>Object</code>, deshalb kann man nicht auf <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code> zugreifen. Nach dem Cast zeigt <code>otherV</code> (Compilertyp <code>Viereck</code>) auf <b>dasselbe</b> Objekt. Der Cast gelingt sicher, das wurde in Zeile '+(L6+1)+' geprüft.',cast:true});
+    const parts=[];let r=true;
+    for(const k of ['a','b','c','d']){const eq=X.f[k]===Y.f[k];parts.push(`this.${k}==otherV.${k} → ${X.f[k]}==${Y.f[k]} → <b>${eq}</b>`);
+      v({line:L16,t:`Seite ${k} vergleichen`,m:eq?`<code>${k}</code> ist bei beiden ${X.f[k]}.`+(k==='d'?' Alle vier Seiten sind gleich: <b>true</b>.':' Weiter mit der nächsten Seite.'):`<code>${k}</code> ist verschieden (${X.f[k]} und ${Y.f[k]}). Wegen <code>&amp;&amp;</code> steht das Ergebnis <b>false</b> fest, die restlichen Seiten werden gar nicht mehr verglichen.`,cond:parts.join('<br>'),cast:true,hf:[k,eq],res:eq&&k==='d'?true:eq?undefined:false});
+      if(!eq){r=false;break}}
+    return st};
+  const draw=(s,i,n,steps)=>{
+    Viz.code($('code'),L,s.line,{types:['Viereck','Object']});
+    Viz.msg($('msg'),s,i,n);
+    const fin=steps[steps.length-1].res,done=i===n-1;
+    $('side').innerHTML=`<div class="cmp"><span class="k">${S.x}.equals(${S.y})</span><b class="${done?(fin?'t':'f'):''}">${done?fin:'…'}</b><span class="k">${S.x} == ${S.y}</span><b class="${S.x===S.y?'t':'f'}">${S.x===S.y}</b></div><p class="hint" style="font-size:13px;color:var(--mut);margin:4px 0 0"><code>==</code> vergleicht nur die Referenzen.</p>`;
+    $('below').innerHTML=objsHTML(s);
+    pressed(Object.fromEntries([...['v3','v4','v5'].map(x=>['x_'+x,x===S.x]),...['v4','v3','v5','v6','null','p'].map(y=>['y_'+y,y===S.y])]));
+  };
+  const P=Viz.player({build,draw,speed:1100});
+  $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)S.x=b.dataset.x;if(b.dataset.y)S.y=b.dataset.y;P.rebuild()};
+  P.rebuild();
+}else{
+  $('ttl').innerHTML='<code>System.out.println(v)</code> und <code>toString()</code>';
+  $('lead').innerHTML='<code>println(Object o)</code> ruft intern <code>o.toString()</code> auf. Gesucht wird diese Methode wie immer ab der Klasse des Objekts. Ist sie in <code>Viereck</code> überschrieben, wird diese verwendet. Sonst wird die geerbte Methode aus <code>Object</code> ausgeführt.';
+  $('pick').innerHTML='<label class="chk"><input type="checkbox" id="ov" checked> <code>toString()</code> in <code>Viereck</code> überschrieben</label>';
+  const build=()=>{
+    const st=[],ov=S.ov,L=ov?C.vts:C.vplain;
+    const v=o=>st.push(Object.assign({L},o));
+    const mainL=C.tsmain;
+    v({file:'main',line:0,t:'Objekt erzeugen',m:'Ein <code>Viereck</code>-Objekt mit den Seiten 10, 20, 30, 40 wird erzeugt.',chain:0});
+    v({file:'main',line:1,t:'println(v)',m:'<code>v</code> ist kein <code>String</code>. Deshalb wird die Variante <code>println(Object o)</code> aufgerufen. Sie ruft intern <code>o.toString()</code> auf.',chain:1});
+    if(ov){const h=ln(L,'public String toString()');
+      v({file:'Viereck',line:h,t:'Suche toString()',m:'Gesucht wird ab der Klasse des Objekts: <code>Viereck</code> hat eine eigene, <b>überschriebene</b> <code>toString()</code>-Methode. Diese wird ausgeführt.',chain:2,hit:'Viereck'});
+      v({file:'Viereck',line:ln(L,'return "[ a="',h),t:'return',m:'Die Methode setzt die Seitenlängen zu einem String zusammen und gibt ihn zurück.',chain:3,hit:'Viereck'});
+      v({file:'main',line:1,t:'Ausgabe',m:'<code>println</code> gibt den zurückgegebenen String aus.',chain:4,out:'[ a=10, b=20, c=30, d=40 ] ',hit:'Viereck'});
+    }else{
+      v({file:'Viereck',line:0,t:'Suche toString()',m:'<code>Viereck</code> hat <b>keine</b> eigene <code>toString()</code>-Methode (✗). Weiter in der Elternklasse <code>Object</code>.',chain:2,miss:true});
+      v({file:'Object',line:0,t:'Object.toString()',m:'In <code>Object</code> wird sie gefunden. Sie liefert den <b>Klassennamen</b>, ein <code>@</code> und den <b>Hashcode</b> des Objekts in Hexadezimalschreibweise. Mit den Seitenlängen hat das nichts zu tun.',chain:3,hit:'Object'});
+      v({file:'main',line:1,t:'Ausgabe',m:'Ausgegeben wird die „kryptische“ Standarddarstellung. Deshalb sollte man <code>toString()</code> in jeder eigenen Klasse überschreiben.',chain:4,out:'Viereck@279f2327',hit:'Object'});
+    }
+    return st};
+  const OBJL=['public String toString()','{','\treturn getClass().getName() + "@" + Integer.toHexString(hashCode());','}'];
+  const draw=(s,i,n)=>{
+    const L=s.file==='main'?C.tsmain:s.file==='Object'?OBJL:s.L;
+    Viz.code($('code'),L,s.line,{types:['Viereck','Object','String','Integer']});
+    Viz.msg($('msg'),s,i,n);
+    $('side').innerHTML=`<p class="arrlab" style="margin:0">${s.file==='main'?'main()':s.file==='Object'?'Klasse Object (vereinfacht)':'Klasse Viereck'}</p>`+
+      `<div class="chain"><span class="${s.chain===1?'on':''}">println(Object o)</span><i>→</i><span class="${s.chain>=2&&s.hit==='Viereck'?'on':s.miss||s.hit==='Object'?'miss':''}">Viereck.toString()</span>${S.ov?'':`<i>→</i><span class="${s.hit==='Object'?'on':''}">Object.toString()</span>`}</div>`;
+    $('below').innerHTML=`<p class="arrlab">Konsole</p><div class="out" style="margin-top:0">${s.out?esc(s.out):'&nbsp;'}</div>`;
+  };
+  const P=Viz.player({build,draw,speed:1300});
+  $('ov').onchange=e=>{S.ov=e.target.checked;P.rebuild()};
+  P.rebuild();
+}
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

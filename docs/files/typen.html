@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compilertyp und Laufzeittyp</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Man wählt den Compilertyp einer Referenzvariablen (Object, Viereck, Rechteck, Quadrat) und den Laufzeittyp des erzeugten Objekts. Für jede Codezeile wird gezeigt, ob sie übersetzt wird (entscheidet der Compilertyp), welche Methode zur Laufzeit ausgeführt wird (entscheidet der Laufzeittyp), wie getClass(), instanceof und Typecasts funktionieren und wann eine ClassCastException entsteht.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.row2{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:2px 0 10px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+.grp .k{font-weight:700;color:#36464e;min-width:7.5em}
+.tbl{width:100%;border-collapse:collapse;font:13.6px var(--mono);background:var(--codebg);border-radius:4px}
+.tbl td{padding:4px 10px;vertical-align:top;border-top:1px solid #e6e6e6}
+.tbl tr:first-child td{border-top:0}
+.tbl td.c{white-space:pre;width:1%}
+.tbl tr{cursor:pointer}
+.tbl tr.on td{background:var(--accbg)}
+.tbl tr.on td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
+.res{font-family:Lato,system-ui,sans-serif;font-size:13px;white-space:normal}
+.ok{color:#1c7d4d;font-weight:700}
+.ce{color:#c62828;font-weight:700}
+.rt{color:#b35c00;font-weight:700}
+.outv{color:#36464e}
+.wrap2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2.5vw,24px);align-items:start;margin-top:12px}
+@media(max-width:760px){.wrap2{grid-template-columns:minmax(0,1fr)}}
+.uml{display:grid;justify-items:stretch}
+.card{border:1.5px solid #9e9e9e;border-radius:6px;background:#fff;font:13px var(--mono);position:relative}
+.card h4{margin:0;padding:3px 8px;font:700 13.5px var(--mono);border-bottom:1px solid #e6e6e6;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card .ms{padding:2px 8px}
+.card .m{padding:0 3px;border-radius:3px}
+.tag{font:11px var(--mono);border-radius:9px;padding:1px 7px;font-weight:400}
+.tag.ct{background:#36464e;color:#fff}
+.tag.lt{background:var(--acc);color:#fff}
+.card.ctc{border-color:#36464e;border-width:2.5px}
+.card.ltc{background:var(--accbg)}
+.m.chk{outline:2px solid #36464e}
+.m.run{background:var(--acc);color:#fff}
+.m.miss{outline:2px dashed #c62828}
+.ext{font:12px var(--mono);color:var(--mut);padding:1px 0 1px 1.2em}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.ext .h{display:none}
+@media(max-width:760px){.uml{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.card{font-size:11.5px}.card h4{font-size:12px;padding:2px 6px}.card .ms{padding:2px 6px}.ext{padding:0}.ext .v{display:none}.ext .h{display:inline}}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1 id="ttl">Compilertyp und Laufzeittyp</h1>
+<p class="lead" id="lead"></p>
+
+<div class="row2">
+  <div class="grp"><span class="k">Compilertyp</span><div class="seg" role="group" aria-label="Compilertyp" id="ct"></div></div>
+  <div class="grp"><span class="k">Laufzeittyp</span><div class="seg" role="group" aria-label="Laufzeittyp" id="lt"></div></div>
+  <div class="grp" id="castg"><span class="k">Typecast nach</span><div class="seg" role="group" aria-label="Typecast" id="cs"></div></div>
+</div>
+
+<div class="wrap2">
+  <div>
+    <table class="tbl" id="tbl"></table>
+    <p class="note">Klicken Sie eine Zeile an. Jede Zeile wird hier einzeln bewertet. In Wirklichkeit verhindert schon ein einziger Compilerfehler, dass das Programm übersetzt wird.</p>
+    <div class="msg" id="msg" aria-live="polite" style="margin-top:10px"></div>
+  </div>
+  <div><p class="arrlab" style="margin-top:0">Klassenhierarchie</p><div class="uml" id="uml"></div></div>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc,pressed}=Viz;
+const T=['Object','Viereck','Rechteck','Quadrat'];
+const PAR={Viereck:'Object',Rechteck:'Viereck',Quadrat:'Rechteck'};
+const OWN={Object:['getClass()','toString()','equals(Object)'],Viereck:['umfang()','print()'],Rechteck:['flaecheninhalt()','print()'],Quadrat:['print()']};
+const ARGS={Viereck:'10,20,30,40',Rechteck:'10, 20',Quadrat:'15'};
+const OUT={Viereck:'[ a=10, b=20, c=30, d=40 ]  Umfang des Vierecks : 100',
+  Rechteck:'[ a=10, b=20, c=10, d=20 ]  Umfang des Rechtecks : 60 Flaecheninhalt des Rechtecks : 200',
+  Quadrat:'[ a=15, b=15, c=15, d=15 ]  Umfang des Quadrats : 60 Flaecheninhalt des Quadrats : 225'};
+const VAL={Viereck:{umfang:100,flaecheninhalt:null},Rechteck:{umfang:60,flaecheninhalt:200},Quadrat:{umfang:60,flaecheninhalt:225}};
+const isSub=(a,b)=>{for(let x=a;x;x=PAR[x])if(x===b)return true;return false};
+const chain=a=>{const r=[];for(let x=a;x;x=PAR[x])r.push(x);return r};
+const find=(cls,m)=>chain(cls).find(c=>OWN[c].includes(m));
+const MODE=location.hash.slice(1)==='instanceof'?'instanceof':'cast';
+const S={ct:'Viereck',lt:'Rechteck',cs:'Rechteck',sel:1};
+$('lead').innerHTML=MODE==='cast'
+ ?'Der <b>Compilertyp</b> (aus der Deklaration) entscheidet, ob eine Zeile übersetzt wird, also welche Methoden man aufrufen <b>darf</b>. Der <b>Laufzeittyp</b> (das Objekt, das mit <code>new</code> erzeugt wurde) entscheidet, welche Implementierung <b>ausgeführt</b> wird. Mit einem Typecast erhält man eine Variable mit anderem Compilertyp; ob er gelingt, zeigt sich erst zur Laufzeit.'
+ :'<code>getClass()</code> liefert den speziellsten Laufzeittyp. <code>instanceof</code> ist für den Laufzeittyp <b>und alle seine Elternklassen</b> <code>true</code>. Der Compilertyp spielt für beides keine Rolle.';
+$('ct').innerHTML=T.map(t=>`<button type="button" id="ct_${t}" data-t="${t}">${t}</button>`).join('');
+$('lt').innerHTML=T.slice(1).map(t=>`<button type="button" id="lt_${t}" data-t="${t}">${t}</button>`).join('');
+$('cs').innerHTML=T.slice(1).map(t=>`<button type="button" id="cs_${t}" data-t="${t}">(${t})</button>`).join('');
+$('castg').hidden=MODE!=='cast';$('castg').style.display=MODE==='cast'?'':'none';
+
+function rows(){
+  const {ct,lt,cs}=S,R=[];
+  const declOk=isSub(lt,ct);
+  R.push({code:`${ct} x = new ${lt}(${ARGS[lt]});`,
+    res:declOk?`<span class="ok">✓</span> x zeigt auf ein ${lt}-Objekt`:`<span class="ce">Compilerfehler</span>`,
+    msg:declOk?(lt===ct?`Compilertyp und Laufzeittyp sind beide <code>${ct}</code>.`:`Erlaubt, denn ein <code>${lt}</code> <b>ist ein</b> <code>${ct}</code>. Die Variable <code>x</code> hat den Compilertyp <code>${ct}</code>, zeigt aber auf ein Objekt vom Laufzeittyp <code>${lt}</code>.`)
+      :`<b>Type mismatch: cannot convert from ${lt} to ${ct}</b><br>Ein <code>${lt}</code> ist <b>kein</b> <code>${ct}</code> (die Vererbung geht nur in die andere Richtung). Eine Variable vom Typ <code>${ct}</code> kann deshalb nicht auf ein <code>${lt}</code>-Objekt zeigen.`,
+    err:!declOk,uml:{}});
+  if(!declOk){R.push({code:'// weitere Zeilen',res:'<span class="ce">–</span>',msg:'Wählen Sie einen Laufzeittyp, der zum Compilertyp passt (gleiche Klasse oder Kindklasse).',uml:{}});return R}
+  const call=(m,code,show)=>{
+    const c=find(ct,m+'()');
+    if(!c)return{code,res:`<span class="ce">Compilerfehler</span>`,err:true,
+      msg:`<b>The method ${m}() is undefined for the type ${ct}</b><br>Der Compiler kennt nur den Compilertyp <code>${ct}</code>. Er sucht <code>${m}()</code> in <code>${chain(ct).join('</code>, <code>')}</code> und findet sie nicht. Dass das Objekt zur Laufzeit ein <code>${lt}</code> ist, weiß der Compiler nicht.`,
+      uml:{chk:[ct,m+'()'],miss:true}};
+    const r=find(lt,m+'()');
+    return{code,res:`<span class="ok">✓</span> <span class="outv">${esc(show(r))}</span>`,
+      msg:`<b>Compiler:</b> <code>${m}()</code> gibt es für den Compilertyp <code>${ct}</code>${c===ct?'':` (geerbt von <code>${c}</code>)`}, also ist der Aufruf erlaubt.<br><b>Laufzeit:</b> Gesucht wird ab dem Laufzeittyp <code>${lt}</code>. Ausgeführt wird <code>${m}()</code> aus <code>${r}</code>${r===c?'':`, <b>nicht</b> die aus <code>${c}</code>`}.`,
+      uml:{chk:[c,m+'()'],run:[r,m+'()']}};
+  };
+  R.push(Object.assign(call('getClass','System.out.println(x.getClass());',()=>'class '+lt),{}));
+  R[R.length-1].msg+=` Ausgabe: <code>class ${lt}</code>, also immer der <b>Laufzeittyp</b>.`;
+  if(MODE==='cast'){
+    R.push(call('print','x.print();',()=>OUT[lt]));
+    R.push(call('umfang','System.out.println(x.umfang());',()=>VAL[lt].umfang));
+    R.push(call('flaecheninhalt','System.out.println(x.flaecheninhalt());',()=>VAL[lt].flaecheninhalt));
+    const v=cs[0].toLowerCase(),ok=isSub(lt,cs),up=isSub(ct,cs);
+    R.push({code:`${cs} ${v} = (${cs})x;`,
+      res:ok?`<span class="ok">✓</span> ${v} zeigt auf dasselbe Objekt`:`<span class="rt">ClassCastException</span> (zur Laufzeit)`,
+      err:!ok,
+      msg:ok?(up?`Der Cast geht immer gut, weil der Compilertyp <code>${ct}</code> schon ein <code>${cs}</code> ist (hier wäre gar kein Cast nötig).`:`Der Compiler erlaubt den Cast, weil ein <code>${ct}</code> ein <code>${cs}</code> <b>sein könnte</b>. Zur Laufzeit wird geprüft: Das Objekt ist ein <code>${lt}</code>, und ein <code>${lt}</code> ist ein <code>${cs}</code>. Also gelingt der Cast. <code>${v}</code> hat den Compilertyp <code>${cs}</code> und zeigt auf <b>dasselbe</b> Objekt wie <code>x</code>.`)
+        :`Der Compiler erlaubt den Cast (ein <code>${ct}</code> könnte ein <code>${cs}</code> sein). Zur Laufzeit stellt sich aber heraus: Das Objekt ist ein <code>${lt}</code>, und ein <code>${lt}</code> ist <b>kein</b> <code>${cs}</code>. Das Programm bricht mit<br><b>ClassCastException: class ${lt} cannot be cast to class ${cs}</b> ab.`,
+      uml:{}});
+    if(ok){
+      const c=find(cs,'flaecheninhalt()');
+      R.push(c?{code:`System.out.println(${v}.flaecheninhalt());`,res:`<span class="ok">✓</span> <span class="outv">${VAL[lt].flaecheninhalt}</span>`,
+        msg:`Über <code>${v}</code> (Compilertyp <code>${cs}</code>) ist <code>flaecheninhalt()</code> jetzt aufrufbar. Ausgeführt wird die Methode aus <code>${find(lt,'flaecheninhalt()')}</code>.`,uml:{chk:[c,'flaecheninhalt()'],run:[find(lt,'flaecheninhalt()'),'flaecheninhalt()']}}
+        :{code:`System.out.println(${v}.flaecheninhalt());`,res:`<span class="ce">Compilerfehler</span>`,err:true,
+        msg:`<b>The method flaecheninhalt() is undefined for the type ${cs}</b><br>Auch nach dem Cast hat <code>${v}</code> nur den Compilertyp <code>${cs}</code>, und dort gibt es <code>flaecheninhalt()</code> nicht.`,uml:{chk:[cs,'flaecheninhalt()'],miss:true}});
+    }
+  }else{
+    T.forEach(t=>{const b=isSub(lt,t);R.push({code:`System.out.println(x instanceof ${t});`,res:`<span class="${b?'ok':'ce'}">${b}</span>`,
+      msg:b?`Das Objekt ist ein <code>${lt}</code>${lt===t?'':`, und ein <code>${lt}</code> <b>ist ein</b> <code>${t}</code>`}. Deshalb <code>true</code>.`:`Das Objekt ist ein <code>${lt}</code>. Ein <code>${lt}</code> ist <b>kein</b> <code>${t}</code> (<code>${t}</code> ist eine Kindklasse davon). Deshalb <code>false</code>, auch wenn der Compilertyp <code>${ct}</code> ist.`,uml:{inst:t}})});
+  }
+  return R;
+}
+function render(){
+  pressed(Object.fromEntries([...T.map(t=>['ct_'+t,S.ct===t]),...T.slice(1).map(t=>['lt_'+t,S.lt===t]),...T.slice(1).map(t=>['cs_'+t,S.cs===t])]));
+  const R=rows();if(S.sel>=R.length)S.sel=0;
+  $('tbl').innerHTML=R.map((r,k)=>`<tr data-k="${k}" class="${k===S.sel?'on':''}"><td class="c">${Viz.hl(r.code,T)}</td><td class="res">${r.res}</td></tr>`).join('');
+  const r=R[S.sel];
+  $('msg').className='msg'+(r.err?' err':'');
+  $('msg').innerHTML=`<span class="step">Zeile ${S.sel+1}</span>${r.msg}`;
+  const u=r.uml||{};
+  $('uml').innerHTML=T.map((c,k)=>{
+    const tags=(c===S.ct?'<span class="tag ct">Compilertyp</span>':'')+(c===S.lt?'<span class="tag lt">Laufzeittyp</span>':'');
+    const ms=OWN[c].map(m=>{let cl='';if(u.chk&&u.chk[0]===c&&u.chk[1]===m)cl+=' chk';if(u.run&&u.run[0]===c&&u.run[1]===m)cl+=' run';return `<div class="m${cl}">${m}</div>`}).join('');
+    const miss=u.miss&&chain(S.ct).includes(c)?' style="border-style:dashed"':'';
+    return (k?`<div class="ext"><span class="v">▲ extends</span><span class="h" title="extends">◀</span></div>`:'')+`<div class="card${c===S.ct?' ctc':''}${(MODE==='instanceof'?isSub(S.lt,c):c===S.lt)?' ltc':''}"${miss}><h4>${c}${tags}${u.inst===c?'<span class="tag" style="background:#e3e3e3">instanceof?</span>':''}</h4><div class="ms">${ms}</div></div>`}).join('');
+}
+$('ct').onclick=e=>{const b=e.target.closest('button');if(b){S.ct=b.dataset.t;render()}};
+$('lt').onclick=e=>{const b=e.target.closest('button');if(b){S.lt=b.dataset.t;render()}};
+$('cs').onclick=e=>{const b=e.target.closest('button');if(b){S.cs=b.dataset.t;S.sel=5;render()}};
+$('tbl').onclick=e=>{const t=e.target.closest('tr');if(t){S.sel=+t.dataset.k;render()}};
+render();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

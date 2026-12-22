@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point-Objekte im Koordinatensystem</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Die Testklasse aus dem Skript erzeugt vier Point-Objekte und ruft ihre Objektmethoden getX(), getY(), print(), translate() und isLeft()/isRight()/isAbove()/isBelow() auf. Schritt für Schritt sieht man den Aufruf in main(), die ausgeführte Methode der Klasse Point, die Punkte im Koordinatensystem (translate verschiebt einen Punkt) und die Konsolenausgabe.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.pgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.side{display:flex;flex-direction:column;gap:6px}
+@media (max-width:760px){.pgrid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start}.code.small{font-size:12px;line-height:1.6}}
+.mlab{font-size:13px;color:var(--mut);margin:8px 0 2px}
+.code.small{font-size:12.8px;padding:8px 0}
+svg.cs{width:100%;max-width:420px;display:block;background:#fff;border:1px solid var(--line);border-radius:6px}
+svg.cs .gl{stroke:#eee;stroke-width:1}
+svg.cs .ax{stroke:#9e9e9e;stroke-width:1.5}
+svg.cs .tk{font:11px var(--mono);fill:#9e9e9e}
+svg.cs .pt circle{fill:#9e9e9e;transition:cx .5s,cy .5s}
+svg.cs .pt text{font:700 12px var(--mono);fill:#36464e;transition:x .5s,y .5s}
+svg.cs .pt.on circle{fill:var(--acc)}
+svg.cs .pt.on text{fill:var(--acc)}
+svg.cs .pt.oth circle{fill:#36464e}
+svg.cs .ghost{fill:none;stroke:var(--acc);stroke-dasharray:3 3;stroke-width:1.5}
+svg.cs .mv{stroke:var(--acc);stroke-width:2;fill:none}
+svg.cs .cmp{stroke-width:1.5;stroke-dasharray:5 4}
+svg.cs .cmp.a{stroke:var(--acc)}svg.cs .cmp.b{stroke:#36464e}
+.objs2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:12.5px var(--mono)}
+.objs2 span{border:1.5px solid #bdbdbd;border-radius:5px;padding:2px 7px;background:#fff}
+.objs2 span.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.objs2 span.oth{border-color:#36464e}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1><code>Point</code>-Objekte im Koordinatensystem</h1>
+<p class="lead">Jeder Methodenaufruf in <code>main()</code> wird für ein <b>bestimmtes</b> Objekt ausgeführt, nämlich für das, auf das die Referenzvariable vor dem Punkt zeigt. Rechts sehen Sie die Methode der Klasse <code>Point</code>, die gerade läuft, und alle Punkte im Koordinatensystem.</p>
+<div class="pgrid">
+  <div>
+    <p class="mlab">Testklasse.java</p>
+    <div class="code mono small" id="code" aria-label="Testklasse"></div>
+  </div>
+  <div class="side">
+    <div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <p class="mlab" id="mlab">Point.java</p>
+      <div class="code mono small" id="meth" aria-label="Methode der Klasse Point"></div>
+    </div>
+    <div>
+      <div id="cs"></div>
+      <div class="objs2" id="objs"></div>
+    </div>
+  </div>
+</div>
+<p class="arrlab">Konsole</p>
+<div class="out" id="out" style="margin-top:0"></div>
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc}=Viz;
+const MAIN=["public class Testklasse", "{", "", "\tpublic static void main(String[] args)", "\t{", "\t\tPoint p1 = new Point(1, 2);", "\t\tPoint p2 = new Point(2, 4);", "\t\tPoint p3 = new Point(4, 6);", "\t\tPoint p4 = new Point(5, 3);", "\t\t", "\t\tSystem.out.println(\" p1 : ( \" + p1.getX() + \", \" + p1.getY() + \" )\");", "\t\tSystem.out.println(\" p2 : ( \" + p2.getX() + \", \" + p2.getY() + \" )\");", "\t\tSystem.out.println(\" p3 : ( \" + p3.getX() + \", \" + p3.getY() + \" )\");\t", "\t\tSystem.out.println(\" p4 : ( \" + p4.getX() + \", \" + p4.getY() + \" )\");", "\t\t", "\t\tp1.print();", "\t\tp2.print();", "\t\tp3.print();", "\t\tp4.print();", "\t\t", "\t\tp1.print();\t\t\t\t// [ x=1, y=2 ]", "\t\tp1.translate(4, 3);", "\t\tp1.print();\t\t\t\t// [ x=5, y=5 ]", "\t\t", "\t\tp4.print();\t\t\t\t// [ x=5, y=3 ]", "\t\tp4.translate(-3, -1);", "\t\tp4.print(); \t\t\t// [ x=2, y=2 ]", "\t\t", "\t\tSystem.out.println(\"p1 links  von p2 ? \" + p1.isLeft(p2));\t\t// p1.x=5 > p2.x=2", "\t\tSystem.out.println(\"p1 rechts von p2 ? \" + p1.isRight(p2));", "\t\tSystem.out.println(\"p3 ueber p4 ? \" + p3.isAbove(p4));\t\t\t// p3.y=6 > p4.y=2", "\t\tSystem.out.println(\"p3 unter p4 ? \" + p3.isBelow(p4));", "\t}", "}"],PT=["public class Point", "{", "\t// --- Objektvariablen -----------", "\tprivate int x;", "\tprivate int y;", "\t", "\t// --- Konstruktor ---------------", "\tpublic Point(int px, int py)", "\t{", "\t\tx = px;", "\t\ty = py;", "\t}", "\t", "\t// --- Getter --------------------", "\tpublic int getX()", "\t{", "\t\treturn x;", "\t}", "\t", "\tpublic int getY()", "\t{", "\t\treturn y;", "\t}", "\t", "\t// --- weitere Objektmethoden ----", "\tpublic void print()", "\t{", "\t\tSystem.out.println(\"[ x=\" + x + \", y=\" + y + \" ]\");", "\t}", "\t", "\tpublic void translate(int deltaX, int deltaY)", "\t{", "\t\tx = x + deltaX;", "\t\ty = y + deltaY;", "\t}", "\t", "\tpublic boolean isLeft(Point otherPoint)", "\t{", "\t\treturn (x < otherPoint.x);", "\t}", "\t", "\tpublic boolean isRight(Point otherPoint)", "\t{", "\t\treturn (x > otherPoint.x);", "\t}", "\t", "\tpublic boolean isAbove(Point otherPoint)", "\t{", "\t\treturn (y > otherPoint.y);", "\t}", "\t", "\tpublic boolean isBelow(Point otherPoint)", "\t{", "\t\treturn (y < otherPoint.y);", "\t}", "}"];
+/* Methode aus der Klasse Point herausschneiden (Signatur bis zur schließenden Klammer) */
+function method(sig){const i=PT.findIndex(l=>l.includes(sig));let j=i+1;const ind=PT[i].match(/^\t*/)[0];while(PT[j]!==ind+'}')j++;return PT.slice(i,j+1).map(l=>l.slice(ind.length))}
+const M={ctor:method('public Point(int px'),getX:method('public int getX()'),getY:method('public int getY()'),print:method('public void print()'),translate:method('public void translate('),
+  isLeft:method('public boolean isLeft('),isRight:method('public boolean isRight('),isAbove:method('public boolean isAbove('),isBelow:method('public boolean isBelow(')};
+const fmtP=p=>`[ x=${p.x}, y=${p.y} ]`;
+function build(){
+  const P={},st=[];let out='';
+  const snap=o=>st.push(Object.assign({P:JSON.parse(JSON.stringify(P)),out},o));
+  const ev=(expr,used)=>{ // String-Verkettung aus Literalen und Methodenaufrufen
+    const parts=expr.match(/"[^"]*"|\w+\.\w+\(\w*\)/g);
+    return parts.map(t=>{if(t[0]==='"')return t.slice(1,-1);const m=t.match(/(\w+)\.(\w+)\((\w*)\)/);used.push(m);const a=P[m[1]],b=P[m[3]];
+      return {getX:()=>a.x,getY:()=>a.y,isLeft:()=>a.x<b.x,isRight:()=>a.x>b.x,isAbove:()=>a.y>b.y,isBelow:()=>a.y<b.y}[m[2]]()}).join('')};
+  snap({line:-1,t:'Start',m:'<code>main()</code> beginnt. Es gibt noch keine <code>Point</code>-Objekte.'});
+  MAIN.forEach((l,k)=>{
+    const code=l.replace(/\/\/.*$/,'').trim();let m;
+    if(m=code.match(/^Point (\w+) = new Point\((-?\d+), (-?\d+)\);/)){
+      const x=+m[2],y=+m[3];
+      snap({line:k,meth:'ctor',ml:[2,3],act:m[1],newP:[m[1],x,y],t:`new Point(${x}, ${y})`,m:`Ein neues <code>Point</code>-Objekt wird erzeugt. Der Konstruktor bekommt <code>px = ${x}</code> und <code>py = ${y}</code> und speichert sie in den Objektvariablen <code>x</code> und <code>y</code>. <code>${m[1]}</code> zeigt auf das neue Objekt.`});
+      P[m[1]]={x,y};st[st.length-1].P=JSON.parse(JSON.stringify(P));
+    }else if(m=code.match(/^System\.out\.println\((.*)\);$/)){
+      const used=[],s=ev(m[1],used);const calls=used.map(u=>u[2]);
+      const cmp=used.find(u=>u[3]);
+      if(cmp){const [_,a,f,b]=cmp,A=P[a],B=P[b],ax=f==='isLeft'||f==='isRight'?'x':'y',op={isLeft:'<',isRight:'>',isAbove:'>',isBelow:'<'}[f],r={isLeft:A.x<B.x,isRight:A.x>B.x,isAbove:A.y>B.y,isBelow:A.y<B.y}[f];
+        out+=s+'\n';
+        snap({line:k,meth:f,ml:[2],act:a,oth:b,cmp:[a,b,ax],t:`${a}.${f}(${b})`,m:`<code>${a}</code> ruft <code>${f}()</code> auf, <code>otherPoint</code> zeigt auf <code>${b}</code>. Verglichen wird <code>x</code>/<code>y</code> <b>des aufrufenden Objekts</b> (${a}) mit <code>otherPoint.${ax}</code> (${b}).`,cond:`${ax} ${op.replace('<','&lt;').replace('>','&gt;')} otherPoint.${ax} → ${A[ax]} ${op.replace('<','&lt;').replace('>','&gt;')} ${B[ax]} → <b>${r}</b>`});
+      }else{const a=used[0][1];out+=s+'\n';
+        snap({line:k,meth:'getX',meth2:'getY',act:a,t:`${a}.getX(), ${a}.getY()`,m:`Die Getter werden für <code>${a}</code> aufgerufen und liefern dessen <code>x</code> (${P[a].x}) und <code>y</code> (${P[a].y}). Die Werte werden mit den Strings zu einer Zeile verkettet.`});}
+    }else if(m=code.match(/^(\w+)\.print\(\);/)){
+      out+=fmtP(P[m[1]])+'\n';
+      snap({line:k,meth:'print',ml:[2],act:m[1],t:`${m[1]}.print()`,m:`<code>print()</code> wird für <code>${m[1]}</code> ausgeführt. In der Methode sind <code>x</code> und <code>y</code> die Objektvariablen von <code>${m[1]}</code>.`});
+    }else if(m=code.match(/^(\w+)\.translate\((-?\d+), (-?\d+)\);/)){
+      const a=m[1],dx=+m[2],dy=+m[3],o={...P[a]};
+      snap({line:k,meth:'translate',ml:[2,3],act:a,t:`${a}.translate(${dx}, ${dy})`,m:`<code>translate()</code> wird für <code>${a}</code> aufgerufen mit <code>deltaX = ${dx}</code> und <code>deltaY = ${dy}</code>. Die Methode hat den Rückgabetyp <code>void</code>, sie <b>ändert</b> stattdessen das Objekt.`,cond:`x = ${o.x} + ${dx} = ${o.x+dx}<br>y = ${o.y} + ${dy} = ${o.y+dy}`,ghost:[o.x,o.y]});
+      P[a]={x:o.x+dx,y:o.y+dy};st[st.length-1].P=JSON.parse(JSON.stringify(P));
+    }
+  });
+  snap({line:MAIN.length-1,t:'Ende',m:'<code>main()</code> ist zu Ende. Die Punkte <code>p1</code> und <code>p4</code> wurden verschoben, <code>p2</code> und <code>p3</code> haben noch ihre ursprünglichen Koordinaten.'});
+  return st;
+}
+const ALL=build();
+const XS=ALL.flatMap(s=>Object.values(s.P).map(p=>p.x)),YS=ALL.flatMap(s=>Object.values(s.P).map(p=>p.y));
+const X0=Math.min(0,...XS),X1=Math.max(...XS)+1,Y0=Math.min(0,...YS),Y1=Math.max(...YS)+1;
+function grid(s){
+  const W=300,u=W/(X1-X0+1),H=u*(Y1-Y0+1),sx=x=>(x-X0+0.5)*u,sy=y=>H-(y-Y0+0.5)*u;
+  let g='';for(let x=X0;x<=X1;x++)g+=`<line class="gl" x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}"/><text class="tk" x="${sx(x)+3}" y="${sy(0)+13}">${x||''}</text>`;
+  for(let y=Y0;y<=Y1;y++)g+=`<line class="gl" x1="0" y1="${sy(y)}" x2="${W}" y2="${sy(y)}"/>`+(y?`<text class="tk" x="${sx(0)+4}" y="${sy(y)+4}">${y}</text>`:'');
+  g+=`<line class="ax" x1="0" y1="${sy(0)}" x2="${W}" y2="${sy(0)}"/><line class="ax" x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${H}"/>`;
+  if(s.cmp){const [a,b,ax]=s.cmp;[[a,'a'],[b,'b']].forEach(([n,c])=>{const p=s.P[n];g+=ax==='x'?`<line class="cmp ${c}" x1="${sx(p.x)}" y1="0" x2="${sx(p.x)}" y2="${H}"/>`:`<line class="cmp ${c}" x1="0" y1="${sy(p.y)}" x2="${W}" y2="${sy(p.y)}"/>`})}
+  if(s.ghost){const p=s.P[s.act];g+=`<circle class="ghost" cx="${sx(s.ghost[0])}" cy="${sy(s.ghost[1])}" r="7"/><line class="mv" x1="${sx(s.ghost[0])}" y1="${sy(s.ghost[1])}" x2="${sx(p.x)}" y2="${sy(p.y)}" marker-end="url(#pa)"/>`}
+  // Punkte, die auf derselben Stelle liegen, Beschriftung versetzen
+  const seen={};
+  Object.entries(s.P).forEach(([n,p])=>{const key=p.x+','+p.y,k=seen[key]=(seen[key]||0)+1;
+    g+=`<g class="pt${n===s.act?' on':n===s.oth?' oth':''}"><circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="6"/><text x="${sx(p.x)+8}" y="${sy(p.y)-6-(k-1)*13}">${n}</text></g>`});
+  return `<svg class="cs" viewBox="0 0 ${W} ${H}" role="img" aria-label="Koordinatensystem mit den Punkten"><defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#800000"/></marker></defs>${g}</svg>`;
+}
+const draw=(s,i,n)=>{
+  Viz.code($('code'),MAIN,s.line,{types:['Point','String']});
+  Viz.msg($('msg'),s,i,n);
+  if(s.meth){const L=s.meth2?[...M[s.meth],'',...M[s.meth2]]:M[s.meth];const on=s.meth2?[2,M[s.meth].length+3]:s.ml;
+    $('mlab').innerHTML=`Point.java – ausgeführt für <b>${s.act}</b>`;Viz.code($('meth'),L,on,{types:['Point','String']});$('meth').hidden=false}
+  else{$('mlab').textContent='Point.java';$('meth').hidden=true}
+  $('cs').innerHTML=grid(s);
+  $('objs').innerHTML=Object.entries(s.P).map(([n,p])=>`<span class="${n===s.act?'on':n===s.oth?'oth':''}">${n} → ${fmtP(p)}</span>`).join('');
+  $('out').textContent=s.out||' ';
+};
+Viz.player({build:()=>ALL,draw,speed:1300}).rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

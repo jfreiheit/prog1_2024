@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Datentyp char</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Ein Zeichen vom Typ char wird gleichzeitig als Zeichen, als Dezimalzahl (ASCII/Unicode), als Unicode-Escape, als 16-Bit-Muster und als UTF-8-Bytes gezeigt. Man kann Zeichen in einer ASCII-Tabelle anklicken, hoch- und runterzählen und sieht, was Java-Ausdrücke wie c + 1, (char)(c + 1) und c - 'a' ergeben.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.ctl input[type=text]{width:7em;font-family:var(--mono)}
+.big{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin:8px 0}
+.glyph{font:700 54px/1 var(--mono);color:var(--acc);background:#fff;border:2px solid var(--acc);border-radius:8px;min-width:1.4em;padding:8px 12px;text-align:center}
+.reps{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font:14px var(--mono);align-items:baseline}
+.reps span:nth-child(odd){color:var(--mut);font-size:13px;font-family:Lato,system-ui,sans-serif}
+.reps b{color:#36464e}
+.bits{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.nib{display:flex;gap:2px}
+.bit{width:18px;height:24px;border-radius:3px;display:grid;place-items:center;font:700 12px var(--mono);border:1.5px solid #9e9e9e;color:#9e9e9e;background:#fff}
+.bit.one{background:#36464e;border-color:#36464e;color:#fff}
+.u8{display:flex;gap:4px;flex-wrap:wrap}
+.u8 span{font:13px var(--mono);background:#e3e3e3;border-radius:4px;padding:1px 6px}
+.ascii{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:6px 0;max-width:640px}
+.ascii button{font:13px var(--mono);padding:3px 0;border-radius:3px;min-width:0;border:1px solid #d6d6d6;background:#fff;color:#36464e;line-height:1.2}
+.ascii button small{display:block;font-size:9px;color:var(--mut)}
+.ascii button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ascii button.on small{color:#fff}
+.ascii button.rng{background:var(--accbg)}
+.tbl{width:100%;border-collapse:collapse;font:13.6px var(--mono);background:var(--codebg);border-radius:4px}
+.tbl td{padding:4px 10px;border-top:1px solid #e6e6e6;vertical-align:top}
+.tbl tr:first-child td{border-top:0}
+.tbl td.c{white-space:pre}
+.tbl td.r{color:#36464e;font-weight:700;white-space:nowrap}
+.tbl td.n{font-size:13px;font-family:Lato,system-ui,sans-serif;color:var(--mut)}
+.tbl td.n b{color:var(--acc)}
+@media(max-width:640px){.tbl td.n{display:none}}
+.lab{font-size:14px;color:var(--mut);margin:14px 0 2px}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1>Der Datentyp <code>char</code></h1>
+<p class="lead">Ein <code>char</code> ist intern eine <b>ganze Zahl</b> (16 Bit, 0 bis 65535). Welches Zeichen zu welcher Zahl gehört, legt die Zeichencodierung fest (ASCII bzw. Unicode). Wählen Sie ein Zeichen in der Tabelle, zählen Sie hoch und runter oder geben Sie ein Zeichen, eine Zahl oder einen Code wie <code>\u00a9</code> ein.</p>
+
+<div class="ctl" style="margin-top:0">
+  <button type="button" id="dec">c--</button><button type="button" id="inc" class="pri">c++</button>
+  <label for="inp">Eingabe:</label><input id="inp" type="text" aria-label="Zeichen, Zahl oder Unicode-Escape">
+  <div class="seg" role="group" aria-label="Beispiele" id="ex"></div>
+</div>
+
+<div class="big">
+  <div class="glyph" id="glyph" aria-live="polite"></div>
+  <div class="reps" id="reps"></div>
+</div>
+
+<p class="lab">16 Bit im Speicher</p>
+<div class="bits" id="bits"></div>
+
+<p class="lab">ASCII-Tabelle (32 bis 127), Zeichen anklicken</p>
+<div class="ascii" id="ascii"></div>
+
+<p class="lab">Rechnen mit Zeichen</p>
+<table class="tbl" id="tbl"></table>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc}=Viz;
+let v=97;
+const hex=n=>n.toString(16).padStart(4,'0');
+const printable=n=>n>=32&&n!==127&&!(n>=0x80&&n<0xa0)&&!(n>=0xd800&&n<=0xdfff);
+const NAMES={0:'NUL',9:'Tab',10:'Zeilenvorschub (\\n)',13:'Wagenrücklauf (\\r)',27:'ESC',32:'Leerzeichen',127:'DEL'};
+const show=n=>printable(n)?(n===32?'␣':String.fromCharCode(n)):(n===127?'DEL':n<32?'⌁':'?');
+const lit=n=>{if(n===39)return "'\\''";if(n===92)return "'\\\\'";if(n===10)return "'\\n'";if(n===9)return "'\\t'";return printable(n)&&n<0x7f?`'${String.fromCharCode(n)}'`:`'\\u${hex(n)}'`};
+const utf8=n=>{if(n>=0xd800&&n<=0xdfff)return null;return [...new TextEncoder().encode(String.fromCharCode(n))]};
+const EX=[['a',97],['A',65],['0',48],['␣',32],['`',96],['©',0xa9],['°',0xb0],['½',0xbd],['ä',0xe4],['€',0x20ac]];
+$('ex').innerHTML=EX.map(([s,n])=>`<button type="button" data-n="${n}" title="${lit(n)}">${esc(s)}</button>`).join('');
+let a='';for(let n=32;n<128;n++)a+=`<button type="button" data-n="${n}" aria-label="${n}: ${NAMES[n]||String.fromCharCode(n)}">${esc(show(n))}<small>${n}</small></button>`;
+$('ascii').innerHTML=a;
+const cw=n=>((n%65536)+65536)%65536;
+function rows(){
+  const c=lit(v),r=[];
+  const p=(code,res,note)=>r.push({code,res,note});
+  const ch=n=>printable(n)?(n===32?'␣ (Leerzeichen)':String.fromCharCode(n)):`(Steuerzeichen ${NAMES[n]||'\\u'+hex(n)})`;
+  p(`char c = ${c};`,'','Der Variablen wird das Zeichen zugewiesen, gespeichert wird die Zahl <b>'+v+'</b>.');
+  p('System.out.println(c);',ch(v),'Ausgegeben wird das <b>Zeichen</b>.');
+  p('System.out.println((int)c);',String(v),'Mit dem Typecast nach <code>int</code> sieht man die <b>Zahl</b>.');
+  p('System.out.println(c + 1);',String(v+1),'Achtung: <code>char + int</code> ergibt einen <b><code>int</code></b>. Deshalb wird eine <b>Zahl</b> ausgegeben, kein Zeichen!');
+  p('System.out.println((char)(c + 1));',ch(cw(v+1)),'Erst der Typecast nach <code>char</code> macht aus der Zahl wieder ein Zeichen.');
+  p('c++;\nSystem.out.println(c);',ch(cw(v+1)),'<code>c++</code> verändert die <code>char</code>-Variable selbst. Sie bleibt ein <code>char</code>, also wird ein Zeichen ausgegeben.');
+  p("System.out.println(c - 'a');",String(v-97),"Zeichen voneinander abziehen ergibt einen <code>int</code>: den Abstand. Für <code>'a'</code> bis <code>'z'</code> ist das die Position im Alphabet (0 bis 25).");
+  if(v>=97&&v<=122)p("System.out.println((char)(c - 32));",ch(v-32),'Kleinbuchstaben liegen genau 32 Stellen hinter den Großbuchstaben. So erhält man den <b>Großbuchstaben</b>.');
+  else if(v>=65&&v<=90)p("System.out.println((char)(c + 32));",ch(v+32),'Großbuchstaben liegen genau 32 Stellen vor den Kleinbuchstaben. So erhält man den <b>Kleinbuchstaben</b>.');
+  else if(v>=48&&v<=57)p("System.out.println(c - '0');",String(v-48),"Die Ziffernzeichen <code>'0'</code> bis <code>'9'</code> haben die Codes 48 bis 57. Mit <code>c - '0'</code> erhält man den <b>Zahlenwert</b> der Ziffer.");
+  return r;
+}
+function render(){
+  $('glyph').textContent=show(v);
+  const u=utf8(v);
+  $('reps').innerHTML=[
+    ['Zeichen',printable(v)?(v===32?'Leerzeichen':esc(String.fromCharCode(v))):(NAMES[v]||'Steuerzeichen / nicht darstellbar')],
+    ['Zahl (dezimal)',v+(v<128?' (ASCII)':'')],
+    ['Unicode',`U+${hex(v).toUpperCase()}`],
+    ['Java-Literal',esc(lit(v))],
+    ['UTF-8 in Dateien',u?`<span class="u8">${u.map(b=>`<span>${b.toString(16).toUpperCase().padStart(2,'0')}</span>`).join('')}</span> <small style="color:var(--mut)">(${u.length} Byte)</small>`:'– (Hälfte eines Surrogatpaars)']
+  ].map(([k,x])=>`<span>${k}</span><b>${x}</b>`).join('');
+  let b='';for(let i=15;i>=0;i--){if(i%4===3)b+=(i<15?'</div>':'')+'<div class="nib">';b+=`<div class="bit${(v>>i)&1?' one':''}">${(v>>i)&1}</div>`}
+  $('bits').innerHTML=b+'</div>';
+  $('ascii').querySelectorAll('button').forEach(x=>{const n=+x.dataset.n;x.classList.toggle('on',n===v);x.classList.toggle('rng',n===cw(v+1)&&n!==v)});
+  $('tbl').innerHTML=rows().map(r=>`<tr><td class="c">${r.code.split('\n').map(l=>Viz.hl(l)).join('\n')}</td><td class="r">${esc(r.res)}</td><td class="n">${r.note}</td></tr>`).join('');
+  if(document.activeElement!==$('inp'))$('inp').value=lit(v).slice(1,-1);
+}
+const set=n=>{v=cw(n);render()};
+$('inc').onclick=()=>set(v+1);$('dec').onclick=()=>set(v-1);
+$('ex').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.n)};
+$('ascii').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.n)};
+$('inp').oninput=e=>{let s=e.target.value.replace(/^'(.*)'$/,'$1');let m;
+  if((m=s.match(/^\\u([0-9a-fA-F]{4})$/)))set(parseInt(m[1],16));
+  else if(/^\d+$/.test(s)&&s.length>1)set(+s);
+  else if(s.length===1)set(s.charCodeAt(0));};
+render();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

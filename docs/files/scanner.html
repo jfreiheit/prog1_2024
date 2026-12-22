@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scanner-Simulator</title>
+<meta name="description" content="Interaktive Simulation für Java-Einsteiger: Ein Programm liest mit einem Scanner nacheinander ein int, ein double, ein boolean und einen String von der Konsole. Man tippt Eingaben selbst ein und sieht den Eingabepuffer, welche Methode welches Wort liest, warum next() nur bis zum Leerzeichen liest, warum bei double ein Komma nötig ist und wann eine InputMismatchException entsteht.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.con{background:#263238;color:#eceff1;font:14px/1.6 var(--mono);border-radius:6px;padding:10px 14px;min-height:7em;white-space:pre-wrap}
+.con .in{color:#a5d6a7}
+.con .ex{color:#ff8a80}
+.con .cur{display:inline-block;width:8px;height:1.1em;background:#eceff1;vertical-align:text-bottom;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.inrow{display:flex;gap:6px;margin:8px 0}
+.inrow input{flex:1;font:15px var(--mono);padding:6px 8px;border:1.5px solid #9e9e9e;border-radius:4px}
+.inrow input:focus{outline:none;border-color:var(--acc)}
+.buf{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:34px;font:14px var(--mono)}
+.tok{border:1.5px solid #9e9e9e;border-radius:4px;padding:2px 8px;background:#fff}
+.tok.used{background:#e3e3e3;color:#9e9e9e;border-color:#e0e0e0}
+.tok.next{border-color:var(--acc);background:var(--accbg);color:var(--acc);font-weight:700}
+.tok.bad{border-color:#c62828;background:#fdecea;color:#c62828;font-weight:700}
+.tok small{display:block;font-size:10px;color:var(--mut);font-weight:400;text-align:center}
+.sp{color:#bdbdbd}
+.lab{font-size:14px;color:var(--mut);margin:12px 0 2px}
+.status{font-size:15px;margin:6px 0}
+.ex1{font-size:13px;color:var(--mut)}
+.ex1 button{font:12.5px var(--mono);padding:2px 8px;margin:2px}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1><code>Scanner</code>-Simulator</h1>
+<p class="lead">Das Programm wartet bei jedem <code>sc.nextXxx()</code> auf eine Eingabe. Tippen Sie unten etwas ein und drücken Sie Enter. Der <code>Scanner</code> zerlegt die Eingabe an Leerzeichen in einzelne „Wörter“ (Tokens). Jeder Aufruf liest genau <b>ein</b> Token.</p>
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+<p class="lab">Eingabepuffer des Scanners</p>
+<div class="buf" id="buf"></div>
+<p class="lab">Konsole</p>
+<div class="con" id="con" aria-live="polite"></div>
+<div class="inrow"><input id="inp" type="text" spellcheck="false" autocomplete="off" aria-label="Eingabe auf der Konsole" placeholder="Eingabe, dann Enter"><button type="button" id="send" class="pri">Enter</button><button type="button" id="restart">Neu starten</button></div>
+<p class="ex1">Zum Ausprobieren: <span id="exs"></span></p>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc}=Viz;
+const CODE=["public static void weitereBeispiele()", "{", "\tScanner sc = new Scanner(System.in);", "\t", "\tSystem.out.print(\"int Zahl : \");", "\tint intNumber = sc.nextInt();", "\tSystem.out.println(intNumber);", "\t", "\tSystem.out.print(\"double Zahl : \");", "\tdouble doubleNumber = sc.nextDouble();", "\tSystem.out.println(doubleNumber);", "\t", "\tSystem.out.print(\"boolean : \");", "\tboolean wahrheitswert = sc.nextBoolean();", "\tSystem.out.println(wahrheitswert);", "\t", "\tSystem.out.print(\"String : \");", "\tString zeichenkette = sc.next();", "\tSystem.out.println(zeichenkette);", "}"];
+const ln=s=>CODE.findIndex(l=>l.includes(s));
+const READS=[['intNumber','int','nextInt'],['doubleNumber','double','nextDouble'],['wahrheitswert','boolean','nextBoolean'],['zeichenkette','String','next']];
+const EXS=['42','3,5','3.5','true','Hallo Welt','42 3,5 true Hallo Welt','zwölf','1.000'];
+$('exs').innerHTML=EXS.map(e=>`<button type="button" data-e="${esc(e)}">${esc(e)}</button>`).join('');
+let st;
+function reset(){st={k:0,toks:[],pos:0,con:'',vars:{},line:ln('new Scanner'),done:false,err:null,msg:'Ein <code>Scanner</code>-Objekt wird erzeugt. Es liest von der Konsole (<code>System.in</code>).',bad:-1,via:{}};run()}
+const parse={
+  nextInt:t=>/^[-+]?(\d{1,3}(\.\d{3})+|\d+)$/.test(t)?(()=>{const v=parseInt(t.replace(/\./g,''),10);return v>2147483647||v< -2147483648?null:String(v)})():null,
+  nextDouble:t=>/^[-+]?((\d{1,3}(\.\d{3})+|\d+)(,\d*)?|,\d+)$/.test(t)?(()=>{let s=String(parseFloat(t.replace(/\./g,'').replace(',','.')));if(!/[.eE]/.test(s))s+='.0';return s})():null,
+  nextBoolean:t=>/^(true|false)$/i.test(t)?t.toLowerCase():null,
+  next:t=>t};
+function run(){
+  // führt das Programm aus, bis es auf Eingabe wartet oder fertig ist
+  while(!st.done&&!st.err){
+    if(st.k>=READS.length){st.done=true;st.line=CODE.length-1;st.msg='Das Programm ist zu Ende.'+(st.pos<st.toks.length?` Die übrigen Tokens (${st.toks.slice(st.pos).map(t=>'<code>'+esc(t)+'</code>').join(', ')}) wurden nie gelesen.`:'');break}
+    const [v,ty,m]=READS[st.k];
+    if(!st.via['p'+st.k]){st.via['p'+st.k]=1;const pl=ln(`System.out.print("${ty==='int'?'int Zahl':ty==='double'?'double Zahl':ty==='boolean'?'boolean':'String'}`);st.con+=CODE[pl].match(/print\("(.*)"\)/)[1]}
+    const rl=ln(`sc.${m}()`);st.line=rl;
+    if(st.pos>=st.toks.length){st.msg=`<code>sc.${m}()</code> <b>wartet</b>, bis Sie etwas eingeben und Enter drücken.`;st.wait=m;return}
+    const t=st.toks[st.pos],r=parse[m](t);
+    if(r===null){st.err=m;st.bad=st.pos;st.line=rl;st.con+='';
+      st.msg=`<code>sc.${m}()</code> erwartet ${ty==='int'?'eine ganze Zahl':ty==='double'?'eine Gleitkommazahl mit <b>Komma</b> (deutsche Ländereinstellung)':'<code>true</code> oder <code>false</code>'}, das nächste Token ist aber <code>${esc(t)}</code>. Das Programm bricht mit einer <b>InputMismatchException</b> ab.`+(m==='nextDouble'&&/\./.test(t)?' Tipp: Mit Punkt (<code>3.5</code>) klappt es hier nicht, mit Komma (<code>3,5</code>) schon.':'')+(m==='nextInt'&&/,/.test(t)?' Eine Zahl mit Nachkommastellen ist kein <code>int</code>.':'');
+      st.con+=`\n<span class="ex">Exception in thread "main" java.util.InputMismatchException\n\tat java.base/java.util.Scanner.throwFor(Scanner.java)\n\tat java.base/java.util.Scanner.${m}(Scanner.java)</span>`;return}
+    const fromQueue=st.via['typed'+st.pos]!==true;
+    st.pos++;st.vars[v]=[ty,ty==='String'?'"'+r+'"':r];
+    st.msg=`<code>sc.${m}()</code> liest das Token <code>${esc(t)}</code>`+(st.k&&st.waitedNo?'':'')+` und gibt ${ty==='String'?'den String':'den Wert'} <b>${esc(r)}</b> zurück.`+(m==='nextInt'&&t.includes('.')?' (Der Punkt ist hier ein <b>Tausenderpunkt</b>: 1.000 ist eintausend.)':'')+(m==='next'&&st.pos<st.toks.length?' <code>next()</code> liest nur bis zum nächsten Leerzeichen, der Rest bleibt im Puffer.':'');
+    // println-Ausgabe
+    st.con+=`${r}\n`;
+    st.k++;
+    if(st.pending){st.pending--}
+    // Wenn noch Tokens im Puffer sind, läuft das Programm ohne zu warten weiter -> wir halten trotzdem an, um es zu zeigen
+    if(st.k<READS.length&&st.pos<st.toks.length){const nm=READS[st.k][2];st.msg+=` Im Puffer liegen noch Tokens: Das nächste <code>sc.${nm}()</code> wartet deshalb <b>nicht</b> auf eine neue Eingabe.`}
+  }
+}
+function render(){
+  Viz.code($('code'),CODE,st.line,{types:['Scanner','String']});
+  $('msg').className='msg'+(st.err?' err':'');
+  $('msg').innerHTML=`<span class="step">${st.done?'Fertig':st.err?'Abbruch':'Programm läuft'}</span>${st.msg}`;
+  Viz.vars($('vars'),READS.filter(r=>st.vars[r[0]]).map(([v])=>[v,st.vars[v][1]]));
+  $('buf').innerHTML=st.toks.length?st.toks.map((t,k)=>`<span class="tok${k<st.pos?' used':k===st.bad?' bad':st.done?' bad':k===st.pos?' next':''}">${esc(t)}<small>${k<st.pos?'gelesen':st.done?'nie gelesen':k===st.pos?'als Nächstes':'wartet'}</small></span>`).join('<span class="sp">␣</span>'):'<span style="color:var(--mut);font-size:14px">(leer)</span>';
+  $('con').innerHTML=st.con.split('\u0001').join('')+(st.done||st.err?'':'<span class="cur"></span>');
+  $('inp').disabled=st.done||!!st.err;$('send').disabled=st.done||!!st.err;
+}
+function send(text){
+  if(st.done||st.err)return;
+  const toks=text.trim().split(/\s+/).filter(Boolean);
+  st.con+=`<span class="in">${esc(text)}</span>\n`;
+  // println gibt nach dem Lesen aus; die Eingabezeile steht schon in der Konsole
+  if(!toks.length){render();return}
+  st.toks.push(...toks);
+  run();render();
+}
+$('send').onclick=()=>{send($('inp').value);$('inp').value='';$('inp').focus()};
+$('inp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('send').click()}};
+$('restart').onclick=()=>{reset();render()};
+$('exs').onclick=e=>{const b=e.target.closest('button');if(b){send(b.dataset.e)}};
+reset();render();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

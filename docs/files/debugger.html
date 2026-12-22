@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugger-Simulator</title>
+<meta name="description" content="Interaktiver Debugger-Simulator im Stil von Eclipse für Java-Einsteiger: Breakpoints (auch mit Bedingung) setzen, mit Step Into, Step Over, Step Return und Resume durch ein Programm mit den Klassen Student, Kurs und Testklasse gehen, den Aufrufstack, Variablen, Objekte und Arrays beobachten und Ausdrücke auswerten. Die Ausführung wurde mit dem Java Debug Interface in einer echten JVM aufgezeichnet.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.tb button{font-size:14px}
+.tb kbd{font:11px var(--mono);color:var(--mut);margin-left:3px}
+.status{font-size:14px;margin:4px 0 8px;min-height:1.4em}
+.status b{color:var(--acc)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr}}
+.pane{border:1px solid var(--line);border-radius:5px;background:#fff;overflow:hidden;margin-bottom:10px}
+.pane h4{margin:0;padding:3px 8px;font:700 12.5px Lato,system-ui,sans-serif;background:#efefef;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pane h4 small{font-weight:400;color:var(--mut)}
+.tabs{display:flex;gap:2px;background:#efefef;border-bottom:1px solid var(--line);padding:3px 4px 0}
+.tabs button{font:12.5px var(--mono);border:1px solid var(--line);border-bottom:0;border-radius:4px 4px 0 0;padding:3px 10px;background:#e6e6e6;cursor:pointer}
+.tabs button.on{background:#fff;font-weight:700;color:var(--acc)}
+.ed{font:12.5px/1.6 var(--mono);max-height:430px;overflow:auto;background:var(--codebg)}
+.ed .l{display:grid;grid-template-columns:2.2em 1.2em 1fr;white-space:pre;tab-size:4}
+.ed .n{color:#9e9e9e;text-align:right;cursor:pointer;user-select:none;padding-right:2px}
+.ed .n:hover{background:#e3e3e3}
+.ed .g{text-align:center;cursor:pointer;user-select:none}
+.ed .bp{color:#1f5fbf;font-size:11px}
+.ed .bp.cond::after{content:"?";font-size:8px;vertical-align:super}
+.ed .l.cur{background:#dcefd8}
+.ed .l.cur .g::before{content:"➜";color:#1c7d4d}
+.ed .l.frm{background:#eef3e9}
+.ed .l.exc{background:#fbe3e1}
+.ed .c{padding-right:10px}
+.stack{font:12.5px var(--mono);max-height:150px;overflow:auto}
+.stack div{padding:2px 8px;cursor:pointer;border-left:3px solid transparent}
+.stack div.sel{background:var(--accbg);border-left-color:var(--acc)}
+.stack div.dim{color:#9e9e9e;cursor:default}
+table.vars{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+table.vars td{padding:1px 6px;border-bottom:1px solid #f0f0f0;vertical-align:top;white-space:nowrap}
+table.vars td.v{white-space:normal;word-break:break-word}
+table.vars tr.chg td{background:#fff3b0}
+.tg{display:inline-block;width:1.1em;cursor:pointer;color:var(--mut);user-select:none}
+.vwrap{max-height:300px;overflow:auto}
+.bps{font:12.5px var(--mono)}
+.bps div{display:flex;align-items:center;gap:6px;padding:2px 8px;border-bottom:1px solid #f0f0f0;flex-wrap:wrap}
+.bps input[type=text]{font:12px var(--mono);flex:1;min-width:10em;padding:1px 4px;border:1px solid #bdbdbd;border-radius:3px}
+.bps .x{cursor:pointer;color:var(--mut);margin-left:auto}
+.exprs{font:12.5px var(--mono)}
+.exprs .row{display:flex;gap:6px;padding:2px 8px;border-bottom:1px solid #f0f0f0;align-items:baseline}
+.exprs .row .e{flex:0 1 auto}
+.exprs .row .r{color:var(--acc);font-weight:700;word-break:break-word}
+.exprs .row .r.err{color:#c62828;font-weight:400;font-family:Lato,system-ui,sans-serif;font-size:12px}
+.exprs .add{display:flex;gap:4px;padding:4px 8px}
+.exprs .add input{flex:1;font:12.5px var(--mono);padding:2px 5px;border:1px solid #bdbdbd;border-radius:3px}
+.con{background:#fff;font:12.5px/1.45 var(--mono);white-space:pre-wrap;padding:6px 8px;min-height:3em;max-height:200px;overflow:auto}
+.con .in{color:#1c7d4d;font-weight:700}
+.con .er{color:#c62828}
+.hint{font-size:13px;color:var(--mut);margin:2px 0 8px}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1 id="ttl">Debugger-Simulator</h1>
+<p class="lead" id="lead"></p>
+<div class="tb" role="toolbar" aria-label="Debug-Steuerung">
+  <button type="button" id="bDebug" class="pri">Debug starten</button>
+  <button type="button" id="bResume">Resume<kbd>F8</kbd></button>
+  <button type="button" id="bInto">Step Into<kbd>F5</kbd></button>
+  <button type="button" id="bOver">Step Over<kbd>F6</kbd></button>
+  <button type="button" id="bRet">Step Return<kbd>F7</kbd></button>
+  <button type="button" id="bTerm">Terminate</button>
+</div>
+<p class="status" id="status" aria-live="polite"></p>
+<div class="dgrid">
+  <div>
+    <div class="pane">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="ed" id="ed" aria-label="Quelltext"></div>
+    </div>
+    <p class="hint">Klick auf eine Zeilennummer setzt oder entfernt einen Breakpoint (wie ein Doppelklick in Eclipse).</p>
+    <div class="pane"><h4>Console</h4><div class="con" id="con"></div></div>
+  </div>
+  <div>
+    <div class="pane"><h4>Debug <small>Aufrufstack, oben die aktuelle Methode</small></h4><div class="stack" id="stack"></div></div>
+    <div class="pane"><h4>Variables <small id="vsub"></small></h4><div class="vwrap"><table class="vars" id="vars"></table></div></div>
+    <div class="pane"><h4>Expressions</h4><div class="exprs"><div id="exprs"></div><div class="add"><input id="exin" type="text" spellcheck="false" placeholder="Ausdruck, z.B. i &lt; this.anzahl" aria-label="Neuer Ausdruck"><button type="button" id="exadd">Hinzufügen</button></div></div></div>
+    <div class="pane"><h4>Breakpoints <small>Bedingung optional</small></h4><div class="bps" id="bps"></div></div>
+  </div>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc}=Viz;
+const SESS={"1": {"title": "Fehler 1 – Absturz", "lead": "Das Programm stürzt mit einer <code>NullPointerException</code> ab. Klicken Sie auf <b>Debug starten</b>: Der Debugger hält genau dort an, wo die Exception auftritt. Schauen Sie sich im Fenster <b>Variables</b> die Werte von <code>i</code> und <code>this.teilnehmer</code> an.", "bps": [], "exprs": [], "data": "session1.json"}, "2": {"title": "Fehler 2 – falscher Durchschnitt", "lead": "Maria hat die Noten 1.0, 2.0 und 1.5, ihr Durchschnitt müsste also 1.5 sein. Der Breakpoint steht auf der <code>return</code>-Anweisung von <code>durchschnitt()</code>. Vergleichen Sie im Fenster <b>Variables</b> <code>summe</code>, <code>anzahlNoten</code> und das Array <code>noten</code> (aufklappen über <code>this</code>).", "bps": [["Student", 32]], "exprs": [], "data": "session2.json"}, "3": {"title": "Fehler 3 – falsche Anzahl", "lead": "Es müssten 3 von 4 Studierenden bestanden haben. Max hat eine 4.0 und damit bestanden. Der Breakpoint in <code>hatBestanden()</code> hat die Bedingung <code>this.name.equals(\"Max\")</code>: Er hält nur an, wenn die Methode für Max ausgeführt wird.", "bps": [["Student", 39, "this.name.equals(\"Max\")"]], "exprs": ["this.noten[i]", "this.noten[i] >= 4.0"], "data": "session3.json"}, "4": {"title": "Fehler 4 – Student wird nicht gefunden", "lead": "Gesucht wird nach „Anna“ (die Eingabe ist im Simulator fest vorgegeben). Anna ist im Kurs, wird aber nicht gefunden. Beobachten Sie im Fenster <b>Expressions</b> die beiden Vergleiche, während Sie mit <b>Resume</b> von Durchlauf zu Durchlauf springen.", "bps": [["Kurs", 53]], "exprs": ["this.teilnehmer[i].getName()", "this.teilnehmer[i].getName() == name", "this.teilnehmer[i].getName().equals(name)"], "data": "session4.json"}, "5": {"title": "korrigierte Version", "lead": "Alle vier Fehler sind behoben. Setzen Sie selbst Breakpoints und probieren Sie die Werkzeuge aus.", "bps": [], "exprs": [], "data": "session5.json"}};
+const sk=(location.hash.slice(1)||'1');const SES=SESS[sk]||SESS['1'];
+$('ttl').textContent='Debugger-Simulator: '+SES.title;
+$('lead').innerHTML=SES.lead;
+let D=null;              // geladene Aufzeichnung
+const FILES=['Testklasse','Kurs','Student'];
+const S={file:'Testklasse',bps:[],pos:-1,ended:false,sel:0,open:new Set(),closed:new Set(),prevFlat:{},exprs:[...(SES.exprs||[])],msg:''};
+SES.bps.forEach(b=>S.bps.push({cls:b[0],line:b[1],cond:b[2]||'',on:true}));
+
+/* ---------- Werte darstellen ---------- */
+let EVK=null;   // Ereignis, in dessen Kontext gerade ausgewertet wird (Breakpoint-Bedingung)
+const H=()=>D.heap[D.ev[EVK!==null?EVK:S.pos].h];
+const obj=id=>{const ix=H()[id];return ix===undefined?null:D.objs[ix]};
+function fmt(v){
+  if(!v||v.t==='null')return 'null';
+  if(v.v!==undefined&&v.t!=='String')return v.t==='char'?`'${v.v}'`:v.v;
+  if(v.t==='String')return `"${v.v}" (id=${v.id})`;
+  const o=obj(v.id);
+  if(v.t.endsWith('[]'))return `${v.t.replace('[]','')}[${o?o.items.length:'?'}]  (id=${v.id})`;
+  return `${v.t}  (id=${v.id})`;
+}
+function rows(name,v,path,depth,flat,out){
+  const o=v&&v.id!==undefined&&!v.opaque&&v.t!=='String'?obj(v.id):null;
+  const can=!!o&&(o.items?o.items.length:o.fields.length)>0;
+  const txt=fmt(v);flat[path]=txt;
+  const isOpen=S.open.has(path)||(depth===0&&name==='this'&&!S.closed.has(path));
+  out.push({name,txt,path,depth,can,open:isOpen});
+  if(can&&isOpen){
+    if(o.items)o.items.forEach((x,i)=>rows(`[${i}]`,x,path+'/'+i,depth+1,flat,out));
+    else o.fields.forEach(([k,x])=>rows(k,x,path+'/'+k,depth+1,flat,out));
+  }
+}
+/* ---------- kleiner Auswerter für Ausdrücke ---------- */
+function evaluate(src,frame){
+  const T=[];const re=/\s*(\d+\.\d+|\d+|"(?:[^"\\]|\\.)*"|[A-Za-z_]\w*|==|!=|<=|>=|&&|\|\||[-+*\/%<>!().\[\],])/y;let m;re.lastIndex=0;
+  while(re.lastIndex<src.length){const st=re.lastIndex;m=re.exec(src);if(!m){if(/^\s*$/.test(src.slice(st)))break;throw 'Syntaxfehler bei „'+src.slice(st).trim()+'“'}T.push(m[1])}
+  let p=0;const peek=()=>T[p],eat=x=>{if(T[p]!==x)throw `„${x}“ erwartet`;p++};
+  const num=(x,t)=>({k:'num',t,v:x}),bool=b=>({k:'bool',v:b});
+  const fromJ=v=>{if(!v||v.t==='null')return {k:'null'};if(v.t==='boolean')return bool(v.v==='true');if(v.t==='int'||v.t==='long'||v.t==='short'||v.t==='byte')return num(+v.v,'int');if(v.t==='double'||v.t==='float')return num(+v.v,'double');if(v.t==='char')return num(v.v.charCodeAt(0),'char');if(v.t==='String')return {k:'str',v:v.v,id:v.id};return {k:'ref',t:v.t,id:v.id,opaque:v.opaque}};
+  const look=n=>{const loc=frame.vars.find(x=>x[0]===n);if(loc)return fromJ(loc[1]);const th=frame.vars.find(x=>x[0]==='this');if(th){const o=obj(th[1].id);const f=o&&o.fields.find(x=>x[0]===n);if(f)return fromJ(f[1])}throw `${n} cannot be resolved to a variable`};
+  const member=(base,name,args)=>{
+    if(args){
+      if(base.k==='str'&&name==='equals'){if(args.length!==1)throw 'equals() erwartet ein Argument';const a=args[0];return bool(a.k==='str'&&a.v===base.v)}
+      if(base.k==='str'&&name==='length'&&!args.length)return num(base.v.length,'int');
+      if(base.k==='ref'&&/^get[A-Z]/.test(name)&&!args.length){const f=name[3].toLowerCase()+name.slice(4);const o=obj(base.id);const x=o&&o.fields&&o.fields.find(y=>y[0]===f);if(x)return fromJ(x[1])}
+      throw `Der Aufruf ${name}() wird im Simulator nicht ausgewertet (in Eclipse schon)`;
+    }
+    if(base.k==='null')throw 'NullPointerException';
+    if(base.k!=='ref')throw `${name} kann hier nicht aufgelöst werden`;
+    const o=obj(base.id);if(!o)throw 'Objekt nicht verfügbar';
+    if(o.items&&name==='length')return num(o.items.length,'int');
+    const f=o.fields&&o.fields.find(x=>x[0]===name);if(!f)throw `${name} cannot be resolved or is not a field`;return fromJ(f[1]);
+  };
+  const primary=()=>{const t=T[p++];if(t===undefined)throw 'Ausdruck unvollständig';
+    if(t==='(' ){const v=expr();eat(')');return v}
+    if(/^\d+\.\d+$/.test(t))return num(+t,'double');if(/^\d+$/.test(t))return num(+t,'int');
+    if(t[0]==='"')return {k:'str',v:JSON.parse(t),lit:true};
+    if(t==='true'||t==='false')return bool(t==='true');if(t==='null')return {k:'null'};
+    if(/^[A-Za-z_]/.test(t)){if(t==='this'){const th=frame.vars.find(x=>x[0]==='this');if(!th)throw 'this ist in einer static-Methode nicht verfügbar';return fromJ(th[1])}return look(t)}
+    throw `Unerwartetes Zeichen „${t}“`};
+  const postfix=()=>{let v=primary();for(;;){if(peek()==='.'){p++;const n=T[p++];if(peek()==='('){p++;const args=[];if(peek()!==')'){args.push(expr());while(peek()===','){p++;args.push(expr())}}eat(')');v=member(v,n,args)}else v=member(v,n,null)}
+    else if(peek()==='['){p++;const i=expr();eat(']');if(v.k==='null')throw 'NullPointerException';const o=obj(v.id);if(!o||!o.items)throw 'kein Array';if(i.v<0||i.v>=o.items.length)throw `ArrayIndexOutOfBoundsException: Index ${i.v} out of bounds for length ${o.items.length}`;v=fromJ(o.items[i.v])}else return v}};
+  const unary=()=>{if(peek()==='!'){p++;const v=unary();if(v.k!=='bool')throw '! erwartet boolean';return bool(!v.v)}if(peek()==='-'){p++;const v=unary();return num(-v.v,v.t)}return postfix()};
+  const arith=(a,op,b)=>{if(op==='+'&&(a.k==='str'||b.k==='str'))return {k:'str',v:show(a,1)+show(b,1),lit:true};if(a.k!=='num'||b.k!=='num')throw `Operator ${op} nicht anwendbar`;const t=a.t==='double'||b.t==='double'?'double':'int';let r={'+':a.v+b.v,'-':a.v-b.v,'*':a.v*b.v,'/':a.v/b.v,'%':a.v%b.v}[op];if(t==='int'&&op==='/'){if(b.v===0)throw 'ArithmeticException: / by zero';r=Math.trunc(r)}return num(r,t)};
+  const lvl=(next,ops,fn)=>()=>{let a=next();while(ops.includes(peek())){const op=T[p++];a=fn(a,op,next())}return a};
+  const mul=lvl(unary,['*','/','%'],arith),add=lvl(mul,['+','-'],arith);
+  const rel=lvl(add,['<','<=','>','>='],(a,op,b)=>{if(a.k!=='num'||b.k!=='num')throw `Operator ${op} nicht anwendbar`;return bool({'<':a.v<b.v,'<=':a.v<=b.v,'>':a.v>b.v,'>=':a.v>=b.v}[op])});
+  const same=(a,b)=>{if(a.k==='num'&&b.k==='num')return a.v===b.v;if(a.k==='bool'&&b.k==='bool')return a.v===b.v;if(a.k==='null'||b.k==='null')return a.k===b.k;if((a.lit||b.lit))throw 'Vergleich mit einem String-Literal per == wird im Simulator nicht ausgewertet';return a.id===b.id};
+  const eq=lvl(rel,['==','!='],(a,op,b)=>bool(op==='=='?same(a,b):!same(a,b)));
+  const and=lvl(eq,['&&'],(a,op,b)=>bool(a.v&&b.v)),or=lvl(and,['||'],(a,op,b)=>bool(a.v||b.v));
+  const expr=()=>or();
+  const v=expr();if(p<T.length)throw `Unerwartetes „${T[p]}“`;return v;
+}
+function show(v,plain){if(v.k==='num')return v.t==='double'?(Number.isInteger(v.v)?v.v+'.0':String(v.v)):v.t==='char'?String.fromCharCode(v.v):String(v.v);if(v.k==='bool')return String(v.v);if(v.k==='null')return 'null';if(v.k==='str')return plain?v.v:`"${v.v}"`+(v.id?` (id=${v.id})`:'');return `${v.t}  (id=${v.id})`}
+
+/* ---------- Ausführung ---------- */
+const E=k=>D.ev[k];
+const top=k=>E(k).f[0];
+const depth=k=>E(k).f.length;
+const isArrival=k=>k===0||E(k).k==='exception'?false:(depth(k)>=depth(k-1));   // Rückkehr aus einem Aufruf zählt nicht
+function bpAt(k){
+  if(E(k).k==='exception'||!isArrival(k))return null;
+  const f=top(k);const b=S.bps.find(b=>b.on&&b.cls===D.cls[f[0]]&&b.line===f[2]);if(!b)return null;
+  if(!b.cond.trim())return {b};
+  EVK=k;try{const r=evaluate(b.cond,frameObj(k,0));if(r.k!=='bool')return {b,err:'Die Bedingung ergibt keinen boolean-Wert.'};return r.v?{b}:null}catch(e){return {b,err:String(e)}}finally{EVK=null}
+}
+function frameObj(k,i){const f=E(k).f[i];return {cls:D.cls[f[0]],m:f[1],line:f[2],vars:D.vars[f[3]]}}
+function runFrom(k,stopFn){
+  for(let j=k+1;j<D.ev.length;j++){
+    if(E(j).k==='exception')return {j,why:'exc'};
+    const hit=bpAt(j);if(hit)return {j,why:'bp',hit};
+    if(stopFn&&stopFn(j))return {j,why:'step'};
+  }
+  return {j:-1};
+}
+function go(r){
+  if(r.j<0){S.ended=true;S.pos=D.ev.length-1;S.msg='<b>&lt;terminated&gt;</b> Das Programm ist zu Ende.';}
+  else{S.pos=r.j;S.sel=0;const f=frameObj(r.j,0);
+    S.msg=r.why==='exc'?`<b>Suspended (exception ${esc(E(r.j).x)})</b> in ${f.cls}.${esc(f.m)}() Zeile ${f.line}. Eclipse hält bei einer nicht abgefangenen Exception standardmäßig an.`:
+      r.why==='bp'?`<b>Suspended (breakpoint at line ${f.line} in ${f.cls}.${esc(f.m)})</b>`+(r.hit.err?` – Fehler in der Bedingung: ${esc(r.hit.err)}`:''):
+      `<b>Suspended</b> in ${f.cls}.${esc(f.m)}() Zeile ${f.line}`;
+    S.file=f.cls;}
+  render(true);
+}
+const act={
+  debug(){S.ended=false;S.pos=-1;S.prevFlat={};S.open=new Set();S.closed=new Set();const r=runFrom(-1,null);go(r)},
+  resume(){if(S.pos<0||S.ended)return;if(E(S.pos).k==='exception')return go({j:-1});go(runFrom(S.pos,null))},
+  into(){if(S.pos<0||S.ended)return;if(E(S.pos).k==='exception')return go({j:-1});go(runFrom(S.pos,()=>true))},
+  over(){if(S.pos<0||S.ended)return;if(E(S.pos).k==='exception')return go({j:-1});const d=depth(S.pos);go(runFrom(S.pos,j=>depth(j)<=d))},
+  ret(){if(S.pos<0||S.ended)return;if(E(S.pos).k==='exception')return go({j:-1});const d=depth(S.pos);go(runFrom(S.pos,j=>depth(j)<d))},
+  term(){if(S.pos<0||S.ended)return;S.ended=true;S.msg='<b>&lt;terminated&gt;</b> Das Programm wurde beendet.';S.terminated=S.pos;render(false)}
+};
+
+/* ---------- Darstellung ---------- */
+function render(newStop){
+  const running=S.pos>=0&&!S.ended;
+  $('status').innerHTML=S.pos<0?'Setzen Sie Breakpoints und klicken Sie auf <b>Debug starten</b>.':S.msg;
+  ['bResume','bInto','bOver','bRet','bTerm'].forEach(id=>$(id).disabled=!running);
+  $('bDebug').textContent=S.pos<0?'Debug starten':'Neu starten';
+  // Editor
+  $('tabs').innerHTML=FILES.map(f=>`<button type="button" role="tab" data-f="${f}" class="${f===S.file?'on':''}">${f}.java</button>`).join('');
+  const ev=running?E(S.pos):null;const fr=running?ev.f[S.sel]:null;
+  const curLine=fr&&D.cls[fr[0]]===S.file?fr[2]:-1;
+  const L=D.src[S.file];
+  $('ed').innerHTML=L.map((l,i)=>{const n=i+1;const b=S.bps.find(b=>b.cls===S.file&&b.line===n);
+    return `<div class="l${n===curLine?(S.sel===0?(ev.k==='exception'?' cur exc':' cur'):' frm'):''}" data-n="${n}"><span class="n" title="Breakpoint setzen/entfernen">${n}</span><span class="g">${b?`<span class="bp${b.cond.trim()?' cond':''}" style="opacity:${b.on?1:.35}">●</span>`:''}</span><span class="c">${Viz.hl(l,['Student','Kurs','Scanner','String','System'])||' '}</span></div>`}).join('');
+  if(newStop&&curLine>0){const el=$('ed').querySelector(`.l[data-n="${curLine}"]`);const ed=$('ed');const t=el.offsetTop-ed.offsetTop;if(t<ed.scrollTop+20||t>ed.scrollTop+ed.clientHeight-40)ed.scrollTop=Math.max(0,t-ed.clientHeight/3)}
+  // Stack
+  $('stack').innerHTML=running?ev.f.map((f,i)=>`<div data-i="${i}" class="${i===S.sel?'sel':''}">${D.cls[f[0]]}.${esc(f[1])}(…) line: ${f[2]}</div>`).join(''):`<div class="dim">${S.pos<0?'(nicht gestartet)':'&lt;terminated&gt;'}</div>`;
+  // Variablen
+  if(running){const fo=frameObj(S.pos,S.sel);const flat={},out=[];fo.vars.forEach(([k,v])=>rows(k,v,S.sel+':'+fo.m+'/'+k,0,flat,out));
+    const prev=S.prevFlat;
+    $('vars').innerHTML=`<tr><td style="color:var(--mut)">Name</td><td style="color:var(--mut)">Value</td></tr>`+out.map(r=>`<tr class="${newStop&&prev[r.path]!==undefined&&prev[r.path]!==r.txt?'chg':''}"><td style="padding-left:${6+r.depth*14}px">${r.can?`<span class="tg" data-p="${esc(r.path)}">${r.open?'▾':'▸'}</span>`:'<span class="tg"></span>'}${esc(r.name)}</td><td class="v">${esc(r.txt)}</td></tr>`).join('');
+    if(newStop){S.lastFlat=flat}
+    $('vsub').textContent=`${fo.cls}.${fo.m}()`;
+  }else{$('vars').innerHTML='';$('vsub').textContent=''}
+  // Ausdrücke
+  $('exprs').innerHTML=S.exprs.map((x,i)=>{let r,cls='r';if(!running){r='(nicht angehalten)';cls='r err'}else{try{r=show(evaluate(x,frameObj(S.pos,S.sel)))}catch(e){r=String(e);cls='r err'}}return `<div class="row"><span class="e">${esc(x)}</span><span>=</span><span class="${cls}">${esc(r)}</span><span class="x" data-i="${i}" title="entfernen" style="margin-left:auto;cursor:pointer;color:var(--mut)">✕</span></div>`}).join('')||'<div class="row" style="color:var(--mut)">(keine Ausdrücke)</div>';
+  // Breakpoints
+  $('bps').innerHTML=S.bps.map((b,i)=>`<div><input type="checkbox" data-i="${i}" ${b.on?'checked':''} aria-label="Breakpoint aktiv"> ${b.cls} [line: ${b.line}] <input type="text" data-c="${i}" value="${esc(b.cond)}" placeholder="Bedingung (optional)" spellcheck="false"><span class="x" data-x="${i}" title="entfernen">✕</span></div>`).join('')||'<div style="color:var(--mut)">(keine Breakpoints)</div>';
+  // Konsole
+  let o='';if(S.pos>=0){const k=S.ended&&S.terminated===undefined?D.ev.length-1:S.pos;o=D.outs[E(k).o];if(S.ended&&S.terminated===undefined)o=D.final}
+  $('con').innerHTML=esc(o).replace(/\u0001(.*?)\u0002/g,'<span class="in">$1</span>').replace(/\u0003([\s\S]*)$/,'<span class="er">$1</span>')||' ';
+  $('con').scrollTop=$('con').scrollHeight;
+  if(newStop)S.prevFlat=S.lastFlat||{};
+}
+/* ---------- Ereignisse ---------- */
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.file=b.dataset.f;render(false)}};
+$('ed').onclick=e=>{const l=e.target.closest('.l');if(!l||!(e.target.closest('.n')||e.target.closest('.g')))return;const n=+l.dataset.n;const i=S.bps.findIndex(b=>b.cls===S.file&&b.line===n);if(i>=0)S.bps.splice(i,1);else S.bps.push({cls:S.file,line:n,cond:'',on:true});render(false)};
+$('stack').onclick=e=>{const d=e.target.closest('[data-i]');if(d){S.sel=+d.dataset.i;S.file=frameObj(S.pos,S.sel).cls;render(false)}};
+$('vars').onclick=e=>{const t=e.target.closest('.tg[data-p]');if(t){const p=t.dataset.p;const dflt=/^\d+:[^/]+\/this$/.test(p);if(dflt){S.closed.has(p)?S.closed.delete(p):S.closed.add(p)}else{S.open.has(p)?S.open.delete(p):S.open.add(p)}render(false)}};
+$('bps').onchange=e=>{const i=e.target.dataset.i;if(i!==undefined){S.bps[i].on=e.target.checked;render(false)}};
+$('bps').oninput=e=>{const i=e.target.dataset.c;if(i!==undefined){S.bps[i].cond=e.target.value;const ed=$('ed');/* Gutter-Markierung aktualisieren */const l=ed.querySelector(`.l[data-n="${S.bps[i].line}"] .bp`);if(l&&S.file===S.bps[i].cls)l.classList.toggle('cond',!!e.target.value.trim())}};
+$('bps').onclick=e=>{const x=e.target.dataset.x;if(x!==undefined){S.bps.splice(+x,1);render(false)}};
+$('exadd').onclick=()=>{const v=$('exin').value.trim();if(v){S.exprs.push(v);$('exin').value='';render(false)}};
+$('exin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('exadd').click()}};
+$('exprs').onclick=e=>{const x=e.target.closest('[data-i]');if(x){S.exprs.splice(+x.dataset.i,1);render(false)}};
+$('bDebug').onclick=()=>act.debug();$('bResume').onclick=()=>act.resume();$('bInto').onclick=()=>act.into();$('bOver').onclick=()=>act.over();$('bRet').onclick=()=>act.ret();$('bTerm').onclick=()=>act.term();
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const m={F5:'into',F6:'over',F7:'ret',F8:'resume'}[e.key];if(m){e.preventDefault();act[m]()}});
+fetch('debugger/'+SES.data).then(r=>r.json()).then(d=>{D=d;render(false);Viz.autoHeight()});
+}
+</script>
+</body>
+</html>

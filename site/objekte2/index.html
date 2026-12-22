@@ -751,6 +751,46 @@
   
   
     <li class="md-nav__item">
+      <a href="../refactoring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Refactoring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Debugging mit Eclipse
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tools/" class="md-nav__link">
         
   
@@ -1110,6 +1150,9 @@
 </div>
 </div>
 </div>
+<p>In der folgenden interaktiven Darstellung sehen Sie, was bei der Ausführung dieser <code>main()</code>-Methode im Stack und im Heap passiert.</p>
+<iframe src="../files/stack-heap.html#person" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Objekte in Objekten"></iframe>
+
 <h3 id="objektmethoden-aufrufen">Objektmethoden aufrufen<a class="headerlink" href="#objektmethoden-aufrufen" title="Permanent link">&para;</a></h3>
 <p>Zunächst erweitern wir unsere <code>print()</code>-Methode in <code>Person</code>:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:1"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">print() in Person.java erweitern</label></div>
@@ -1378,7 +1421,7 @@
 </div>
 <ul>
 <li>In Zeile <code>19</code> rufen wir die soeben erstelle Methode <code>getAdresse()</code> für das <code>Person</code>-Objekt <code>maria</code> auf. Die Rückgabe dieser Objektmethode ist die <code>adresse</code> von <code>maria</code>, also ein Objekt vom Typ <code>Adresse</code>, welches wir in der Referenzvariablen <code>mariasAdresse</code> vom Typ <code>Adresse</code> speichern. </li>
-<li>In Zeile <code>20</code> passiert das gleiche mit dem <code>Person</code>-Obejkt <code>max</code>. In der Variablen <code>maxAdresse</code> vom Typ <code>Adresse</code> ist nun das <code>Adresse</code>-Objekt von <code>max</code> gespeichert. </li>
+<li>In Zeile <code>20</code> passiert das gleiche mit dem <code>Person</code>-Objekt <code>max</code>. In der Variablen <code>maxAdresse</code> vom Typ <code>Adresse</code> ist nun das <code>Adresse</code>-Objekt von <code>max</code> gespeichert. </li>
 <li>für diese beiden <code>Adresse</code>-Objekte können wir nun alle Objektmethoden aus <code>Adresse</code> aufrufen. In Zeile <code>22</code> wird z.B. die <code>getAdresse()</code>-Methode des Objektes <code>mariasAdresse</code> aufgerufen und in Zeile <code>23</code> die <code>getAdresse()</code>-Methode des <code>Adresse</code>-Objektes <code>maxAdresse</code>. </li>
 </ul>
 <p>Beachten Sie, dass es <strong>zwei</strong> Methoden mit dem <strong>gleichen Namen</strong> gibt! Es existiert eine <code>getAdresse()</code>-Methode für den Datentyp <code>Adresse</code>. Diese Methode kann von Objekten des Typs <code>Adresse</code> aufegrufen werden und gibt einen <code>String</code> zurück. Außerdem gibt es eine <code>getAdresse()</code>-Methode für den Datentyp <code>Person</code>. Diese kann von Objekten des Datentyps <code>Person</code> aufgerufen werden und gibt eine <code>Adresse</code> zurück. </p>
@@ -1835,6 +1878,9 @@
 </span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Angenommen, wir haben, wie oben in dem Beispiel, in der <code>main()</code>-Methode den Aufruf <code>c1.isSmaller(c2)</code>. Dann ist <code>c1</code> das aufrufende Objekt dieser Objektmethode und steht innerhalb der Klasse für das <code>this</code>. Das Objekt <code>c2</code> wird als Parameter übergeben und steht in der Implementierung für das Objekt <code>c</code> der Klasse <code>Circle</code>. Innerhalb der Methode werden die Werte von <code>radius</code> vom aufrufenden Objekt <code>this</code> und vom Parameter <code>c</code> miteinander verglichen. </p>
+<p>In der folgenden interaktiven Darstellung sehen Sie, worauf <code>this</code> im Konstruktor und in <code>isSmaller()</code> jeweils zeigt.</p>
+<iframe src="../files/stack-heap.html#this" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: this ist das aufrufende Objekt"></iframe>
+
 <p>Wir passen auch unsere Klasse <code>Person</code> entsprechend an:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="17:1"><input checked="checked" id="__tabbed_17_1" name="__tabbed_17" type="radio" /><div class="tabbed-labels"><label for="__tabbed_17_1">Person.java mit <code>this</code></label></div>
 <div class="tabbed-content">
@@ -2022,13 +2068,13 @@
 <li>sich die Anzahl der Parameter unterscheidet oder wenn</li>
 <li>sich die Typen bzw. die Typreihenfolge der Parameter unterscheiden. </li>
 </ul>
-<p>Angenommen, unsere Methode heißt <code>method</code>, dann haben folgende Methoden eine unterschiedliche Parmaterliste:</p>
+<p>Angenommen, unsere Methode heißt <code>method</code>, dann haben folgende Methoden eine unterschiedliche Parameterliste:</p>
 <ol>
 <li><code>method(int number)</code>                 // nur ein Parameter</li>
 <li><code>method(int nr1, int nr2)</code>           // zwei Parameter int, int</li>
-<li><code>method(double nr1, double nr2)</code>     // zwei parameter double, double</li>
+<li><code>method(double nr1, double nr2)</code>     // zwei Parameter double, double</li>
 <li><code>method(int nr1, double nr2)</code>        // zwei Parameter int, double</li>
-<li><code>method(double nr1, int nr2)</code>        // zwei parameter double, int</li>
+<li><code>method(double nr1, int nr2)</code>        // zwei Parameter double, int</li>
 </ol>
 <p>Die Methode <code>method</code> wäre also in diesem Fall (wenn es jeweils noch passende Implementierungen dazu gibt), fünf Mal <em>überladen</em>. Dem Compiler muss beim Aufruf klar sein, welche der jeweiligen Methoden er aufrufen muss. Das ist durch unterschiedliche Parameterlisten gegeben. Folgende Beispiele zeigen dies:</p>
 <ul>
@@ -2038,15 +2084,18 @@
 <li><code>method(3);</code>          // ruft Methode 1. auf</li>
 <li><code>method(3, 3.0);</code>     // ruft Methode 4. auf</li>
 </ul>
-<p>Die Namen der Parameter spielen <strong>keine</strong> Rolle. Beispielsweise wäre <code>method(int number1, int number2)</code> ein Dopplung zu Methode 2. Das programm ließe sich gar nicht übersetzen. Auch der Rückgabetyp wird nicht zur Unterscheidung der <em>Methodensignatur</em>  hinzugezogen. Die beiden Methoden <code>int method(int nr1, int nr2)</code> und <code>double method(int nr1, int nr2)</code> wären ebenfalls eine Dopplung. Woher soll der Compiler beim Aufruf von z.B.  <code>method(3, 3);</code> wissen, welche der beiden Methoden ausgeführt werden soll, die die ein <code>int</code> zurückgibt oder die, die ein <code>double</code> zurückgibt. </p>
+<p>Die Namen der Parameter spielen <strong>keine</strong> Rolle. Beispielsweise wäre <code>method(int number1, int number2)</code> eine Dopplung zu Methode 2. Das Programm ließe sich gar nicht übersetzen. Auch der Rückgabetyp wird nicht zur Unterscheidung der <em>Methodensignatur</em> hinzugezogen. Die beiden Methoden <code>int method(int nr1, int nr2)</code> und <code>double method(int nr1, int nr2)</code> wären ebenfalls eine Dopplung. Woher soll der Compiler beim Aufruf von z.B.  <code>method(3, 3);</code> wissen, welche der beiden Methoden ausgeführt werden soll, die, die ein <code>int</code> zurückgibt oder die, die ein <code>double</code> zurückgibt. </p>
 <blockquote>
 <p>Zur Methodensignatur gehören der Name der Methode und die Parameterliste.</p>
 <p>Für alle Methoden einer Klasse müssen sich deren Methodensignaturen unterscheiden, also entweder deren Namen oder deren Parameterlisten. </p>
 </blockquote>
+<p>In der folgenden interaktiven Darstellung können Sie selbst Aufrufe zusammenstellen und sehen, welche der fünf Methoden der Compiler auswählt. Probieren Sie auch aus, was passiert, wenn Sie Methode 2 entfernen und <code>method(3, 3)</code> aufrufen, oder wenn Sie Methode 6 hinzufügen.</p>
+<iframe src="../files/ueberladen.html#method" width="100%" height="800" style="border:0; display:block;" loading="lazy" title="Interaktiv: Überladen von Methoden"></iframe>
+
 <h3 id="mehrere-konstruktoren-in-point">Mehrere Konstruktoren in <code>Point</code><a class="headerlink" href="#mehrere-konstruktoren-in-point" title="Permanent link">&para;</a></h3>
-<p>Für unsere Klasse <a href="../objekte1/#eine-weiterer-datentyp-point"><code>Point</code></a> wollen wir ebenfalls mehrere Konstruktoren definieren:</p>
+<p>Für unsere Klasse <a href="../objekte1/#ein-weiterer-datentyp-point"><code>Point</code></a> wollen wir ebenfalls mehrere Konstruktoren definieren:</p>
 <ul>
-<li>Konstruktor mit zwei Paramtern (haben wir schon) &rarr; <code>x</code> und <code>y</code> werden mit den Parameterwerten initialisiert</li>
+<li>Konstruktor mit zwei Parametern (haben wir schon) &rarr; <code>x</code> und <code>y</code> werden mit den Parameterwerten initialisiert</li>
 <li>Konstruktor mit einem Parameter &rarr; <code>x</code> und <code>y</code> bekommen den gleichen Wert, den des Parameters</li>
 <li>Konstruktor ohne Parameter &rarr; <code>x</code> und <code>y</code> bekommen jeweils den Wert <code>0</code></li>
 </ul>
@@ -2084,6 +2133,9 @@
 </div>
 </div>
 </div>
+<p>Bei Konstruktoren funktioniert das Überladen genauso. In der folgenden interaktiven Darstellung sehen Sie, welcher Konstruktor von <code>Point</code> aufgerufen wird und welches Objekt dabei entsteht.</p>
+<iframe src="../files/ueberladen.html#point" width="100%" height="800" style="border:0; display:block;" loading="lazy" title="Interaktiv: Mehrere Konstruktoren in Point"></iframe>
+
 <h3 id="mehrere-konstruktoren-in-person">Mehrere Konstruktoren in <code>Person</code><a class="headerlink" href="#mehrere-konstruktoren-in-person" title="Permanent link">&para;</a></h3>
 <p>Der Konstruktor in <code>Person</code> sieht derzeit so aus:</p>
 <div class="language-java highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="kd">public</span><span class="w"> </span><span class="nf">Person</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">vorname</span><span class="p">,</span><span class="w"> </span><span class="n">Adresse</span><span class="w"> </span><span class="n">adresse</span><span class="p">)</span>
@@ -2093,7 +2145,7 @@
 </span><span id="__span-24-5"><a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">adresse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">adresse</span><span class="p">;</span>
 </span><span id="__span-24-6"><a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="p">}</span>
 </span></code></pre></div>
-<p>Das heißt, wir erwarten ein Objekt vom Typ <code>Adresse</code>, um ein Objekt vom Typ <code>Person</code> erstellen zu können. Es könnte ja aber sein, dass ein solches Objekt (noch) gar nicht existiert und wir selbst ein solches Objekt innerhalb unserer Konstruktors erstellen müssen. Wir bräuchten dafür nur alle Informationen, um das Objekt erstellen zu können, also </p>
+<p>Das heißt, wir erwarten ein Objekt vom Typ <code>Adresse</code>, um ein Objekt vom Typ <code>Person</code> erstellen zu können. Es könnte ja aber sein, dass ein solches Objekt (noch) gar nicht existiert und wir selbst ein solches Objekt innerhalb unseres Konstruktors erstellen müssen. Wir bräuchten dafür nur alle Informationen, um das Objekt erstellen zu können, also </p>
 <ul>
 <li>eine Strasse (<code>String</code>), </li>
 <li>eine Hausnummer (<code>int</code>),</li>
@@ -2155,7 +2207,7 @@
 </span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>Rudower<span class="w"> </span>Chaussee<span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">12489</span><span class="w"> </span>Berlin
 </span></code></pre></div>
 <h3 id="objekterzeugende-methoden-mit-objekt-als-ruckgabe">Objekterzeugende Methoden mit Objekt als Rückgabe<a class="headerlink" href="#objekterzeugende-methoden-mit-objekt-als-ruckgabe" title="Permanent link">&para;</a></h3>
-<p>Wir betrachten zur Wiederholung erneut die Klasse <code>Point</code>. Wir erinnern uns: ein <code>Point</code> bestand aus einer <code>x</code>- und einer <code>y</code>-Koordinate. Wir hatten verschiedene Objektmethoden für <code>Point</code> erstellt - siehe <a href="../objekte1/#eine-weiterer-datentyp-point">hier</a>. </p>
+<p>Wir betrachten zur Wiederholung erneut die Klasse <code>Point</code>. Wir erinnern uns: ein <code>Point</code> bestand aus einer <code>x</code>- und einer <code>y</code>-Koordinate. Wir hatten verschiedene Objektmethoden für <code>Point</code> erstellt - siehe <a href="../objekte1/#ein-weiterer-datentyp-point">hier</a>. </p>
 <p>Angenommen, wir wollen zwei Punkte addieren - z.B. ein <code>Point p1</code> und ein <code>Point p2</code>. Die Idee dabei ist, dass die Summe der beiden <code>x</code>-Werte (<code>p1.x + p2.x</code>) einen neuen <code>x</code>-Wert und die Summe der beiden <code>y</code>-Werte (<code>p1.y + p2.y</code>) einen neuen <code>y</code>-Wert ergibt. </p>
 <p>Wir starten einen ersten Versuch und implementieren eine <code>add()</code>-Methode wie folgt:</p>
 <div class="language-java highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">Point</span><span class="w"> </span><span class="n">p</span><span class="p">)</span>

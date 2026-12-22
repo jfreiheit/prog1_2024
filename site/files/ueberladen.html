@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Überladen von Methoden</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger zum Überladen von Methoden und Konstruktoren: Man stellt einen Aufruf aus Argumenten (int, double, long, char) zusammen und sieht für jede überladene Variante, ob sie passt (exakt oder mit Typerweiterung) oder nicht, welche der Compiler auswählt und wann der Aufruf mehrdeutig oder unmöglich ist. Eine zweite Ansicht zeigt die drei Konstruktoren der Klasse Point und das erzeugte Objekt.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.call{font:17px var(--mono);background:var(--codebg);border-radius:6px;padding:10px 14px;margin:8px 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px}
+.call .a{display:inline-flex;flex-direction:column;align-items:center;padding:0 2px}
+.call .a small{font-size:11px;color:var(--acc);font-weight:700}
+.argbtn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:14px}
+.argbtn button{font-family:var(--mono)}
+.sigs{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.sigs td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sigs td.s{font-family:var(--mono);white-space:nowrap}
+.sigs tr.off td{color:#bdbdbd;text-decoration:line-through}
+.sigs tr.ok td.r{color:#1c7d4d}
+.sigs tr.wid td.r{color:#8a6d00}
+.sigs tr.no td.r{color:#9e9e9e}
+.sigs tr.win td{background:var(--accbg)}
+.sigs tr.win td.s{color:var(--acc);font-weight:700;border-left:4px solid var(--acc)}
+.sigs tr.amb td{background:#fdecea}
+.sigs input{margin:0 6px 0 0;vertical-align:-2px}
+.pre{display:flex;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--mut);align-items:center;margin-top:4px}
+.pre button{font:12.5px var(--mono);padding:2px 8px}
+.res{font:15px var(--mono);margin-top:8px}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+<div class="argbtn" id="ab"></div>
+<div class="call" id="call" aria-live="polite"></div>
+<div class="pre" id="pre"></div>
+<div class="stage">
+  <div>
+    <table class="sigs" id="sigs"></table>
+  </div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div id="extra"></div>
+  </div>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc}=Viz;
+const PCODE=["public class Point", "{", "\t// --- Objektvariablen -----------", "\tprivate int x;", "\tprivate int y;", "\t", "\t// --- Konstruktoren ---------------", "\tpublic Point(int x, int y)", "\t{", "\t\tthis.x = x;", "\t\tthis.y = y;", "\t}", "\t", "\tpublic Point(int value)", "\t{", "\t\tthis.x = value;", "\t\tthis.y = value;", "\t}", "\t", "\tpublic Point()", "\t{", "\t\tthis.x = 0;", "\t\tthis.y = 0;", "\t}", "", "\t/* restliche Methoden bleiben gleich - hier gekuerzt \t*/", "\t/* siehe oben.  \t\t\t\t\t\t\t\t\t\t*/ "];
+const MODE=location.hash.slice(1)==='point'?'point':'method';
+/* Argumente: Literal und Typ */
+const ARGS=MODE==='point'?[['3','int'],['4','int'],['0','int'],['2.5','double'],["'a'",'char']]:[['3','int'],['3.0','double'],['3L','long'],["'a'",'char']];
+/* erlaubte Typerweiterungen (widening) */
+const WID={char:['int','long','double'],int:['long','double'],long:['double'],double:[]};
+const conv=(from,to)=>from===to?'exakt':WID[from].includes(to)?'wid':null;
+let SIGS,NAME;
+if(MODE==='method'){
+  NAME='method';
+  SIGS=[['int number'],['int nr1','int nr2'],['double nr1','double nr2'],['int nr1','double nr2'],['double nr1','int nr2'],['int number1','int number2']].map((p,k)=>({p,types:p.map(x=>x.split(' ')[0]),on:k<5,k}));
+  $('ttl').innerHTML='Überladen: Welche Methode wird aufgerufen?';
+  $('lead').innerHTML='Die Methode <code>method</code> ist fünfmal überladen. Stellen Sie einen Aufruf aus Argumenten zusammen. Der Compiler wählt anhand der <b>Anzahl</b> und der <b>Typen</b> der Argumente die passende Methode aus. Mit den Häkchen können Sie Methoden entfernen oder hinzufügen.';
+  $('pre').innerHTML='Aufrufe aus dem Skript: '+[['3.0','3'],['3','3'],['3.0','3.0'],['3'],['3','3.0']].map(a=>`<button type="button" data-a="${esc(JSON.stringify(a))}">method(${a.join(', ')})</button>`).join('');
+}else{
+  NAME='Point';
+  const ctors=[];PCODE.forEach((l,i)=>{const m=l.match(/^\tpublic Point\((.*)\)/);if(m){let j=i;while(PCODE[j]!=='\t}')j++;ctors.push({p:m[1]?m[1].split(', '):[],from:i,to:j})}});
+  SIGS=ctors.map((c,k)=>Object.assign(c,{types:c.p.map(x=>x.split(' ')[0]),on:true,k}));
+  $('ttl').innerHTML='Mehrere Konstruktoren: Welcher wird aufgerufen?';
+  $('lead').innerHTML='<code>Point</code> hat drei Konstruktoren. Auch sie sind <b>überladen</b>: Bei <code>new Point(…)</code> wählt der Compiler den Konstruktor, dessen Parameterliste zu den Argumenten passt.';
+  $('pre').innerHTML='Beispiele: '+[['3','4'],['3'],[],['2.5','4'],["'a'"]].map(a=>`<button type="button" data-a="${esc(JSON.stringify(a))}">new Point(${a.join(', ')})</button>`).join('');
+}
+let call=MODE==='point'?['3','4']:['3','3'];
+const typeOf=a=>ARGS.find(x=>x[0]===a)[1];
+$('ab').innerHTML='Argument anhängen: '+ARGS.map(([a,t])=>`<button type="button" data-add="${esc(a)}">${esc(a)} <small style="color:var(--mut)">${t}</small></button>`).join('')+' <button type="button" id="bs">⌫ letztes entfernen</button> <button type="button" id="clr">alle entfernen</button>';
+const sigStr=s=>`${NAME}(${s.p.join(', ')})`;
+const typeSig=s=>`${NAME}(${s.types.join(', ')})`;
+/* s1 spezifischer als s2: jeder Parametertyp von s1 lässt sich in den von s2 erweitern */
+const moreSpec=(s1,s2)=>s1.types.every((t,i)=>conv(t,s2.types[i]));
+function render(){
+  const at=call.map(typeOf);
+  $('call').innerHTML=(MODE==='point'?'new&nbsp;':'')+NAME+'('+call.map((a,i)=>`<span class="a">${esc(a)}<small>${at[i]}</small></span>`).join(', ')+');';
+  const act=SIGS.filter(s=>s.on);
+  // doppelte Signaturen?
+  const dup=act.find((s,i)=>act.some((o,j)=>j<i&&typeSig(o)===typeSig(s)));
+  const info=SIGS.map(s=>{
+    if(!s.on)return {cls:'off',r:'entfernt'};
+    if(s.types.length!==at.length)return {cls:'no',r:`passt nicht: ${s.types.length} Parameter, aber ${at.length} Argument${at.length===1?'':'e'}`};
+    const c=at.map((t,i)=>conv(t,s.types[i]));
+    const bad=c.findIndex(x=>!x);
+    if(bad>=0)return {cls:'no',r:`passt nicht: ${at[bad]} → ${s.types[bad]} ist keine automatische Typumwandlung`};
+    const w=at.map((t,i)=>c[i]==='wid'?`${t} → ${s.types[i]}`:null).filter(Boolean);
+    return w.length?{cls:'wid',r:'passt mit Typerweiterung: '+w.join(', '),app:true,w:w.length}:{cls:'ok',r:'passt exakt',app:true,w:0};
+  });
+  const app=SIGS.filter((s,k)=>info[k].app);
+  let win=null,amb=[];
+  if(!dup&&app.length){const best=app.filter(s=>app.every(o=>o===s||moreSpec(s,o)));if(best.length===1)win=best[0];else amb=app.filter(s=>!app.some(o=>o!==s&&moreSpec(o,s)&&!moreSpec(s,o)))}
+  $('sigs').innerHTML=SIGS.map((s,k)=>`<tr class="${info[k].cls}${win===s?' win':''}${amb.includes(s)?' amb':''}"><td class="s">${MODE==='method'?`<label><input type="checkbox" data-k="${k}"${s.on?' checked':''}>${k+1}. `:''}${esc(sigStr(s))}${MODE==='method'?'</label>':''}</td><td class="r">${info[k].r}</td></tr>`).join('');
+  const m=$('msg');m.className='msg';let t,h;
+  if(dup){m.className='msg err';t='Compilerfehler';h=`<code>${esc(sigStr(dup))}</code> hat dieselbe Signatur wie eine andere Methode: <code>${typeSig(dup)}</code>. Die <b>Namen</b> der Parameter spielen keine Rolle. Die Klasse lässt sich nicht übersetzen (<code>method(int,int) is already defined</code>).`}
+  else if(win){t=MODE==='point'?'Konstruktor gefunden':'Methode gefunden';h=`Aufgerufen wird <b><code>${esc(sigStr(win))}</code></b>.`+(app.length>1?` Es passen ${app.length} Varianten. Der Compiler nimmt die <b>spezifischste</b>: diejenige, deren Parametertypen sich in die Typen aller anderen passenden Varianten erweitern lassen.`:info[SIGS.indexOf(win)].w?' Sie passt nur mit automatischer Typerweiterung, aber es gibt keine andere.':' Sie ist die einzige, die passt.')}
+  else if(amb.length){m.className='msg err';t='Compilerfehler: mehrdeutig';h=`${amb.map(s=>'<code>'+esc(sigStr(s))+'</code>').join(' und ')} passen beide, aber keine ist spezifischer als die andere. Der Compiler kann sich nicht entscheiden: <code>reference to ${NAME} is ambiguous</code>.`}
+  else{m.className='msg err';t='Compilerfehler';h=MODE==='point'?`Es gibt keinen Konstruktor <code>Point(${at.join(', ')})</code>. (<code>no suitable constructor found</code>)`:`Keine Methode passt zu den Argumenttypen <code>(${at.join(', ')})</code>. (<code>no suitable method found</code>)`}
+  m.innerHTML=`<span class="step">${t}</span>${h}`;
+  if(MODE==='point'){
+    if(win){const vals=call.map(a=>a==="'a'"?97:+a);const env={};win.p.forEach((p,i)=>env[p.split(' ')[1]]=vals[i]);
+      const lines=PCODE.slice(win.from,win.to+1),body=lines.filter(l=>/this\.\w+ = /.test(l));const o={};body.forEach(l=>{const mm=l.match(/this\.(\w+) = (\w+);/);o[mm[1]]=/^\d+$/.test(mm[2])?+mm[2]:env[mm[2]]});
+      $('extra').innerHTML=`<div class="code mono" style="margin-top:8px">${lines.map(l=>`<span class="ln${/this\./.test(l)?' on':''}">${Viz.hl(l.slice(1),['Point'])}</span>`).join('')}</div><p class="res">→ neues Objekt <b>[ x=${o.x}, y=${o.y} ]</b>${call.includes("'a'")?' <span style="color:var(--mut);font-size:13px">(char <code>\'a\'</code> hat den Code 97)</span>':''}</p>`}
+    else $('extra').innerHTML='';
+  }
+}
+$('ab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add!==undefined){if(call.length<4)call.push(b.dataset.add)}else if(b.id==='bs')call.pop();else if(b.id==='clr')call=[];render()};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b){call=JSON.parse(b.dataset.a);render()}};
+$('sigs').onchange=e=>{const k=e.target.dataset.k;if(k!==undefined){SIGS[k].on=e.target.checked;render()}};
+render();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

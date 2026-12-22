@@ -89,7 +89,7 @@ function autoHeight(){
   let fe=null;try{fe=window.frameElement}catch(e){}
   if(!fe)return;
   const box=$('hero')||document.body;
-  const fit=()=>{fe.style.height=Math.ceil(box.getBoundingClientRect().height)+6+'px'};
+  const fit=()=>{const r=box.getBoundingClientRect();fe.style.height=Math.ceil(r.bottom+window.scrollY+Math.max(6,parseFloat(getComputedStyle(box).marginBottom)||0))+'px'};
   const vizFitObs=new ResizeObserver(fit);vizFitObs.observe(document.body);
   addEventListener('load',fit);fit();
 }

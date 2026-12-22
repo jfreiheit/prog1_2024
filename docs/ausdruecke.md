@@ -111,6 +111,10 @@ Der Unterschied zwischen den beiden wird im obigen Beispiel deutlich. `x` hat na
 
 Den äquivalenten Operator gibt es auch für die Subtraktion minus `1`. Dies wird mit dem Prefix-Operator `--x;` sowie mit dem Postfix-Operator `x--;` erreicht. Diese heißen Prä- und Postfix-**Dekrement**-Operatoren.
 
+In der folgenden interaktiven Darstellung können Sie das Beispiel Schritt für Schritt durchgehen. Über die Schaltflächen oben finden Sie weitere Beispiele, auch mit Zuweisungen.
+
+<iframe src="../files/praepost.html#skript" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Prä- und Postfix-Operatoren"></iframe>
+
 ### Verkürzte Schreibweisen für arithmetische Operatoren
 
 Aus dieser Verwendung haben sich weitere Schreibweisen etabliert:
@@ -242,8 +246,8 @@ Es sein angemerkt, dass es für die Operatoren `&&` und `||` jeweils auch die Op
 ```java
 false && a		// a wird nicht mehr geprüft, Ausdruck ist false
 false & a 		// a wird geprüft, Ausdruck ist false
-true || b		// b wird nicht mehr geprüft, Ausdruck ist true
-true | b 		// b wird geprüft, Ausdruck ist true
+true || b		// b wird nicht mehr geprüft, Ausdruck ist true
+true | b 		// b wird geprüft, Ausdruck ist true
 ```
 
 Ist beim logischen UND bereits der erste Operand `false`, dann kann das Ergebnis nicht mehr `true` sein, sondern ist `false`. Egal, welchen Wert der zweite Operand hat. Bei dem Operator `&&` wird dann der zweite Operand auch gar nicht mehr geprüft. Bei dem Operator `&` aber doch. `&&` ist somit effizienter.
@@ -300,6 +304,10 @@ Hier nochmal eine Veranschaulichung der obigen logischen Operatoren in einer Wah
 		</tr>
 	</tbody>
 </table>
+
+In der folgenden interaktiven Darstellung können Sie Werte und Operator wählen. Sie sehen die passende Zeile der Wahrheitstabelle und ob der rechte Operand überhaupt ausgewertet wird.
+
+<iframe src="../files/logik.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Logische Operatoren"></iframe>
 
 ??? note "Übung Exclusives Oder"
 	Angenommen, es gäbe den Operator `^` für das Exclusive Oder nicht und Sie hätten nur die Operatoren `&&`, `||` und `!`. Wie können Sie mit `&&`, `||` und `!` das exclusive Oder "nachbauen"?
@@ -396,19 +404,19 @@ x = y;					// Wert von x ist 4
 
 boolean a = (7 > 4);	// Wert von a ist true
 a = !a;					// Wert von a ist false
-a = (a || true);		// Wert von a ist true
+a = (a || true);		// Wert von a ist true
 a = !!a && true;		// Wert von a ist true
 ```
 
 !!! info "Beachte"
-	Generell gilt bei der Zuweisung **immer**, dass der Ausdruck auf der rechten Seite erst vollständig ausgerechnet wird und der berechnete Wert dann der Variablen auf der linken Seite zugewiesen wird. "Leider" macht der Postfix-Operator dabei eine **Ausnahme**. Bei diesem Operator erfolgt erst die Zuweisung und dann die Berechnung:
+	Generell gilt bei der Zuweisung **immer**, dass der Ausdruck auf der rechten Seite erst vollständig ausgerechnet wird und der berechnete Wert dann der Variablen auf der linken Seite zugewiesen wird. Das gilt auch für den Postfix-Operator, obwohl es auf den ersten Blick anders aussieht: Beim Postfix-Operator wird die Variable zwar sofort erhöht (bzw. verringert), der Ausdruck `x++` hat aber noch den **alten** Wert von `x` – und dieser alte Wert wird zugewiesen:
 	```java
 	int x = 3;		// x hat den Wert 3
 	int y = x++;	// y hat den Wert 3 und x den Wert 4
 	int a = 3;		// a hat den Wert 3
 	int b = a--;	// b hat den Wert 3 und a den Wert 2
 	```
-	Das gilt nicht für den Präfix-Operator:
+	Beim Präfix-Operator wird die Variable ebenfalls sofort erhöht (bzw. verringert), der Ausdruck `++x` hat aber bereits den **neuen** Wert:
 	```java
 	int x = 3;		// x hat den Wert 3
 	int y = ++x;	// y hat den Wert 4 und x den Wert 4
@@ -416,6 +424,10 @@ a = !!a && true;		// Wert von a ist true
 	int b = --a;	// b hat den Wert 2 und a den Wert 2
 	```
 
+
+In der folgenden interaktiven Darstellung können Sie diese Beispiele Schritt für Schritt nachvollziehen. Probieren Sie auch die „Knobelaufgabe `x = x++`“.
+
+<iframe src="../files/praepost.html#post" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Prä- und Postfix bei Zuweisungen"></iframe>
 
 ## Übungen
 

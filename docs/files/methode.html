@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parameter und Rückgabewert</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Eine Methode als Maschine mit Eingängen und Ausgang. Beim Aufruf fliegen die Argumentwerte in die Parameter der Methode, die Methode rechnet, und der Rückgabewert fliegt mit return zurück an die Aufrufstelle, wo er den Methodenaufruf als Wert ersetzt. Zum Vergleich eine void-Methode ohne Rückgabewert.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+#hero{position:relative}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+@media (max-width:1100px){.two{grid-template-columns:1fr;gap:10px}}
+.mach .code{padding:6px 0;line-height:1.6}
+.mach{max-width:560px;margin:0 auto}
+.cap{font-size:14px;color:var(--mut);margin:0 0 4px}
+.cap code{color:var(--acc)}
+.call{border-radius:3px;padding:1px 0}
+.call.on{background:var(--accbg);outline:1.5px solid var(--acc)}
+.call.val{background:var(--acc);color:#fff;font-weight:700;padding:1px 6px}
+.call.none{background:#e3e3e3;color:#757575;padding:1px 6px;font-style:italic}
+.arg{border-radius:2px}
+.call.on .arg{background:var(--acc);color:#fff;padding:0 2px}
+.mach{border:2px solid #9e9e9e;border-radius:12px;padding:10px 12px 12px;background:#fff;transition:border-color .3s,box-shadow .3s}
+.mach.on{border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.io{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.slot{min-width:120px;text-align:center}
+.io{gap:18px}
+.slot .lab{font:12.5px var(--mono);color:var(--mut);margin-bottom:3px;white-space:nowrap}
+.slot .v{height:40px;border:2px dashed #c8c8c8;border-radius:8px;display:grid;place-items:center;font:700 17px var(--mono);color:#222;padding:0 10px}
+.slot .v.full{border:2px solid #36464e;background:var(--codebg)}
+.slot .v.hot{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.slot .v.void{border-style:dashed;color:#9e9e9e;font:italic 14px var(--mono)}
+.flow{text-align:center;color:var(--acc);font-size:16px;line-height:1;margin:2px 0}
+.flow.off{color:#d0d0d0}
+.zone{font-size:12.5px;color:var(--mut);text-align:center;margin:2px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+.mach .code{margin:8px 0}
+.chip{position:absolute;z-index:9;background:var(--acc);color:#fff;font:700 16px var(--mono);padding:5px 12px;border-radius:16px;pointer-events:none;transition:transform .8s cubic-bezier(.45,0,.25,1);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.wait{visibility:hidden}
+.argin{gap:6px 18px}
+.argin .grp{display:inline-flex;align-items:center;gap:3px;font:14px var(--mono)}
+.argin input{width:4.8em}
+.note{font-size:13px;color:var(--mut);margin:0}
+#hero{display:block}
+</style>
+</head>
+<body>
+
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+
+<div class="msg" id="msg" aria-live="polite"></div>
+
+<div class="two">
+  <div>
+    <p class="cap">Aufrufer: <code>main()</code></p>
+    <div class="code mono" id="main" aria-label="Java-Code der main-Methode"></div>
+    <div class="vars" id="vars"></div>
+  </div>
+  <div>
+    <p class="cap">Aufgerufene Methode</p>
+    <div class="mach" id="mach">
+      <div class="zone">Eingabe: Parameter</div>
+      <div class="io" id="in"></div>
+      <div class="flow" id="arrIn">▼</div>
+      <div class="code mono" id="body" aria-label="Java-Code der Methode"></div>
+      <div class="io" id="loc"></div>
+      <div class="flow" id="arrOut">▼</div>
+      <div class="zone">Ausgabe: Rückgabewert</div>
+      <div class="io" id="ret"></div>
+    </div>
+  </div>
+</div>
+<p class="cap" style="margin-top:12px">Konsole</p>
+<div class="out" id="out" style="margin-top:0"></div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+<p class="note" style="margin-top:12px">Die Felder in der Methode zeigen nur an, ihre Werte kommen immer aus dem Aufruf. Ändern Sie deshalb hier die Argumente der Aufrufe in <code>main()</code>:</p>
+<div class="ctl argin" id="argin" style="margin-top:6px"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,hl,esc}=Viz;
+const CODE={"add": ["public static void add(int summand1, int summand2)", "{", "\tint summe = summand1 + summand2;", "\tSystem.out.println(summand1 + \" + \" + summand2 + \" = \" + summe);", "}"], "computeSum": ["public static int computeSum(int summand1, int summand2)", "{", "\tint summe = summand1 + summand2;", "\treturn summe;", "}"]};
+const KEY=location.hash.slice(1)==='void'?'void':'rueckgabe';
+const RET=KEY==='rueckgabe';
+const BODY=RET?CODE.computeSum:CODE.add;
+const NAME=RET?'computeSum':'add';
+
+/* Aufrufer-Code und die Aufrufe darin */
+const CALLS=RET?[{line:2,args:[3,4]},{line:3,args:[5,9]}]:[{line:2,args:[3,4]},{line:3,args:[5,9]},{line:4,args:[-115,999]}];
+let MAIN=[];
+function setup(){
+  CALLS.forEach((c,k)=>{c.id='c'+k;c.expr=`${NAME}(${c.args.join(',')})`});
+  const [c0,c1]=CALLS,s0=c0.args[0]+c0.args[1],s1=c1.args[0]+c1.args[1];
+  MAIN=RET?[
+'public static void main(String[] args)',
+'{',
+`\tint sum = ${c0.expr};\t\t\t\t// sum wird mit dem Wert ${s0} initialisiert`,
+`\tSystem.out.println(${c1.expr}); \t// es wird ${s1} ausgegeben`,
+'}']:['public static void main(String[] args)','{',...CALLS.map(c=>`\t${c.expr};`),'}'];
+}
+setup();
+$('argin').innerHTML=CALLS.map((c,k)=>`<span class="grp">${NAME}(<input type="number" id="a${k}_0" aria-label="${k+1}. Aufruf, erstes Argument" value="${c.args[0]}">,<input type="number" id="a${k}_1" aria-label="${k+1}. Aufruf, zweites Argument" value="${c.args[1]}">)</span>`).join('');
+
+$('ttl').innerHTML=RET?'Parameter rein, Rückgabewert raus: <code>computeSum()</code>':'Methode ohne Rückgabewert: <code>add()</code>';
+$('lead').innerHTML=RET
+  ?'Eine Methode ist wie eine Maschine: Beim Aufruf werden die Werte in den runden Klammern (Argumente) in die <b>Parameter</b> kopiert. Mit <code>return</code> gibt die Methode einen <b>Wert</b> zurück. An der Aufrufstelle steht danach dieser Wert: Der Aufruf ist ein <b>Ausdruck</b>.'
+  :'Auch <code>add()</code> bekommt beim Aufruf Werte für ihre Parameter. Sie gibt aber <b>keinen</b> Wert zurück (<code>void</code>), sondern schreibt das Ergebnis selbst auf die Konsole. Der Aufruf ist deshalb eine Anweisung, kein Ausdruck.';
+
+function build(){
+  const st=[];let S={mainLine:0,body:-1,p:{},summe:undefined,ret:undefined,vals:{},done:{},active:null,sum:undefined,out:''};
+  const ev=(o,fly)=>st.push(Object.assign(JSON.parse(JSON.stringify(S)),o,{fly:fly||[]}));
+  ev({t:'Start',m:'Das Programm startet mit <code>main()</code>.'});
+  CALLS.forEach((c,k)=>{
+    const [x,y]=c.args,sum=x+y;
+    S.mainLine=c.line;S.active=c.id;
+    ev({t:`Aufruf ${c.expr}`,m:`In <code>main()</code> wird <code>${c.expr}</code> aufgerufen. Die Argumente sind <b>${x}</b> und <b>${y}</b>. <code>main()</code> wartet jetzt, bis <code>${NAME}()</code> fertig ist.`});
+    S.body=0;S.p={summand1:x,summand2:y};
+    ev({t:'Parameter bekommen Werte',m:`Die Werte werden in die Parameter <b>kopiert</b>, in derselben Reihenfolge: <code>int summand1 = ${x}</code> und <code>int summand2 = ${y}</code>. Erst durch den Aufruf haben die Parameter einen Wert.`,hot:['summand1','summand2']},
+      [{from:`#${c.id}a0`,to:'#p_summand1',text:x},{from:`#${c.id}a1`,to:'#p_summand2',text:y}]);
+    S.body=2;S.summe=sum;
+    ev({t:'Rechnen',m:`<code>int summe = summand1 + summand2</code>: Die lokale Variable <code>summe</code> bekommt den Wert <b>${x} + ${y} = ${sum}</b>.`,hot:['summe']});
+    if(RET){
+      S.body=3;S.ret=sum;
+      ev({t:'return',m:`<code>return summe;</code> legt den Wert <b>${sum}</b> als Rückgabewert fest und beendet die Methode. Der Typ passt zum Rückgabetyp <code>int</code> im Methodenkopf.`,hot:['ret']},
+        [{from:'#l_summe',to:'#r_val',text:sum}]);
+      S.body=-1;S.vals[c.id]=sum;S.p={};S.summe=undefined;S.ret=undefined;S.active=null;
+      ev({t:'Wert an der Aufrufstelle',m:`Zurück in <code>main()</code>: An der Stelle des Aufrufs <code>${c.expr}</code> steht jetzt der Wert <b>${sum}</b>. Die Parameter und <code>summe</code> von <code>${NAME}()</code> existieren nicht mehr.`},
+        [{from:'#r_val',to:`#${c.id}`,text:sum}]);
+      if(k===0){S.sum=sum;ev({t:'Zuweisung',m:`Die Zeile lautet jetzt also <code>int sum = ${sum};</code> Die Variable <code>sum</code> wird mit <b>${sum}</b> initialisiert.`,hot:['sum']})}
+      else{S.out+=sum+'\n';ev({t:'Ausgabe',m:`Die Zeile lautet jetzt also <code>System.out.println(${sum});</code> Ausgegeben wird <b>${sum}</b>. Ausgeben tut hier <code>main()</code>, nicht <code>computeSum()</code>.`})}
+    }else{
+      S.body=3;S.out+=`${x} + ${y} = ${sum}\n`;
+      ev({t:'Ausgabe in der Methode',m:`<code>add()</code> gibt das Ergebnis <b>selbst</b> auf die Konsole aus: <code>${x} + ${y} = ${sum}</code>.`});
+      S.body=4;
+      ev({t:'Methode endet',m:'Die Methode ist zu Ende. Es gibt kein <code>return</code> mit Wert, denn der Rückgabetyp ist <code>void</code>: Der Ausgang der Maschine bleibt leer.'});
+      S.body=-1;S.done[c.id]=true;S.p={};S.summe=undefined;S.active=null;
+      ev({t:'Zurück in main()',m:`Zurück in <code>main()</code>. Der Aufruf <code>${c.expr}</code> hat <b>keinen Wert</b>, man könnte ihn also z.B. nicht einer Variablen zuweisen. Die Parameter und <code>summe</code> existieren nicht mehr.`});
+    }
+  });
+  S.mainLine=MAIN.length-1;
+  ev({t:'Ende',m:RET?'<code>main()</code> ist zu Ende. Beide Aufrufe von <code>computeSum()</code> wurden durch ihre Werte 7 und 14 ersetzt.':'<code>main()</code> ist zu Ende. <code>add()</code> wurde dreimal aufgerufen, jedes Mal mit anderen Werten für die Parameter.'});
+  return st;
+}
+
+function mainHTML(s){
+  return MAIN.map((l,k)=>{
+    const c=CALLS.find(c=>c.line===k);let h;
+    if(!c)h=hl(l)||' ';
+    else{
+      const i=l.indexOf(c.expr),pre=l.slice(0,i),post=l.slice(i+c.expr.length);
+      let ch;
+      if(s.vals[c.id]!==undefined)ch=`<span class="call val" id="${c.id}">${s.vals[c.id]}</span>`;
+      else if(s.done[c.id])ch=`<span class="call none" id="${c.id}" title="void: kein Wert">${esc(c.expr)}</span>`;
+      else ch=`<span class="call${s.active===c.id?' on':''}" id="${c.id}">${NAME}(<span class="arg" id="${c.id}a0">${c.args[0]}</span>,<span class="arg" id="${c.id}a1">${c.args[1]}</span>)</span>`;
+      h=hl(pre)+ch+hl(post);
+    }
+    return `<span class="ln${k===s.mainLine?' on':''}">${h}</span>`;
+  }).join('');
+}
+const slot=(id,lab,v,hot,extra='')=>`<div class="slot"><div class="lab">${lab}</div><div class="v${v!==undefined?' full':''}${hot?' hot':''}${extra}" id="${id}">${v??''}</div></div>`;
+
+let last=-1;
+function draw(s,i,n){
+  document.querySelectorAll('.chip').forEach(c=>c.remove());
+  Viz.msg($('msg'),s,i,n);
+  $('main').innerHTML=mainHTML(s);
+  Viz.code($('body'),BODY,s.body);
+  const on=s.active!==null;
+  $('mach').classList.toggle('on',on);
+  $('in').innerHTML=slot('p_summand1','int summand1',s.p.summand1,s.hot&&s.hot.includes('summand1'))+slot('p_summand2','int summand2',s.p.summand2,s.hot&&s.hot.includes('summand2'));
+  $('loc').innerHTML=slot('l_summe','int summe (lokal)',s.summe,s.hot&&s.hot.includes('summe'));
+  $('ret').innerHTML=RET?slot('r_val','Rückgabetyp int',s.ret,s.hot&&s.hot.includes('ret')):slot('r_val','Rückgabetyp void',undefined,false,' void').replace('></div></div>','>kein Wert</div></div>');
+  $('arrOut').classList.toggle('off',!RET);
+  Viz.vars($('vars'),RET?[['sum',s.sum??'–',{big:true,hot:s.hot&&s.hot.includes('sum')}]]:[]);
+  $('vars').hidden=!RET;
+  $('out').textContent=s.out||' ';
+  const animate=i===last+1&&s.fly.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  last=i;
+  if(animate)fly(s.fly);
+}
+/* Wert-Chips von der Quelle zum Ziel fliegen lassen */
+function fly(list){
+  const host=$('hero'),hb=host.getBoundingClientRect();
+  document.querySelectorAll('.chip').forEach(c=>c.remove());
+  list.forEach(f=>{
+    const a=document.querySelector(f.from),b=document.querySelector(f.to);if(!a||!b)return;
+    const ra=a.getBoundingClientRect();
+    b.classList.add('wait');
+    const chip=document.createElement('div');chip.className='chip';chip.textContent=f.text;host.appendChild(chip);
+    const cw=chip.offsetWidth,chh=chip.offsetHeight;
+    chip.style.left=(ra.left-hb.left+ra.width/2-cw/2)+'px';chip.style.top=(ra.top-hb.top+ra.height/2-chh/2)+'px';
+    const rb=b.getBoundingClientRect();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      chip.style.transform=`translate(${rb.left+rb.width/2-(ra.left+ra.width/2)}px,${rb.top+rb.height/2-(ra.top+ra.height/2)}px)`}));
+    const done=()=>{chip.remove();b.classList.remove('wait')};
+    chip.addEventListener('transitionend',done,{once:true});setTimeout(done,1200);
+  });
+}
+
+const P=player({build,draw,speed:1900});
+$('argin').oninput=e=>{const m=e.target.id.match(/^a(\d)_(\d)$/);if(!m)return;const v=parseInt(e.target.value,10);
+  if(Number.isFinite(v)&&Math.abs(v)<=99999){CALLS[+m[1]].args[+m[2]]=v;setup();last=-1;P.rebuild()}};
+P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

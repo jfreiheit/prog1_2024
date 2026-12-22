@@ -676,6 +676,10 @@ original : [ 2, 2, 5, 19, 19, 6, 1, 1, 4, 8 ]
 copy     : [ 2, 2, 5, 19, 19, 6, 1, 1, 4, 8 ]
 ```
 
+Warum brauchen wir überhaupt eine Methode zum Kopieren? Würde nicht einfach `int[] copy = original;` reichen? Die folgende interaktive Darstellung zeigt den Unterschied im Stack und im Heap.
+
+<iframe src="../files/stack-heap.html#arraycopy" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Referenz kopieren oder Array kopieren"></iframe>
+
 Angenommen, wir übergeben unserer Methode nicht nur das Original-Array, sondern auch eine Länge, bis zu der das Original-Array kopiert werden soll. Der Methodenkopf würde dann also so aussehen:
 
 ```java
@@ -686,7 +690,7 @@ Dann gibt es 3 verschiedene Varianten:
 
 - Original-Array und Kopie des Arrays gleich lang (wenn `newLength == original.length`)
 - Original-Array kürzer als Kopie (z.B. falls Original-Array zu klein geworden ist, um weitere Elemente einzufügen; wenn `newLength > original.length`)
-Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn `newLength < original.length`)
+- Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn `newLength < original.length`)
 
 Wir fügen in unsere Methode eine entsprechende Fallunterscheidung ein:
 
@@ -754,8 +758,12 @@ original : [ 1, 18, 0, 9, 12, 18, 2, 8, 17, 12 ]
 copy     : [ 1, 18, 0, 9, 12, 18, 2, 8, 17, 12, 0, 0, 0, 0, 0, 0, 0, 0 ]	
 ```
 
-Beachten Sie, dass Elementen, denen kein Wert zugewiesen wurde, den Wert `0` haben (Standardwert von `int`). 
+Beachten Sie, dass Elemente, denen kein Wert zugewiesen wurde, den Wert `0` haben (Standardwert von `int`). 
 
+
+In der folgenden interaktiven Darstellung können Sie `newLength` selbst wählen und die drei Fälle (kürzer, gleich lang, länger) Schritt für Schritt nachvollziehen.
+
+<iframe src="../files/arraykopie.html#laenge" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Array kopieren mit neuer Länge"></iframe>
 
 #### Array verketten
 
@@ -793,6 +801,10 @@ public static int[] concatArrays(int[] a, int[] b)
 
 Wichtig ist hier, unbedingt zu verstehen, warum wir innerhalb der zweiten `for`-Schleife `c[index+a.length] = b[index];` verwenden! 
 
+
+In der folgenden interaktiven Darstellung sehen Sie, an welchem Index jeder Wert von `b` in `c` landet.
+
+<iframe src="../files/arraykopie.html#verketten" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Arrays verketten"></iframe>
 
 #### Suchen in Arrays
 

@@ -97,7 +97,7 @@ boolean cond2 = cond1;					// kann genutzt werden als if(cond2) oder if(cond1)
 boolean cond3 = cond1 && true;			// kann genutzt werden als if(cond3) oder if(cond1 && true)
 boolean cond4 = (7 >= 4);				// kann genutzt werden als if(cond4) oder if(7 >= 4)
 boolean cond5 = (7 >= 4) && (3 < 5);	// kann genutzt werden als if(cond5) oder if((7 >= 4) && (3 < 5))
-boolean cond6 = cond5 || cond3;			// kann genutzt werden als if(cond6) oder if(cond5 || cond3)
+boolean cond6 = cond5 || cond3;			// kann genutzt werden als if(cond6) oder if(cond5 || cond3)
 boolean cond7 = isOdd(3) && notZero(3);	// kann genutzt werden als if(cond7) oder if(isOdd(3) && notZero(3))
 ``` 
 
@@ -329,12 +329,16 @@ switch(monat)
 
 Betrachten wir die Anweisung zunächst etwas genauer. Die Fallunterscheidungen betreffen den Wert der `int`-Variablen `monat`. Das bedeutet schonmal, dass in den runden Klammern der `switch()`-Anweisung keine Bedingung steht, sondern ein Ausdruck, der von verschiedenen Datentypen sein kann, z.B. `byte`, `short`, `int` und `String`. 
 
-Der Ablauf einer `switch()`-Anweisung ist nun so, dass für den entsprechenden Wert der `case` gesucht wird, also z.B. wenn `month` den Wert `6` hat, dann ist `case 6:` der "Einsprungspunkt". Dort werden nun alle Anweisungen abgearbeitet, bis
+Der Ablauf einer `switch()`-Anweisung ist nun so, dass für den entsprechenden Wert der `case` gesucht wird, also z.B. wenn `monat` den Wert `6` hat, dann ist `case 6:` der "Einsprungspunkt". Dort werden nun alle Anweisungen abgearbeitet, bis
 
 - entweder ein `break;` kommt oder
 - die `switch()`-Anweisung beendet ist. 
 
-`break;` stoppt also die Abarbeitung. Würde in unserem Beispiel kein `break` enthalten sien und wäre `month`z.B. `6`, dann würden alle Monate ab und inkl. Juli ausgegeben werden. Der `default:`-Fall ist dafür, falls keine der `case` passt. Der `default:`-Fall ist optional. 
+`break;` stoppt also die Abarbeitung. Würde in unserem Beispiel kein `break` enthalten sein und wäre `monat` z.B. `6`, dann würden alle Monate ab und inkl. Juli ausgegeben werden. Der `default:`-Fall ist dafür, falls keine der `case` passt. Der `default:`-Fall ist optional. 
+
+In der folgenden interaktiven Darstellung können Sie einen Monat wählen und die `switch`-Anweisung Schritt für Schritt ausführen. Mit dem Häkchen „ohne `break`“ sehen Sie, was ohne `break` passiert.
+
+<iframe src="../files/switch.html#alt" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: switch in der alten Form"></iframe>
 
 Dass die Anweisungen nach `case x:` nicht in Anweisungsblöcken stehen und dass die Verwendung von `break;` erforderlich ist, um die Ausführung von Anweisungen zu stoppen, macht diese alte Syntax der `switch()`-Anweisung unschön. Wir betrachten noch ein Beispiel in der alten Syntax, um den Unterschied zur neuen noch besser zu erläutern:
 
@@ -379,6 +383,10 @@ Mehrere Dinge fallen auf:
 3. und - besonders gut - wir benötigen kein `break`mehr. Es wird immer nur der `case` ausgeführt. Die Abarbeitung der dort beschriebenen Anweisungen stoppt beim nächsten `case` bzw. bei `default` oder am Ende der `switch()`-Anweisung
 
 
+In der folgenden interaktiven Darstellung können Sie die neue Schreibweise mit der alten vergleichen (Schaltflächen oben).
+
+<iframe src="../files/switch.html#neu" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: switch in der neuen Form"></iframe>
+
 ??? note "Übung 1 – Noten-Ausgabe"
 	Schreiben Sie eine Methode `public static String notenText(int note)`, die zu einer Note (1–5) den deutschen Notentext zurückgibt (z.B. `1` → `"sehr gut"`, `5` → `"nicht ausreichend"`). Verwenden Sie dafür eine `switch`-Anweisung in der neuen Schreibweise.
 
@@ -394,5 +402,5 @@ Mehrere Dinge fallen auf:
 	Schreiben Sie eine Methode `public static String dreieckstyp(int a, int b, int c)`, die anhand der drei Seitenlängen bestimmt, ob das Dreieck *gleichseitig*, *gleichschenklig*, *rechtwinklig* oder *unregelmäßig* ist. Ein rechtwinkliges Dreieck liegt vor, wenn $a^2 + b^2 = c^2$ (oder eine der anderen Permutationen) gilt.
 
 !!! success "Zusammenfassung"
-    Wir haben 2 Möglichkeiten kennengelernt, die Selktion in Java zu implementieren. Die eine (und bedeutendste) Möglichkeit ist die `if...else`-Anweisung. Dort wird in Abhängigkeit vom Wahreheitswert einer Bedingung entweder der eine oder der andere Anweisungsblock ausgeführt. Der `else`-Block kann auch weggelassen werden. Innerhalb eines Anweisungsblockes können beliebige Kontrollstrukturen stehen: Sequenzen, Iterationen und Selektionen. 
+    Wir haben 2 Möglichkeiten kennengelernt, die Selektion in Java zu implementieren. Die eine (und bedeutendste) Möglichkeit ist die `if...else`-Anweisung. Dort wird in Abhängigkeit vom Wahrheitswert einer Bedingung entweder der eine oder der andere Anweisungsblock ausgeführt. Der `else`-Block kann auch weggelassen werden. Innerhalb eines Anweisungsblockes können beliebige Kontrollstrukturen stehen: Sequenzen, Iterationen und Selektionen. 
     Die zweite Möglichkeit ist die `switch()`-Anweisung, die seit Java 12 auch selbst ein Ausdruck sein kann. Wir haben die alte Syntax der `switch()`-Anweisung kritisch betrachtet und die neue Syntax kennengelernt.

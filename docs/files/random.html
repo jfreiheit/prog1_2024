@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zufallszahlen aus einem Bereich</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Die Methode getRandomNumber(fromInclusive, toInclusive) erzeugt mit Random.nextInt(bound) Zufallszahlen aus einem beliebigen Bereich. Man wählt die Grenzen, sieht die Berechnung von bound, den Wert von nextInt(bound) und die Verschiebung um fromInclusive, und zieht viele Zahlen, um die Häufigkeitsverteilung als Balkendiagramm zu sehen.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0 8px;font-size:15px}
+.pick input{width:5.5em;font:15px var(--mono);padding:4px 6px;border:1.5px solid #9e9e9e;border-radius:4px}
+.pick input:focus{outline:none;border-color:var(--acc)}
+.calc{font:14px/1.9 var(--mono);background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 12px;margin-top:8px}
+.calc b{color:var(--acc)}
+.calc .dim{color:var(--mut)}
+.line2{position:relative;height:44px;margin:12px 6px 0}
+.line2 .ax{position:absolute;left:0;right:0;top:18px;height:2px;background:#bdbdbd}
+.line2 .pt{position:absolute;top:10px;width:18px;height:18px;margin-left:-9px;border-radius:50%;transition:left .35s}
+.line2 .pt.k{background:#9e9e9e}.line2 .pt.z{background:var(--acc)}
+.line2 .lb{position:absolute;top:28px;font:11px var(--mono);color:var(--mut);transform:translateX(-50%)}
+.line2 .arrow{position:absolute;top:18px;height:2px;background:var(--acc);opacity:.5;transition:all .35s}
+.hist{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1.5px solid #9e9e9e;margin-top:6px}
+.hist div{flex:1;background:#c9c9c9;position:relative;min-width:3px;transition:height .25s}
+.hist div.last{background:var(--acc)}
+.hlab{display:flex;gap:2px;font:11px var(--mono);color:var(--mut)}
+.hlab span{flex:1;text-align:center;min-width:3px;overflow:hidden}
+.stat{font-size:14px;color:var(--mut);margin:4px 0}
+.seq{font:13px var(--mono);color:var(--ink);word-break:break-word;max-height:6.5em;overflow:auto;background:var(--codebg);border-radius:4px;padding:4px 8px}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1>Zufallszahlen aus einem Bereich</h1>
+<p class="lead"><code>r.nextInt(bound)</code> liefert Zahlen von <code>0</code> bis <code>bound-1</code>. Die Methode <code>getRandomNumber()</code> wählt <code>bound</code> so, dass es genau so viele Möglichkeiten gibt wie Zahlen im gewünschten Bereich, und <b>verschiebt</b> das Ergebnis dann um <code>fromInclusive</code>.</p>
+<div class="pick">
+  <label>fromInclusive = <input id="from" type="number" value="1"></label>
+  <label>toInclusive = <input id="to" type="number" value="6"></label>
+  <div class="seg" role="group" aria-label="Beispiele" id="pre"></div>
+</div>
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="calc" id="calc"></div>
+  </div>
+</div>
+<div class="line2" id="line"></div>
+<div class="ctl">
+  <button id="one" type="button" class="pri">1× aufrufen</button>
+  <button id="ten" type="button">10×</button>
+  <button id="many" type="button">1000×</button>
+  <button id="clr" type="button">Statistik löschen</button>
+</div>
+<p class="stat" id="stat"></p>
+<div class="hist" id="hist"></div>
+<div class="hlab" id="hlab"></div>
+<p class="arrlab" style="margin-top:10px">Konsole (zuletzt erzeugte Zahlen)</p>
+<div class="seq" id="seq"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc,pressed}=Viz;
+const CODE=["public static int getRandomNumber(int fromInclusive, int toInclusive)", "{", "\tRandom r = new Random();", "\tint bound = (toInclusive - fromInclusive) + 1;  // +1 wegen toInclusive soll auch", "\tint randomNumber = r.nextInt(bound) + fromInclusive;", "\treturn randomNumber;", "}"];
+const ln=s=>CODE.findIndex(l=>l.includes(s));
+const PRE=[['Würfel',1,6],['90 bis 99',90,99],['-33 bis -10',-33,-10],['-10 bis 10',-10,10]];
+$('pre').innerHTML=PRE.map(([n,a,b],k)=>`<button type="button" id="p${k}" data-k="${k}">${n}</button>`).join('');
+const rng=Viz.JRandom(Math.floor(Math.random()*2**31));
+let cnt={},seq=[],last=null,tot=0;
+const F=()=>parseInt($('from').value,10),T=()=>parseInt($('to').value,10);
+function clear(){cnt={};seq=[];last=null;tot=0;render()}
+function call(){
+  const a=F(),b=T(),bound=(b-a)+1;
+  if(!(bound>0)||!Number.isFinite(bound))return {err:true,a,b,bound};
+  const k=rng.nextInt(bound),z=k+a;
+  cnt[z]=(cnt[z]||0)+1;tot++;seq.push(z);if(seq.length>200)seq.shift();
+  return last={a,b,bound,k,z};
+}
+function render(err){
+  const a=F(),b=T(),bound=(b-a)+1;
+  const ok=Number.isFinite(bound)&&bound>0;
+  Viz.code($('code'),CODE,last&&!err?ln('return'):err?ln('r.nextInt'):-1,{types:['Random']});
+  const m=$('msg');
+  if(!ok){m.className='msg err';m.innerHTML=`<span class="step">Fehler</span><code>bound</code> = (${b} - ${a}) + 1 = <b>${bound}</b>. <code>nextInt(bound)</code> verlangt eine <b>positive</b> Zahl, sonst wird eine <code>IllegalArgumentException</code> geworfen. <code>toInclusive</code> muss mindestens so groß sein wie <code>fromInclusive</code>.`;}
+  else if(!last){m.className='msg';m.innerHTML=`<span class="step">Bereit</span>Gewünscht sind Zahlen von <b>${a}</b> bis <b>${b}</b>, das sind <b>${bound}</b> verschiedene Werte. Klicken Sie auf „1× aufrufen“.`;}
+  else{m.className='msg';m.innerHTML=`<span class="step">getRandomNumber(${a}, ${b})</span><code>r.nextInt(${bound})</code> hat <b>${last.k}</b> geliefert (möglich: 0 bis ${bound-1}). Plus <code>fromInclusive</code> (${a}) ergibt <b>${last.z}</b>.`;}
+  $('calc').innerHTML=ok?`<span class="dim">bound</span> = (${b} - ${a}) + 1 = <b>${bound}</b><br><span class="dim">r.nextInt(${bound})</span> → ${last?'<b>'+last.k+'</b>':'?'} <span class="dim">(0 … ${bound-1})</span><br><span class="dim">randomNumber</span> = ${last?last.k:'?'} + (${a}) = ${last?'<b>'+last.z+'</b>':'?'} <span class="dim">(${a} … ${b})</span>`:'';
+  // Zahlenstrahl: 0..bound-1 grau, a..b rot
+  const lo=Math.min(0,a),hi=Math.max(bound-1,b),sp=Math.max(1,hi-lo),X=v=>((v-lo)/sp*100).toFixed(2)+'%';
+  $('line').innerHTML=ok?`<div class="ax"></div><span class="lb" style="left:${X(0)}">0</span>${bound>1?`<span class="lb" style="left:${X(bound-1)}">${bound-1}</span>`:''}${a!==0?`<span class="lb" style="left:${X(a)};color:var(--acc)">${a}</span>`:''}${b!==bound-1&&b!==0?`<span class="lb" style="left:${X(b)};color:var(--acc)">${b}</span>`:''}`+
+    (last?`<div class="arrow" style="left:${X(Math.min(last.k,last.z))};width:calc(${X(Math.max(last.k,last.z))} - ${X(Math.min(last.k,last.z))})"></div><div class="pt k" style="left:${X(last.k)}" title="nextInt"></div><div class="pt z" style="left:${X(last.z)}" title="Ergebnis"></div>`:''):'';
+  // Histogramm
+  if(ok&&bound<=60){
+    const mx=Math.max(1,...Object.values(cnt));
+    let h='',l='';for(let v=a;v<=b;v++){h+=`<div class="${last&&v===last.z?'last':''}" style="height:${((cnt[v]||0)/mx*100).toFixed(1)}%" title="${v}: ${cnt[v]||0}×"></div>`;l+=`<span>${bound<=25||v===a||v===b||(v-a)%5===0?v:''}</span>`}
+    $('hist').innerHTML=h;$('hlab').innerHTML=l;$('hist').hidden=$('hlab').hidden=false;
+    const lo2=Math.min(...Array.from({length:bound},(_,i)=>cnt[a+i]||0)),hi2=Math.max(...Array.from({length:bound},(_,i)=>cnt[a+i]||0));
+    $('stat').innerHTML=tot?`${tot} Aufrufe. Erwartet pro Wert: etwa ${(tot/bound).toFixed(1)}, tatsächlich zwischen ${lo2} und ${hi2}. Werte außerhalb von ${a} bis ${b}: <b>${Object.keys(cnt).filter(v=>v<a||v>b).length}</b>.`:'Häufigkeiten der erzeugten Zahlen:';
+  }else{$('hist').hidden=$('hlab').hidden=true;$('stat').textContent=ok?'(Für mehr als 60 mögliche Werte wird kein Balkendiagramm gezeigt.)':''}
+  $('seq').textContent=seq.slice(-60).join(' ')||' ';
+  pressed(Object.fromEntries(PRE.map(([n,x,y],k)=>['p'+k,x===a&&y===b])));
+  ['one','ten','many'].forEach(id=>$(id).disabled=!ok);
+}
+const go=n=>{let r;for(let i=0;i<n;i++)r=call();render(r&&r.err)};
+$('one').onclick=()=>go(1);$('ten').onclick=()=>go(10);$('many').onclick=()=>go(1000);$('clr').onclick=clear;
+$('from').oninput=$('to').oninput=clear;
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [,x,y]=PRE[b.dataset.k];$('from').value=x;$('to').value=y;clear()};
+render();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

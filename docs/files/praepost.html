@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prä- und Postfix-Operatoren</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Schritt für Schritt wird gezeigt, wie die Ausdrücke x++, ++x, x-- und --x ausgewertet werden: wann die Variable erhöht wird, welchen Wert der Ausdruck hat und was danach zugewiesen oder ausgegeben wird, einschließlich der Knobelaufgabe x = x++.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.ev{font:16px/1.6 var(--mono);background:var(--codebg);border-radius:6px;padding:10px 14px;margin:10px 0 6px;white-space:pre;overflow-x:auto;min-height:1.6em;color:#36464e}
+.ev mark{background:var(--accbg);color:var(--acc);outline:1.5px solid var(--acc);border-radius:3px;padding:0 3px;font-weight:700}
+.ev mark.val{background:var(--acc);color:#fff;outline:none}
+.evlab{font-size:14px;color:var(--mut);margin:12px 0 0}
+</style>
+</head>
+<body>
+
+<section id="hero">
+<h1 id="ttl">Prä- und Postfix-Operatoren</h1>
+<p class="lead">Bei <code>x++</code> und <code>++x</code> passieren zwei Dinge: <code>x</code> wird um 1 erhöht, und der Ausdruck hat einen <b>Wert</b>. Beim <b>Postfix</b> (<code>x++</code>) ist dieser Wert der <b>alte</b> Wert von <code>x</code>, beim <b>Präfix</b> (<code>++x</code>) der <b>neue</b>. Erhöht wird <code>x</code> in beiden Fällen sofort.</p>
+
+<div class="ctl" style="margin-top:0">
+  <div class="seg" role="group" aria-label="Beispiel wählen" id="sc"></div>
+</div>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<p class="evlab">Auswertung der aktuellen Anweisung</p>
+<div class="ev" id="ev"></div>
+
+<div id="conbox"><p class="arrlab">Konsole</p>
+<div class="out" id="out" style="margin-top:0"></div></div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,esc,pressed}=Viz;
+const CODE={"skript": ["int x = 5;", "System.out.println(x++);\t\t// 5", "System.out.println(x);\t\t\t// 6", "System.out.println(++x);\t\t// 7", "System.out.println(x);\t\t\t// 7"], "post": ["int x = 3;\t\t// x hat den Wert 3", "int y = x++;\t// y hat den Wert 3 und x den Wert 4", "int a = 3;\t\t// a hat den Wert 3", "int b = a--;\t// b hat den Wert 3 und a den Wert 2"], "pre": ["int x = 3;\t\t// x hat den Wert 3", "int y = ++x;\t// y hat den Wert 4 und x den Wert 4", "int a = 3;\t\t// a hat den Wert 3", "int b = --a;\t// b hat den Wert 2 und a den Wert 2"]};
+const SC={
+  skript:['Beispiel aus dem Skript',CODE.skript],
+  post:['Postfix in Zuweisung',CODE.post],
+  pre:['Präfix in Zuweisung',CODE.pre],
+  knobel:['Knobelaufgabe x = x++',['int x = 3;','x = x++;','System.out.println(x);']]
+};
+let cur=Object.keys(SC).includes(location.hash.slice(1))?location.hash.slice(1):'skript';
+$('sc').innerHTML=Object.entries(SC).map(([k,[t]])=>`<button type="button" id="sc_${k}" data-k="${k}">${esc(t)}</button>`).join('');
+
+/* eine Anweisung zerlegen */
+function parse(line){
+  const code=line.replace(/\s*\/\/.*$/,'').trim();
+  let m;
+  if((m=code.match(/^int (\w+) = (-?\d+);$/)))return{kind:'lit',decl:true,target:m[1],val:+m[2],code};
+  if((m=code.match(/^System\.out\.println\((\w+)\);$/)))return{kind:'print',v:m[1],code};
+  if((m=code.match(/^System\.out\.println\((\+\+|--)?(\w+)(\+\+|--)?\);$/)))return{kind:'inc',target:null,pre:!!m[1],op:m[1]||m[3],v:m[2],code};
+  if((m=code.match(/^(int )?(\w+) = (\+\+|--)?(\w+)(\+\+|--)?;$/)))return{kind:'inc',decl:!!m[1],target:m[2],pre:!!m[3],op:m[3]||m[5],v:m[4],code};
+  return null;
+}
+function build(){
+  const lines=SC[cur][1],st=[],vars={};let out='';
+  const ev=o=>st.push(Object.assign({vars:{...vars},out},o));
+  ev({line:-1,t:'Start',m:'Klicken Sie auf „Nächster Schritt“. Achten Sie bei jedem <code>++</code> und <code>--</code> darauf, <b>wann</b> sich die Variable ändert und <b>welchen Wert</b> der Ausdruck hat.',ev:''});
+  lines.forEach((line,ln)=>{
+    const s=parse(line);if(!s)return;
+    const c=s.code,pm=v=>s.op==='++'?v+1:v-1,word=s.op==='++'?'erhöht':'verringert';
+    if(s.kind==='lit'){vars[s.target]=s.val;ev({line:ln,t:'Initialisierung',m:`<code>${s.target}</code> bekommt den Wert <b>${s.val}</b>.`,ev:esc(c),hot:s.target});return}
+    if(s.kind==='print'){out+=vars[s.v]+'\n';ev({line:ln,t:'Ausgabe',m:`<code>${s.v}</code> hat den Wert ${vars[s.v]}. Ausgegeben wird <b>${vars[s.v]}</b>.`,ev:esc(c).replace(`(${s.v})`,`(<mark class="val">${vars[s.v]}</mark>)`)});return}
+    const expr=s.pre?s.op+s.v:s.v+s.op,old=vars[s.v],neu=pm(old),value=s.pre?neu:old;
+    const mk=h=>esc(c).replace(esc(expr),h);
+    ev({line:ln,t:'Ausdruck finden',m:`In dieser Anweisung steht der Ausdruck <code>${expr}</code>. Er wird zuerst ausgewertet. Im Moment ist <code>${s.v} = ${old}</code>.`,ev:mk(`<mark>${esc(expr)}</mark>`)});
+    if(s.pre){
+      vars[s.v]=neu;
+      ev({line:ln,t:'Präfix: zuerst ändern',m:`<code>${s.op}</code> steht <b>vor</b> der Variablen: <code>${s.v}</code> wird zuerst um 1 ${word} und ist jetzt <b>${neu}</b>.`,ev:mk(`<mark>${esc(expr)}</mark>`),hot:s.v});
+      ev({line:ln,t:'Wert des Ausdrucks',m:`Der Ausdruck <code>${expr}</code> hat den <b>neuen</b> Wert von <code>${s.v}</code>: <b>${value}</b>.`,ev:mk(`<mark class="val">${value}</mark>`)});
+    }else{
+      ev({line:ln,t:'Postfix: Wert merken',m:`<code>${s.op}</code> steht <b>hinter</b> der Variablen: Der Ausdruck <code>${expr}</code> hat den <b>alten</b> Wert von <code>${s.v}</code>, also <b>${value}</b>.`,ev:mk(`<mark class="val">${value}</mark>`)});
+      vars[s.v]=neu;
+      ev({line:ln,t:'Postfix: dann ändern',m:`Noch während der Auswertung wird <code>${s.v}</code> um 1 ${word} und ist jetzt <b>${neu}</b>. Der Wert des Ausdrucks bleibt aber ${value}.`,ev:mk(`<mark class="val">${value}</mark>`),hot:s.v});
+    }
+    const done=mk(`<mark class="val">${value}</mark>`);
+    if(s.target===null){out+=value+'\n';ev({line:ln,t:'Ausgabe',m:`Ausgegeben wird der Wert des Ausdrucks: <b>${value}</b>`+(s.pre?'.':`, obwohl <code>${s.v}</code> schon ${neu} ist.`),ev:done})}
+    else{
+      vars[s.target]=value;
+      const same=s.target===s.v;
+      ev({line:ln,t:'Zuweisung',m:same?`Erst <b>jetzt</b> wird zugewiesen: <code>${s.target} = ${value}</code>. Damit wird das Erhöhen auf ${neu} wieder <b>überschrieben</b>, <code>${s.target}</code> ist wieder ${value}.`
+        :`Zum Schluss wird der Wert des Ausdrucks zugewiesen: <code>${s.target} = ${value}</code>. Also ist <code>${s.target}</code> ${value} und <code>${s.v}</code> ${neu}.`,ev:done,hot:s.target});
+    }
+  });
+  if(cur==='knobel')st[st.length-1].m+=' Hätte Java bei <code>x++</code> „erst zugewiesen und dann erhöht“, käme hier 4 heraus.';
+  return st;
+}
+function draw(s,i,n,steps){
+  $('conbox').hidden=!steps[steps.length-1].out;
+  Viz.code($('code'),SC[cur][1],s.line);
+  Viz.msg($('msg'),s,i,n);
+  const v=Object.entries(s.vars);
+  Viz.vars($('vars'),v.length?v.map(([k,x])=>[k,x,{big:true,hot:k===s.hot}]):[['Variablen','noch keine',{sep:':'}]]);
+  $('ev').innerHTML=s.ev||' ';
+  $('out').textContent=s.out||' ';
+}
+const P=player({build,draw,speed:1300});
+$('sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;sync();P.rebuild()};
+const sync=()=>pressed(Object.fromEntries(Object.keys(SC).map(k=>['sc_'+k,k===cur])));
+sync();P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

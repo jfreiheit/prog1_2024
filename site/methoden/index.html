@@ -682,6 +682,46 @@
   
   
     <li class="md-nav__item">
+      <a href="../refactoring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Refactoring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Debugging mit Eclipse
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tools/" class="md-nav__link">
         
   
@@ -995,6 +1035,9 @@
 <li>Nach Ausgabe des Strings in Zeile <code>6</code> ist die Abarbeitung der <code>add()</code>-Methode beendet. Diese Methode wird verlassen und es wird zurück zur <code>main()</code>-Methode gegangen.</li>
 <li>in der <code>main()</code>-Methode gibt es keine weitere Anweisung mehr. Das Programm ist beendet.</li>
 </ol>
+<p>In der folgenden interaktiven Darstellung sehen Sie die drei Aufrufe von <code>add()</code> noch einmal Schritt für Schritt: Die Werte aus dem Aufruf werden in die Parameter kopiert, aber es kommt kein Wert zurück.</p>
+<iframe src="../files/methode.html#void" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Methode ohne Rückgabewert"></iframe>
+
 <h2 id="methode-gibt-einen-wert-zuruck">Methode gibt einen Wert zurück<a class="headerlink" href="#methode-gibt-einen-wert-zuruck" title="Permanent link">&para;</a></h2>
 <p>Unsere Methode <code>add()</code> hat keinen Wert zurückgegeben. Das wurde im Methodenkopf festgelegt, wo wir mit <code>void</code> definiert haben, dass der Aufruf der Methode keinem Wert entspricht. Dies ist typisch für Methoden, die etwas auf die Konsole ausgeben. Alle Methoden, deren Aufgabe es ist, etwas auszugeben, sind (sollten sein) vom Rückgabetyp<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup> <code>void</code>.</p>
 <p>Jetzt erstellen wir eine Methode <code>computeSum()</code>, die das gleiche macht wie <code>add()</code>, aber mit dem Unterschied, dass diese Methode nichts auf die Konsole ausgibt, sondern die Summe der beiden Parameter an den Aufrufer der Methode <em>zurückgibt</em> . </p>
@@ -1022,6 +1065,9 @@
 <div class="language-java highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">computeSum</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">);</span><span class="w">              </span><span class="c1">// sum wird mit dem Wert 7 initialisiert</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">computeSum</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="mi">9</span><span class="p">));</span><span class="w">    </span><span class="c1">// es wird 14 ausgegeben</span>
 </span></code></pre></div>
+<p>In der folgenden interaktiven Darstellung sehen Sie, wie die Werte beim Aufruf in die Parameter gelangen und wie der Rückgabewert an die Stelle des Aufrufs tritt.</p>
+<iframe src="../files/methode.html#rueckgabe" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Parameter und Rückgabewert"></iframe>
+
 <p>Der Aufruf der Methode ist somit ein arithmetischer Ausdruck und kann auch als solcher behandelt werden, z.B. mit anderen arithmetischen Ausdrücken mittels arithmetischer Operatoren zu einem weiteren arithmetischen Ausdruck verknüpft werden. </p>
 <p>Hier noch weitere Beispiele für Methoden mit Rückgabe (hier Rückgabe vom Typ <code>boolean</code>):</p>
 <div class="language-java highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">areEqual</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">nr1</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">nr2</span><span class="p">)</span>

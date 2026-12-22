@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logische Operatoren</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Für zwei boolean-Variablen a und b kann man Werte und einen logischen Operator (&&, ||, ^, !, &, |) wählen. Die Seite zeigt die Auswertung Schritt für Schritt, ob b überhaupt ausgewertet wird (Kurzschlussauswertung) und die passende Zeile der Wahrheitstabelle.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.row2{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin:4px 0 12px}
+.grp{display:flex;align-items:center;gap:8px;font:15px var(--mono)}
+.expr{font:22px/1.4 var(--mono);background:var(--codebg);border-radius:8px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.tok{border-radius:6px;padding:2px 10px;border:2px solid transparent}
+.tok.op{color:#36464e;font-weight:700}
+.tok.v{border-color:#36464e;background:#fff}
+.tok.v.t{color:#1c7d4d}
+.tok.v.f{color:#c62828}
+.tok.skip{border-style:dashed;border-color:#bdbdbd;color:#bdbdbd;background:transparent}
+.tok.res{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.eq{color:var(--mut)}
+ol.ev{margin:12px 0;padding-left:1.4em;font-size:15px;line-height:1.6}
+ol.ev li.skip{color:var(--mut)}
+ol.ev code{background:var(--codebg);padding:0 4px;border-radius:3px}
+table.tt{border-collapse:collapse;font:14px var(--mono);margin:6px 0}
+.tt th,.tt td{border:1px solid #d6d6d6;padding:5px 14px;text-align:center}
+.tt th{background:var(--codebg);font-weight:600}
+.tt td.c,.tt th.c{background:var(--accbg)}
+.tt tr.on td{font-weight:700}
+.tt tr.on td.c{background:var(--acc);color:#fff}
+.tt tr.on td:not(.c){background:#ececec}
+.badge{display:inline-block;font-size:13px;border-radius:12px;padding:2px 10px;margin-left:8px;background:#e3e3e3;color:#36464e}
+.badge.on{background:var(--acc);color:#fff}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1>Logische Operatoren und Kurzschlussauswertung</h1>
+<p class="lead">Wählen Sie Werte für <code>a</code> und <code>b</code> und einen Operator. Bei <code>&amp;&amp;</code> und <code>||</code> wird <code>b</code> nur dann ausgewertet, wenn das Ergebnis nach <code>a</code> noch nicht feststeht. <code>&amp;</code> und <code>|</code> werten dagegen immer beide Seiten aus.</p>
+
+<div class="row2">
+  <div class="grp"><span>a =</span><div class="seg" role="group" aria-label="Wert von a"><button type="button" id="a1">true</button><button type="button" id="a0">false</button></div></div>
+  <div class="grp" id="bgrp"><span>b =</span><div class="seg" role="group" aria-label="Wert von b"><button type="button" id="b1">true</button><button type="button" id="b0">false</button></div></div>
+  <div class="grp"><span>Operator</span><div class="seg" role="group" aria-label="Operator" id="ops"></div></div>
+</div>
+
+<div class="expr" id="expr" aria-live="polite"></div>
+<ol class="ev" id="ev"></ol>
+
+<p class="arrlab">Wahrheitstabelle <span class="badge" id="badge"></span></p>
+<table class="tt" id="tt"></table>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,pressed}=Viz;
+const OPS={'&&':(a,b)=>a&&b,'||':(a,b)=>a||b,'^':(a,b)=>a!==b,'!a':a=>!a,'&':(a,b)=>a&&b,'|':(a,b)=>a||b};
+const S={a:false,b:true,op:'&&'};
+const e=s=>s.replace(/&/g,'&amp;');
+$('ops').innerHTML=Object.keys(OPS).map((o,k)=>`<button type="button" id="op${k}" data-o="${e(o)}">${e(o)}</button>`).join('');
+const tv=v=>`<span class="tok v ${v?'t':'f'}">${v}</span>`;
+function render(){
+  const {a,b,op}=S,res=op==='!a'?!a:OPS[op](a,b);
+  pressed({a1:a,a0:!a,b1:b,b0:!b});
+  Object.keys(OPS).forEach((o,k)=>$('op'+k).setAttribute('aria-pressed',o===op));
+  $('bgrp').style.opacity=op==='!a'?.35:1;
+  let steps=[],skip=false;
+  if(op==='!a'){
+    $('expr').innerHTML=`<span class="tok op">!</span>${tv(a)}<span class="eq">→</span><span class="tok res">${res}</span>`;
+    steps=[`<code>a</code> auswerten: <b>${a}</b>`,`Die Negation dreht den Wert um: <code>!${a}</code> ist <b>${res}</b>.`];
+  }else{
+    const short=(op==='&&'&&!a)||(op==='||'&&a);skip=short;
+    $('expr').innerHTML=tv(a)+`<span class="tok op">${e(op)}</span>`+(short?`<span class="tok v skip" title="wird nicht ausgewertet">b</span>`:tv(b))+`<span class="eq">→</span><span class="tok res">${res}</span>`;
+    steps.push(`<code>a</code> auswerten: <b>${a}</b>`);
+    if(short)steps.push(op==='&&'?'Bei <code>&amp;&amp;</code> mit linkem Operanden <code>false</code> kann das Ergebnis nur noch <code>false</code> sein. <b><code>b</code> wird gar nicht ausgewertet.</b>'
+      :'Bei <code>||</code> mit linkem Operanden <code>true</code> ist das Ergebnis schon <code>true</code>. <b><code>b</code> wird gar nicht ausgewertet.</b>');
+    else{
+      if(op==='&')steps.push(!a?'Das Ergebnis steht zwar schon fest (<code>false</code>), aber <code>&amp;</code> wertet <code>b</code> trotzdem aus.':'Das Ergebnis hängt noch von <code>b</code> ab.');
+      else if(op==='|')steps.push(a?'Das Ergebnis steht zwar schon fest (<code>true</code>), aber <code>|</code> wertet <code>b</code> trotzdem aus.':'Das Ergebnis hängt noch von <code>b</code> ab.');
+      else steps.push(op==='^'?'Beim exklusiven Oder hängt das Ergebnis immer auch von <code>b</code> ab.':'Das Ergebnis hängt noch von <code>b</code> ab.');
+      steps.push(`<code>b</code> auswerten: <b>${b}</b>`);
+    }
+    const why={'&&':'nur true, wenn beide true sind','&':'nur true, wenn beide true sind','||':'true, wenn mindestens einer true ist','|':'true, wenn mindestens einer true ist','^':'true, wenn genau einer true ist'}[op];
+    steps.push(`Ergebnis: <b>${res}</b> (${e(op)} ist ${why}).`);
+  }
+  $('ev').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');
+  $('badge').textContent=op==='!a'?'b spielt keine Rolle':skip?'b wurde nicht ausgewertet':'b wurde ausgewertet';
+  $('badge').className='badge'+(skip?' on':'');
+  const cols=['a && b','a || b','a ^ b','!a'],cur={'&&':0,'&':0,'||':1,'|':1,'^':2,'!a':3}[op];
+  const rows=[[true,true],[true,false],[false,true],[false,false]];
+  $('tt').innerHTML='<tr><th>a</th><th>b</th>'+cols.map((c,k)=>`<th class="${k===cur?'c':''}">${e(c)}</th>`).join('')+'</tr>'+
+    rows.map(([x,y])=>`<tr class="${x===a&&(op==='!a'||y===b)?'on':''}"><td>${x}</td><td>${y}</td>`+[x&&y,x||y,x!==y,!x].map((v,k)=>`<td class="${k===cur?'c':''}">${v}</td>`).join('')+'</tr>').join('');
+}
+$('a1').onclick=()=>{S.a=true;render()};$('a0').onclick=()=>{S.a=false;render()};
+$('b1').onclick=()=>{S.b=true;render()};$('b0').onclick=()=>{S.b=false;render()};
+$('ops').onclick=ev=>{const b=ev.target.closest('button');if(b){S.op=b.dataset.o.replace(/&amp;/g,'&');render()}};
+render();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

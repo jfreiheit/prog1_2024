@@ -2,9 +2,9 @@
 
 Wir haben Datentypen kennengelernt, in denen wir bestimmte Werte speichern konnten, z.B. `int` für ganze Zahlen, `boolean` für Wahrheitswerte, `char` für einzelne Zeichen, `double` für Gleitkommawerte usw. Eine Variable von so einem Wertetyp kann immer genau einen Wert speichern. Das genügt meistens jedoch nicht. Das haben wir bereits gemerkt, als wir nicht nur ein Zeichen speichern wollten, sondern eine ganze Zeichenkette. Dazu haben wir den Datentyp `String` verwendet. Bei diesem Datentyp war es dann nicht nur so, dass wir ganze Zeichenketten speichern konnten, sondern dazu kamen auch noch Methoden, die in diesem Datentyp definiert sind, die wir zur Manipulation von solchen Zeichenketten verwenden können, z.B. `charAt()`, `length()`, `substring()` usw. 
 
-Wenn wir nun z.B. `Auto`s speichern wollen oder `Adresse`n oder `Studentin`nnen, dann gibt es dafür keinen passenden Datentyp in Java. Das wollen wir nun ändern. Wir bauen uns **eigene Datentypen**. 
+Wenn wir nun z.B. `Auto`s speichern wollen oder `Adresse`n oder `Studentin`nen, dann gibt es dafür keinen passenden Datentyp in Java. Das wollen wir nun ändern. Wir bauen uns **eigene Datentypen**. 
 
-Wenn wir uns die Welt betrachten, dann besteht diese aus lauter *Objekten*, die miteinander in Beziehung stehen. Man ganz *konkret* über bestimmte *Objekte* sprechen:
+Wenn wir uns die Welt betrachten, dann besteht diese aus lauter *Objekten*, die miteinander in Beziehung stehen. Man kann ganz *konkret* über bestimmte *Objekte* sprechen:
 
 - „das ist ein schöner Stuhl“
 - „das ist ein teurer Tisch“
@@ -24,7 +24,7 @@ In der Welt des *objektorientierten Programmierens* sind die *Klassen* die "Must
 Insgesamt sprechen wir bei der Struktur und dem Verhalten von den *Eigenschaften* einer Klasse. Eine Klasse ist ein *Datentyp* und jeder "Wert" ist ein konkretes *Objekt* von diesem Typ. Von einer Klasse können wir beliebig viele Objekte erzeugen. 
 
 !!! info "Beachte!"
-	In der objektorientierten Programmierung unterscheiden wir sehr genau zwischen Objekten und Werten. Werte sind soetwas wie `4`, `true`, `5.5` usw. Solche Werte haben kein Verhalten. Objekte haben aber ein Verhalten (die Objektmethoden - siehe z.B. für `String` die Methoden `charAt()`, `length()`, `substring()`). Wir werden sehr detailliert auf die Unterschiede zwischen Werten und Objekten eingehen. Die Datentypen, die wir erstellen, sind sogenannte *Referentypen*. Eine Variable von so einem Referenztyp *zeigt auf* (*referenziert*) ein Objekt.
+	In der objektorientierten Programmierung unterscheiden wir sehr genau zwischen Objekten und Werten. Werte sind so etwas wie `4`, `true`, `5.5` usw. Solche Werte haben kein Verhalten. Objekte haben aber ein Verhalten (die Objektmethoden - siehe z.B. für `String` die Methoden `charAt()`, `length()`, `substring()`). Wir werden sehr detailliert auf die Unterschiede zwischen Werten und Objekten eingehen. Die Datentypen, die wir erstellen, sind sogenannte *Referentypen*. Eine Variable von so einem Referenztyp *zeigt auf* (*referenziert*) ein Objekt.
 
 
 ### Ein erster eigener Datentyp `Adresse`
@@ -85,7 +85,7 @@ Die *Struktur* aller Objekte unserer Klasse sieht also wie folgt aus. **Jedes Ob
 
 Bis jetzt hatten wir unsere Variablen immer *lokal* in einer Methode deklariert. Diese Variablen waren nur in der Methode sichtbar und existierten auch nur in der Methode, in der sie deklariert wurden. Siehe dazu [Sichtbarkeit und Lebensdauer von lokalen Variablen](methodenstack.md#lebensdauer-und-sichtbarkeit-von-lokalen-variablen). 
 
-Objektvariablen sind in der **Klasse** deklariert, nicht in einer Methode - sie sind *global*. Objektvariablen sind deshalb in der gesamten Klasse sichtbar, d.h. es kann in der gesamten Klasse daruf zugegriffen werden (in jeder Methode der Klasse). Objektvariablen existieren für ein konkretes Objekt. Jedes Objekt hat seine eigenen Objektvariablen. Diese existieren für das Objekt also so lange, solange das Objekt existiert. 
+Objektvariablen sind in der **Klasse** deklariert, nicht in einer Methode - sie sind *global*. Objektvariablen sind deshalb in der gesamten Klasse sichtbar, d.h. es kann in der gesamten Klasse darauf zugegriffen werden (in jeder Methode der Klasse). Objektvariablen existieren für ein konkretes Objekt. Jedes Objekt hat seine eigenen Objektvariablen. Diese existieren für das Objekt also so lange, solange das Objekt existiert. 
 
 > Objektvariablen sind *global* und sind in allen Methoden der Klasse sichtbar, d.h. es kann in allen Methoden der Klasse auf die Objektvariablen zugegriffen werden.
 
@@ -278,7 +278,7 @@ Adresse adresse1 = new Adresse();	// Aufruf des Standardkonstruktors
 Adresse adresse2 = new Adresse();	// Aufruf des Standardkonstruktors
 ```
 
-Wir konnten die Objekte vom Typ `Adresse` mithilfe des Konstrutors `Adresse()` erzeugen. Dies ist ein sogenannter *Standardkonstruktor*, denn er existiert automatisch für jede neue Klasse (für jeden Datentyp), die wir erstellen. Jetzt wollen wir aber einen eigenen Konstruktor definieren, den wir in Zukunft zur Erzeugung unserer `Adresse`-Objekte verwenden wollen. In unserem neuen Konstruktor wollen wir nämlich bereits Werte als Parameter übergeben, die für die Initialisierung der Objektvariablen verwendet werden sollen. Wir erweitern unsere Klasse `Adresse` um einen solchen Konstruktor:
+Wir konnten die Objekte vom Typ `Adresse` mithilfe des Konstruktors `Adresse()` erzeugen. Dies ist ein sogenannter *Standardkonstruktor*, denn er existiert automatisch für jede neue Klasse (für jeden Datentyp), die wir erstellen. Jetzt wollen wir aber einen eigenen Konstruktor definieren, den wir in Zukunft zur Erzeugung unserer `Adresse`-Objekte verwenden wollen. In unserem neuen Konstruktor wollen wir nämlich bereits Werte als Parameter übergeben, die für die Initialisierung der Objektvariablen verwendet werden sollen. Wir erweitern unsere Klasse `Adresse` um einen solchen Konstruktor:
 
 === "Adresse.java"
 	```java linenums="1"
@@ -314,7 +314,7 @@ Bei der Definition eines solchen Konstruktors sind zwei Dinge zu beachten:
 1. Der Konstruktor heißt exakt wie die Klasse (also auch Großschreibung beachten).
 2. Der Konstruktor hat **keinen** Rückgabetyp (auch nicht `void`).
 
-Die Aufgabe eines Konstruktors ist einzig und allein Objekte der Klasse zu erzeugen. Die "Rückgabe" eines solchen Konstruktors ist also ein Objekt der Klasse. Theoretisch wäre der Rückhgabetyp hier also `Adresse`. Aber wie gesagt, bei der Definition eines Konstruktors gibt man keinen Rückgabetyp an!
+Die Aufgabe eines Konstruktors ist einzig und allein Objekte der Klasse zu erzeugen. Die "Rückgabe" eines solchen Konstruktors ist also ein Objekt der Klasse. Theoretisch wäre der Rückgabetyp hier also `Adresse`. Aber wie gesagt, bei der Definition eines Konstruktors gibt man keinen Rückgabetyp an!
 
 Wenn wir uns nun erneut die `Testklasse` anschauen, dann sind durch die Definition eines eigenen Konstruktors weitere Fehler hinzugekommen:
 
@@ -373,11 +373,15 @@ Die Objekte erhalten somit gleich bei der Erzeugung alle Werte für die Objektva
 
 Die einzige Schnittstelle (also die Möglichkeiten anderer Klassen unseren neuen Datentyp `Adresse` zu nutzen) unserer Klasse besteht nun aus zwei Methoden: dem Konstruktor zum Erzeugen eines Objektes und der Methode `getAdresse()`. Wenn wir aber z.B. nur den `wohnort` wissen wollen, dann ist es derzeit noch nicht möglich. Wir wollen deshalb den **lesenden** Zugriff auf unsere Objektvariablen erlauben und definieren uns dafür sogenannte *Getter*.
 
+In der folgenden interaktiven Darstellung sehen Sie Schritt für Schritt, was bei `new Adresse(...)` im Speicher passiert und warum `getAdresse()` für jedes Objekt ein anderes Ergebnis liefert.
+
+<iframe src="../files/stack-heap.html#adresse" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Objekte erzeugen mit einem eigenen Konstruktor"></iframe>
+
 #### `getXXX()`-Methoden - Getter
 
 Da die Objektvariablen alle als `private` deklariert sind, ist außerhalb der Klasse `Adresse` kein Zugriff auf diese Variablen möglich. Wir können ihnen weder Werte zuweisen, noch deren Werte auslesen. Wir haben bereits gesagt, dass dies ein Feature der objektorientierten Programmierung ist, ein solches *information hiding* einfach durchführen zu können. 
 
-Wir können jetzt steuern, ob und wie der Zugriff doch möglich sein soll. Wenn man bspw. den lesenden Zugriff erlauben möchte, dann definiert man sich innerhalb der Klasse sogenannte `get`-Methoden (*Getter*). Eine solche `get`-methode gibt den Wert einer Objektvariablen zurück. Es wird somit ein *lesender* Zugriff auf den Wert der Variablen ermöglicht. Für unsere Klasse schreiben wir uns nun für jede Objektvariable einen eigenen Getter:
+Wir können jetzt steuern, ob und wie der Zugriff doch möglich sein soll. Wenn man bspw. den lesenden Zugriff erlauben möchte, dann definiert man sich innerhalb der Klasse sogenannte `get`-Methoden (*Getter*). Eine solche `get`-Methode gibt den Wert einer Objektvariablen zurück. Es wird somit ein *lesender* Zugriff auf den Wert der Variablen ermöglicht. Für unsere Klasse schreiben wir uns nun für jede Objektvariable einen eigenen Getter:
 
 - `getWohnort()` gibt den Wert von `wohnort` zurück, ist also vom Rückgabetyp `String`
 - `getPostleitzahl()` gibt den Wert von `postleitzahl` zurück, ist also vom Rückgabetyp `int`
@@ -451,8 +455,8 @@ Unsere Schnittstelle hat sich also erweitert. Es sind jetzt auch mehr Methoden u
 			System.out.println("Strasse Nr  : " + adresse1.getStrasse() + " " +  adresse1.getNummer());
 			System.out.println("PLZ Wohnort : " + adresse1.getPostleitzahl() + " " + adresse1.getWohnort());
 			
-			System.out.println("Strasse Nr  : " + adresse2.getStrasse() + " " +  adresse1.getNummer());
-			System.out.println("PLZ Wohnort : " + adresse2.getPostleitzahl() + " " +  adresse1.getWohnort());
+			System.out.println("Strasse Nr  : " + adresse2.getStrasse() + " " +  adresse2.getNummer());
+			System.out.println("PLZ Wohnort : " + adresse2.getPostleitzahl() + " " +  adresse2.getWohnort());
 		}
 	}
 	```
@@ -466,9 +470,9 @@ Beachten Sie, dass der Aufruf unserer `get`-Methoden auch wieder nur für konkre
 
 Wir wollen jetzt das Neuerlernte an weiteren Beispielen festigen.
 
-### Eine weiterer Datentyp `Point`
+### Ein weiterer Datentyp `Point`
 
-Angenommen, wir wollen in einem kartesischen Koordinatensystem einen Punkt beschreiben, also soetwas wie in der folgenden Abbildung:
+Angenommen, wir wollen in einem kartesischen Koordinatensystem einen Punkt beschreiben, also so etwas wie in der folgenden Abbildung:
 
 ![punkt](./files/67_punkt.png)
 
@@ -677,7 +681,7 @@ Wir übergeben der Objektmethode ein Objekt vom Typ `Point`. Wir wissen, dass je
 - `print()` und 
 - `translate()` 
 
-Auf diese Eigenschaften können wir natürlich auch innerhalb der Klasse über die Punktnotation zugreifen. Hierbei ist anzumerken, dass wir innerhalb der Klasse auch direkt auf die `x`- und `y`-variablen zugreifen können. Der Sichtbarkeitsmodifizierer `private` besagt nur, dass wir **nicht außerhalb** der Klasse auf die Objektvariablen zugreifen können. Innerhalb der Klasse ist der direkte Zugriff erlaubt! Wir hätten aber auch über die `getX()`-Methode den Wert von `x` von `otherPoint` auslesen können. 
+Auf diese Eigenschaften können wir natürlich auch innerhalb der Klasse über die Punktnotation zugreifen. Hierbei ist anzumerken, dass wir innerhalb der Klasse auch direkt auf die `x`- und `y`-Variablen zugreifen können. Der Sichtbarkeitsmodifizierer `private` besagt nur, dass wir **nicht außerhalb** der Klasse auf die Objektvariablen zugreifen können. Innerhalb der Klasse ist der direkte Zugriff erlaubt! Wir hätten aber auch über die `getX()`-Methode den Wert von `x` von `otherPoint` auslesen können. 
 
 Wir erweitern um die Methoden `isRight()`, `isAbove()`, `isBelow()`. Die gesamte Klasse `Point` sieht dann so aus:
 
@@ -782,14 +786,18 @@ Wir testen die Methoden in unserer Testklasse:
 	}
 	```
 
+In der folgenden interaktiven Darstellung können Sie die Testklasse Schritt für Schritt ausführen. Sie sehen jeweils, welche Methode der Klasse `Point` für welches Objekt ausgeführt wird, und wo die Punkte im Koordinatensystem liegen.
+
+<iframe src="../files/point.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Point-Objekte im Koordinatensystem"></iframe>
+
 Beachten Sie, dass es immer ein Objekt gibt, das die Methode aufruft und ein Objekt, das der Methode als Parameter übergeben wird. Beispielsweise ist bei `p1.isLeft(p2)` das `Point`-Objekt `p1` das aufrufende Objekt und das `Point`-Objekt `p2` das Objekt, das der Methode als Parameter"wert" übergeben wird. `p1` vergleicht sich also selbst mit `p2`. Da der `x`-Wert von `p1` `5` ist und der `x`-Wert von `p2` ist `2` ergibt `p1.isLeft(p2)` `false`. Der Aufruf `p2.isLeft(p1)` würde dann `true` ergeben. 
 
 !!! success
-	Wir haben einen weiteren Datentyp erstellt, nämlich `Point`. In diesem beispiel gibt es eine Methode `translate()`, in der die Werte der Objektvariablen `x` und `y` geändert werden. Objekte vom Typ `Point` sind somit nicht *immutable* (unveränderlich). Der Rückgabetyp solcher Objektmethoden, die die Werte von Objektvariablen ändern, ist typischerweise `void`. Wir haben außerdem Objektmethoden definiert, in denen sich das aufrufende Objekt mit einem anderen Objekt gleichen Typs vergleicht. Der Vergleich erfolgt über die Werte der Objektvariablen sowohl des aufrufenden Objektes, als auch der Werte der Objektvariablen des Objektes, mit dem verglichen wird (das als Parameter übergeben wird). 
+	Wir haben einen weiteren Datentyp erstellt, nämlich `Point`. In diesem Beispiel gibt es eine Methode `translate()`, in der die Werte der Objektvariablen `x` und `y` geändert werden. Objekte vom Typ `Point` sind somit nicht *immutable* (unveränderlich). Der Rückgabetyp solcher Objektmethoden, die die Werte von Objektvariablen ändern, ist typischerweise `void`. Wir haben außerdem Objektmethoden definiert, in denen sich das aufrufende Objekt mit einem anderen Objekt gleichen Typs vergleicht. Der Vergleich erfolgt über die Werte der Objektvariablen sowohl des aufrufenden Objektes, als auch der Werte der Objektvariablen des Objektes, mit dem verglichen wird (das als Parameter übergeben wird). 
 
 ---
 
-Wir festigen unserer neuen Erkenntnisse an einem weiteren Beispiel:
+Wir festigen unsere neuen Erkenntnisse an einem weiteren Beispiel:
 
 ### Ein weiterer Datentyp `Circle`
 
@@ -892,7 +900,7 @@ Für einen Kreis können wir auch noch den Umfang `circumference()` und den Flä
 		{
 			System.out.println("Radius         : " + radius);
 			System.out.println("Durchmesser    : " + getDiameter());	// Aufruf Objektmethode
-			System.out.println("Umfang 		   : " + circumference());	// Aufruf Objektmethode
+			System.out.println("Umfang         : " + circumference());	// Aufruf Objektmethode
 			System.out.println("Flaecheninhalt : " + area());	// Aufruf Objektmethode
 		}
 		
@@ -923,7 +931,11 @@ Umfang         : 21.991148575128552
 Flaecheninhalt : 38.48451000647496
 ```
 
-Zur Weiderholung und Festigung wollen wir auch hier zwei `Circle`-Objekte miteinander vergleichen. Auch hier gibt es immer ein aufrufendes `Circle`-Objekt und ein `Circle`-Objekt, das als Parameter übergeben wird. Wir schreiben drei Methoden, die jeweils ein `boolean` zurückgeben: `isSmaller()`, `isBigger()`, `isEqual()`:
+In der folgenden interaktiven Darstellung sehen Sie, welche Methodenaufrufe ein einziges `c1.print()` auslöst und wie sich dabei der Methodenstack auf- und wieder abbaut.
+
+<iframe src="../files/stack-heap.html#circleprint" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Objektmethoden rufen Objektmethoden auf"></iframe>
+
+Zur Wiederholung und Festigung wollen wir auch hier zwei `Circle`-Objekte miteinander vergleichen. Auch hier gibt es immer ein aufrufendes `Circle`-Objekt und ein `Circle`-Objekt, das als Parameter übergeben wird. Wir schreiben drei Methoden, die jeweils ein `boolean` zurückgeben: `isSmaller()`, `isBigger()`, `isEqual()`:
 
 
 === "Circle.java"
@@ -955,7 +967,7 @@ Zur Weiderholung und Festigung wollen wir auch hier zwei `Circle`-Objekte mitein
 		{
 			System.out.println("Radius         : " + radius);
 			System.out.println("Durchmesser    : " + getDiameter());	// Aufruf Objektmethode
-			System.out.println("Umfang 		   : " + circumference());	// Aufruf Objektmethode
+			System.out.println("Umfang         : " + circumference());	// Aufruf Objektmethode
 			System.out.println("Flaecheninhalt : " + area());	// Aufruf Objektmethode
 		}
 		
@@ -1022,9 +1034,7 @@ In der `isEqual()`-Methode hätten wir natürlich auch `return radius==c.radius;
 
 erzeugt folgende Ausgaben (nur die Vergleiche):
 
-```
-
-bash
+```bash
 c1 groesser als c2 ? true
 c1 kleiner als c2  ? false
 c1 gleich c2       ? false
@@ -1037,6 +1047,10 @@ c1 groesser als c1 ? false
 c1 kleiner als c1  ? false
 c1 gleich c1       ? true
 ```
+
+In der folgenden interaktiven Darstellung sehen Sie die drei `isEqual()`-Aufrufe Schritt für Schritt. Achten Sie beim zweiten Aufruf darauf, dass `isBigger()` gar nicht aufgerufen wird.
+
+<iframe src="../files/stack-heap.html#circleequal" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: isEqual() nutzt isSmaller() und isBigger()"></iframe>
 
 Beachten Sie, dass im dritten Vergleichsblock das `c1`-Objekt mit sich selbst verglichen wird. Auch das ist ohne Probleme möglich (aber normalerweise sinnlos).
 
@@ -1231,8 +1245,8 @@ Beachten Sie, dass im dritten Vergleichsblock das `c1`-Objekt mit sich selbst ve
 				System.out.println("Strasse Nr  : " + adresse1.getStrasse() + " " +  adresse1.getNummer());
 				System.out.println("PLZ Wohnort : " + adresse1.getPostleitzahl() + " " + adresse1.getWohnort());
 				
-				System.out.println("Strasse Nr  : " + adresse2.getStrasse() + " " +  adresse1.getNummer());
-				System.out.println("PLZ Wohnort : " + adresse2.getPostleitzahl() + " " +  adresse1.getWohnort());
+				System.out.println("Strasse Nr  : " + adresse2.getStrasse() + " " +  adresse2.getNummer());
+				System.out.println("PLZ Wohnort : " + adresse2.getPostleitzahl() + " " +  adresse2.getWohnort());
 			
 				// Tests fuer Point
 				System.out.printf("%n%n ---------------- Testen des Datentyps Point ------------------ %n%n");

@@ -276,6 +276,10 @@ Beachten Sie, dass ein solcher Überlauf unbemerkt passiert. Das bedeutet, dass 
 	- Wie ist die Repräsentation der Zahlen `-99` und `99` als Zweierkomplement im Datentyp `byte`?
 	- Was ist das Ergebnis der Rechnung `2.147.483.647 + 1` im Datentyp `int` und warum?
 
+In der folgenden interaktiven Darstellung können Sie sich das Zweierkomplement für `byte`, `short` und `int` ansehen. Zählen Sie mit `x++` über den größten Wert hinaus, oder klicken Sie einzelne Bits an.
+
+<iframe src="../files/bits.html#ueberlauf" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Zweierkomplement und Überlauf"></iframe>
+
 #### Initialisierung von `long`-Variablen.
 
 Eine ganze Zahl als *Literal*, also als alleinstehender Wert ist vom Typ `int`. Wenn wir folgende kombinierte Deklaration und INitialisierung betrachten:
@@ -316,12 +320,12 @@ In unseren Programmen werden wir zu 99% den Datentyp `int` für ganzzahlige Wert
 
 ### `char`
 
-Der Datentyp `char` ist für das Speichern von Zeichen vorgesehen. Es handelt sich um einen ganzzahligen Datentypen. Mit den ersten Computern stellte sich die Frage, wie Zeichen (also Ziffern und Buchstaben) intern *codiert* werden können. Es hat sich dann zunächst die Zeichencodierung des **American Standard Code for Information Interchange (ASCII)** durchgesetzt, bei der 7 Bit (=128 Zeichen) dazu verwendet wurden, die wichtigsten Zeichen zu kodieren. Neben einigen Steuerzeichen (die ersten 33 "Zeichen", z.B. Zeilenvorschub, `ESC`-Zeichen) wurden z.B. folgende Zeichen wie folgt kodiert:
+Der Datentyp `char` ist für das Speichern von Zeichen vorgesehen. Es handelt sich um einen ganzzahligen Datentypen. Mit den ersten Computern stellte sich die Frage, wie Zeichen (also Ziffern und Buchstaben) intern *codiert* werden können. Es hat sich dann zunächst die Zeichencodierung des **American Standard Code for Information Interchange (ASCII)** durchgesetzt, bei der 7 Bit (=128 Zeichen) dazu verwendet wurden, die wichtigsten Zeichen zu kodieren. Neben 33 Steuerzeichen (die Codes 0 bis 31 und 127, z.B. Zeilenvorschub, `ESC`-Zeichen, `DEL`) wurden z.B. folgende Zeichen wie folgt kodiert:
 
 | Dezimalzahl | Zeichen     | Dezimalzahl | Zeichen     | Dezimalzahl | Zeichen     |
 |-------------|-------------|-------------|-------------|-------------|-------------|
 | 33  | `!`  | 47  | `/`  | 61  | `=`  |
-| 34  | `""` | 48  | `0`  | 62  | `>`  |
+| 34  | `"`  | 48  | `0`  | 62  | `>`  |
 | 35  | `#`  | 49  | `1`  | 63  | `?`  |
 | 36  | `$`  | 50  | `2`  | 64  | `@`  |
 | 37  | `%`  | 51  | `3`  | 65  | `A`  |
@@ -344,7 +348,7 @@ Der Datentyp `char` ist für das Speichern von Zeichen vorgesehen. Es handelt si
 | 79  | `O`  | 93  | `]`  | 107 | `k`  |
 | 80  | `P` | 94  | `^`  | 108  | `l`  |
 | 81  | `Q` | 95  | `_`  | 109 | `m`  |
-| 82  | `R`  | 96  | ```  | 110 | `n`  |
+| 82  | `R`  | 96  | `` ` `` | 110 | `n`  |
 | 83  | `S` | 97  | `a`  | 111 | `o`  |
 | 84  | `T` | 98  | `b`  | 112 | `p`  |
 | 85  | `U` | 99  | `c`  | 113 | `q`  |
@@ -372,7 +376,7 @@ Diese Zeichenkodierung erklärt, warum es sich bei `char` um einen ganzzahligen 
 	System.out.println(c3);		// a
 	```
 
-Die 128 verschiedenen Zeichen genügten natürlich schnell nicht mehr und es wurden deutlich größere Kodierungstabellen entwickelt. Ein de-facto Standard ist `UTF-8`, welcher Bytes (also 8 Bit) zur Kodierung der Zeichen verwendet. Die ersten 128 Zeichen sind dabei mit dem ASCII-Code identisch. Im UTF-8 können aber mehrere Bytes hintereinander geschrieben werden und ermöglichen so einen beliebig großen Kodierungsraum. Der Datentyp `char` ist 16 Bit groß, kann also 2 Byte große Kodierungsräume darstellen (65 536 verschiedene Zeichen). Eine UTF-8-Tabelle finden Sie z.B. [**hier**](https://www.utf8-zeichentabelle.de/unicode-utf8-table.pl?number=1024&htmlent=1). Die linke Spalte in dieser Tabelle zeigt den *Unicode*. Dieser kann auch in Java (in leicht abgewandelter Form) verwendet werden. Scrollen Sie in der Tabelle ein wenig bis zur Position `U+00A9` herunter. Dort sehen Sie z.B. die Codierung des (c)-Copyright-Zeichens. In Java kann dieser Code wie folgt verwendet werden:
+Die 128 verschiedenen Zeichen genügten natürlich schnell nicht mehr. Deshalb wurde der Standard *Unicode* entwickelt. Unicode ordnet jedem Zeichen (aus nahezu allen Schriften der Welt, inklusive Emojis) eine eindeutige Nummer zu, z.B. `U+0041` für `A`. Die ersten 128 Nummern sind dabei mit dem ASCII-Code identisch. Insgesamt bietet Unicode Platz für über eine Million Zeichen (bis `U+10FFFF`). Wie diese Nummern als Bytes gespeichert werden (z.B. in einer Datei), legt eine *Zeichenkodierung* fest. Ein de-facto Standard ist `UTF-8`: Jedes Zeichen wird mit 1 bis 4 Bytes gespeichert, die ASCII-Zeichen mit genau einem Byte. Der Datentyp `char` in Java ist 16 Bit groß, kann also 65 536 verschiedene Werte darstellen. Ein `char` speichert direkt die Unicode-Nummer des Zeichens (genauer: in der Kodierung UTF-16). Für fast alle gebräuchlichen Zeichen reicht das. Zeichen mit einer Nummer größer als `U+FFFF` (z.B. viele Emojis) benötigen in Java zwei `char`-Werte. Eine Unicode-Tabelle finden Sie z.B. [**hier**](https://www.utf8-zeichentabelle.de/unicode-utf8-table.pl?number=1024&htmlent=1). Die linke Spalte in dieser Tabelle zeigt den *Unicode* (die Nummer des Zeichens). Dieser kann auch in Java (in leicht abgewandelter Form) verwendet werden. Scrollen Sie in der Tabelle ein wenig bis zur Position `U+00A9` herunter. Dort sehen Sie z.B. die Codierung des (c)-Copyright-Zeichens. In Java kann dieser Code wie folgt verwendet werden:
 
 === "char UTF-8 Zeichen"
 	```java
@@ -383,6 +387,10 @@ Die 128 verschiedenen Zeichen genügten natürlich schnell nicht mehr und es wur
 	char u3 = '\u00bd';
 	System.out.println(u3);		// 1/2-Zeichen
 	```
+
+In der folgenden interaktiven Darstellung sehen Sie ein Zeichen gleichzeitig als Zeichen, als Zahl, als Unicode und als Bitmuster. Probieren Sie auch aus, was beim Rechnen mit Zeichen herauskommt.
+
+<iframe src="../files/zeichen.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Der Datentyp char"></iframe>
 
 ### Gleitkomma-Datentypen `double`, `float`
 
@@ -701,6 +709,10 @@ System.out.println("Wert von v6: " + v6);	// -2147483648
 
 `2147483648` ist zwar ganzzahlig, ist aber nicht mehr Teil des Wertebereiches von `int` (um `1`zu groß) --> aufgrund der [internen Zahlendarstellung (Zweierkomplement)](#ganzzahlige-datentypen-int-long-short-byte), bekommt `v6` den Wert `-2147483648`.
 
+In der folgenden interaktiven Darstellung sehen Sie, welche Bits bei der expliziten Typkonvertierung abgeschnitten werden.
+
+<iframe src="../files/bits.html#cast" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Explizite Typkonvertierung"></iframe>
+
 > Bei expliziter Typkonvertierung muss selbständig darauf geachtet werden, dass der Wertebereich nicht überschritten bzw. nicht verlassen wird!
 
 #### Sinnvolle Anwendungen des Typkonvertierungsoperators
@@ -738,7 +750,6 @@ System.out.println("Durchschnitt ist " + average);		// 2.5
 ```
 
 Wir haben jetzt die Länge explizit nach `double` konvertiert und somit ist einer der beiden Operanden der Division ein `double` und somit wird die Gleitkommadivision durchgeführt. Nun erhalten wir das richtige Ergebnis:
-Kopf, dass für die vier Werte `1`, `2`, `3` und `4` der Durchschnitt `2.5` ist. Ausgegeben wird aber 
 
 ```bash
 Durchschnitt ist 2.5
@@ -746,7 +757,7 @@ Durchschnitt ist 2.5
 
 ---
 
-Ein anderes sinnvolles Beispiel ist die explizite Konvertierung eines `int`-Wertes nach `char`. Beides sind ganzzahlige Datentypen, aber der Wertebereich von `char` (8 Bit) umfasst viel weniger Werte als der Wertebereich von `int` (16 Bit). `int` ist der "breite" Datentyp und `char` der schmale und somit findet keine implizite Typkonvertierung von `int` nach `char` statt. Trotzdem möchte man häufig `int` in Bezug auf `char` nutzen, weil man unter Verwendung der numerischen ASCII-Codes (`int`) gut mit Zeichen "rechnen" kann:
+Ein anderes sinnvolles Beispiel ist die explizite Konvertierung eines `int`-Wertes nach `char`. Beides sind ganzzahlige Datentypen, aber der Wertebereich von `char` (16 Bit) umfasst viel weniger Werte als der Wertebereich von `int` (32 Bit). `int` ist der "breite" Datentyp und `char` der schmale und somit findet keine implizite Typkonvertierung von `int` nach `char` statt. Trotzdem möchte man häufig `int` in Bezug auf `char` nutzen, weil man unter Verwendung der numerischen ASCII-Codes (`int`) gut mit Zeichen "rechnen" kann:
 
 ```java
 for(int ascii = 65; ascii < 91; ascii++)

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamische Polymorphie</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger zur dynamischen Polymorphie: Ein Array vom Typ Base enthält Objekte der Klassen Base, Sub und SubSub. Schritt für Schritt sieht man, dass der Compiler nur den Compilertyp prüft und die Laufzeitumgebung die Methode ab dem Laufzeittyp in der Vererbungshierarchie nach oben sucht. Das Überschreiben in Sub und SubSub lässt sich abschalten.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.cls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;align-items:start}
+.card{border:1.5px solid #bdbdbd;border-radius:6px;background:#fff;overflow:hidden}
+.card h4{margin:0;padding:4px 8px;font:700 13px var(--mono);border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.card h4 small{font-weight:400;color:var(--mut);font-size:11px}
+.card .code{border-radius:0;font-size:11.5px;overflow-x:hidden;line-height:1.6;padding:6px 0;tab-size:2}
+.card .code .ln{padding:0 6px 0 4px;tab-size:2}
+.card.rt{border-color:#36464e;box-shadow:0 0 0 2px #e3e3e3}
+.card.look{border-style:dashed;border-color:#9e9e9e}
+.card.hit{border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
+.card.ct h4{background:#f2f2f2}
+@media (max-width:760px){.card .code{font-size:10.2px}.card .code .ln{padding:0 4px 0 2px}.card h4{font-size:12px;padding:3px 6px}}
+.tag{font:10.5px var(--mono);border-radius:8px;padding:0 6px;color:#fff;white-space:nowrap}
+.tag.c{background:#6e6e6e}.tag.r{background:#36464e}.tag.h{background:var(--acc)}
+.hier{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.opts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 6px;font-size:15px}
+.opts label{display:flex;align-items:center;gap:6px}
+.arrrow{display:flex;gap:6px;margin-top:10px;font:13px var(--mono);align-items:stretch;flex-wrap:wrap}
+.ac{border:1.5px solid #bdbdbd;border-radius:5px;background:#fff;padding:3px 8px;min-width:7.5em}
+.ac small{display:block;color:var(--mut);font-size:11px}
+.ac.on{border-color:var(--acc);background:var(--accbg)}
+.ac b{color:var(--ink)}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1>Dynamische Polymorphie: Welche <code>methodBase()</code> wird ausgeführt?</h1>
+<p class="lead">Alle drei Array-Elemente haben den <b>Compilertyp</b> <code>Base</code>. Der Compiler prüft nur, ob es <code>methodBase()</code> in <code>Base</code> gibt. <b>Welche</b> Implementierung ausgeführt wird, entscheidet erst die Laufzeitumgebung: Sie sucht ab dem <b>Laufzeittyp</b> des Objekts in der Vererbungshierarchie nach oben.</p>
+<div class="opts">
+  <label><input type="checkbox" id="oSub" checked> <code>methodBase()</code> in <code>Sub</code> überschrieben</label>
+  <label><input type="checkbox" id="oSubSub" checked> <code>methodBase()</code> in <code>SubSub</code> überschrieben</label>
+</div>
+<div class="stage">
+  <div class="code mono" id="code" aria-label="main-Methode"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="arrrow" id="arr"></div>
+  </div>
+</div>
+<div class="cls" id="cls"></div>
+<p class="hier"><code>SubSub</code> erbt von <code>Sub</code>, <code>Sub</code> erbt von <code>Base</code>. Gesucht wird von rechts nach links: vom Laufzeittyp zur Elternklasse.</p>
+<p class="arrlab">Konsole</p>
+<div class="out" id="out" style="margin-top:0"></div>
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc}=Viz;
+const C={"Base": ["public class Base", "{", "\tpublic void methodBase()", "\t{", "\t\tSystem.out.println(\"Base\");", "\t}", "}"], "Sub": ["public class Sub extends Base", "{", "\t@Override", "\tpublic void methodBase()", "\t{", "\t\tSystem.out.println(\"Sub\");", "\t}", "}"], "SubSub": ["public class SubSub extends Sub", "{", "\t@Override", "\tpublic void methodBase()", "\t{", "\t\tSystem.out.println(\"SubSub\");", "\t}", "}"], "main": ["public static void main(String[] args)", "{", "\tBase[] base = new Base[3];", "\tbase[0] = new Base();\t\t// Compilertyp Base, Laufzeittyp Base", "\tbase[1] = new Sub();\t\t// Compilertyp Base, Laufzeittyp Sub", "\tbase[2] = new SubSub();\t\t// Compilertyp Base, Laufzeittyp SubSub", "", "\tbase[0].methodBase();\t\t// Base", "\tbase[1].methodBase();\t\t// Sub", "\tbase[2].methodBase();\t\t// SubSub", "}"]};
+const NAMES=['Base','Sub','SubSub'];
+const S={ov:{Base:true,Sub:true,SubSub:true}};
+/* Zeilen der Methode methodBase() in einer Klasse (inkl. @Override) */
+const methLines=n=>{const L=C[n];const i=L.findIndex(l=>l.includes('public void methodBase()'));let a=i;if(L[i-1]&&L[i-1].includes('@Override'))a=i-1;let j=i;while(L[j]!=='\t}')j++;return [a,j]};
+const ln=s=>C.main.findIndex(l=>l.includes(s));
+const impl=n=>{let k=NAMES.indexOf(n);while(k>=0){if(S.ov[NAMES[k]])return {at:NAMES[k],path:NAMES.slice(k,NAMES.indexOf(n)+1).reverse()};k--}};
+function build(){
+  const st=[],arr=[null,null,null];let out='';
+  const snap=o=>st.push(Object.assign({arr:[...arr],out},o));
+  snap({line:-1,t:'Start',m:'<code>main()</code> beginnt.'});
+  snap({line:ln('new Base[3]'),t:'Array anlegen',m:'Ein Array mit drei Referenzen vom Compilertyp <code>Base</code> entsteht. Alle Elemente sind zunächst <code>null</code>.',newArr:true});
+  ['Base','Sub','SubSub'].forEach((n,i)=>{arr[i]=n;
+    snap({line:ln(`base[${i}] = new`),t:`base[${i}] = new ${n}()`,m:`Ein <code>${n}</code>-Objekt wird erzeugt. <code>base[${i}]</code> zeigt darauf. Das ist erlaubt, weil ${n==='Base'?'der Typ genau passt':`<code>${n}</code> (direkt oder indirekt) von <code>Base</code> erbt: Ein <code>${n}</code> <b>ist ein</b> <code>Base</code>`}. Compilertyp <code>Base</code>, Laufzeittyp <code>${n}</code>.`,cur:i,rt:n})});
+  ['Base','Sub','SubSub'].forEach((n,i)=>{
+    const L=ln(`base[${i}].methodBase()`);
+    snap({line:L,t:`Compiler: base[${i}].methodBase()`,m:`Der <b>Compiler</b> kennt nur den Compilertyp <code>Base</code>. Er prüft: Gibt es in <code>Base</code> eine Methode <code>methodBase()</code>? Ja, der Aufruf ist erlaubt. Welches Objekt zur Laufzeit dahintersteht, weiß der Compiler nicht.`,cur:i,ct:true});
+    const r=impl(n);
+    const steps=r.path.map(p=>p===r.at?`<code>${p}</code> ✓`:`<code>${p}</code> ✗`).join(' → ');
+    out+=r.at+'\n';
+    snap({line:L,t:`Laufzeit: base[${i}].methodBase()`,m:`Zur <b>Laufzeit</b> zeigt <code>base[${i}]</code> auf ein <code>${n}</code>-Objekt. Gesucht wird ab <code>${n}</code>. `+(r.path.length===1?`<code>${n}</code> hat eine eigene Implementierung und sie wird ausgeführt.`:`<code>${r.path.slice(0,-1).join('</code> und <code>')}</code> ${r.path.length>2?'überschreiben':'überschreibt'} die Methode nicht, also wird die geerbte aus <code>${r.at}</code> ausgeführt.`),cond:steps,cur:i,rt:n,look:r.path.slice(0,-1),hit:r.at});
+  });
+  snap({line:C.main.length-1,t:'Ende',m:'Dreimal derselbe Aufruf mit demselben Compilertyp, aber je nach Laufzeittyp eine andere Implementierung. Das ist <b>dynamische Polymorphie</b>.'});
+  return st;
+}
+const draw=(s,i,n)=>{
+  Viz.code($('code'),C.main,s.line,{types:NAMES});
+  Viz.msg($('msg'),s,i,n);
+  $('arr').innerHTML=s.line<ln('new Base[3]')||(s.newArr===undefined&&s.line===-1)?'':s.arr.map((v,k)=>`<div class="ac${s.cur===k?' on':''}"><small>base[${k}] · Compilertyp Base</small>${v?`→ <b>${v}</b>-Objekt`:'<b>null</b>'}</div>`).join('');
+  $('cls').innerHTML=NAMES.map(nm=>{const [a,b]=methLines(nm),off=!S.ov[nm];
+    const cls=[s.ct&&nm==='Base'?'ct hit':'',s.rt===nm?'rt':'',s.look&&s.look.includes(nm)?'look':'',s.hit===nm?'hit':''].join(' ');
+    const tags=(s.ct&&nm==='Base'?'<span class="tag c">Compilertyp</span>':'')+(s.rt===nm?'<span class="tag r">Laufzeittyp</span>':'')+(s.hit===nm?'<span class="tag h">ausgeführt</span>':'');
+    return `<div class="card ${cls}"><h4><span>${nm}</span>${tags}</h4><div class="code mono">${C[nm].map((l,k)=>{const inM=k>=a&&k<=b;const on=(s.hit===nm&&inM&&C[nm][k].includes('println'))||(s.ct&&nm==='Base'&&C[nm][k].includes('public void methodBase()'));return `<span class="ln${on?' on':''}">${inM&&off?`<span class="off">${esc(l)||' '}</span>`:(Viz.hl(l,NAMES)||' ')}</span>`}).join('')}</div></div>`}).join('');
+  $('out').textContent=s.out||' ';
+};
+const P=Viz.player({build,draw,speed:1400});
+$('oSub').onchange=e=>{S.ov.Sub=e.target.checked;P.rebuild()};
+$('oSubSub').onchange=e=>{S.ov.SubSub=e.target.checked;P.rebuild()};
+P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

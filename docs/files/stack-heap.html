@@ -262,6 +262,230 @@ fakultaet:{
   }
 },
 /* ---------------------------------------------------------------- */
+circleprint:{
+  title:'Objektmethoden rufen Objektmethoden auf: <code>c1.print()</code>',
+  lead:'Innerhalb der Klasse kann eine Objektmethode andere Objektmethoden <b>ohne</b> Referenz und Punkt aufrufen, z.B. <code>getDiameter()</code>. Sie werden dann für <b>dasselbe</b> Objekt ausgeführt. Jeder Aufruf bekommt eine eigene Methodeninstanz auf dem Stack, die darunterliegenden warten. (Auszug aus der Klasse <code>Circle</code> und der <code>Testklasse</code>.)',
+  code:["public double getDiameter()", "{", "\treturn 2.0 * radius;", "}", "", "public void print()", "{", "\tSystem.out.println(\"Radius         : \" + radius);", "\tSystem.out.println(\"Durchmesser    : \" + getDiameter());\t// Aufruf Objektmethode", "\tSystem.out.println(\"Umfang         : \" + circumference());\t// Aufruf Objektmethode", "\tSystem.out.println(\"Flaecheninhalt : \" + area());\t// Aufruf Objektmethode", "}", "", "public double circumference()", "{", "\treturn Math.PI * getDiameter();", "}", "", "public double area()", "{", "\treturn Math.PI * radius * radius;", "}", "", "public static void main(String[] args)", "{", "\tCircle c1 = new Circle(5.0);", "\tc1.print();", "}"],
+  types:['Circle','Math'],
+  build(M){
+    let k;
+    const call=(name,line,t,m)=>M.step(line,t,m,()=>M.call(name,[['(Objekt)',k]]));
+    M.step(23,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step(25,'new Circle(5.0)','Ein <code>Circle</code>-Objekt mit <code>radius = 5.0</code> entsteht (Konstruktor hier in einem Schritt). <code>c1</code> zeigt darauf.',()=>{k=M.obj('Circle',{radius:'5.0'},'Objekt 1');M.set('c1',k)});
+    call('print()',[26,5],'c1.print()','<code>print()</code> wird für das Objekt aufgerufen, auf das <code>c1</code> zeigt. Die neue Methodeninstanz liegt oben auf dem Stack, <code>main()</code> wartet.');
+    M.step(7,'radius ausgeben','<code>radius</code> ist die Objektvariable des Objekts, für das <code>print()</code> läuft: 5.0.',()=>{M.field(k,'radius','5.0');M.print('Radius         : 5.0\n')});
+    call('getDiameter()',[8,0],'getDiameter()','Für die nächste Ausgabe wird <code>getDiameter()</code> gebraucht. Der Aufruf steht <b>ohne</b> <code>c1.</code> davor: Er gilt automatisch für <b>dasselbe</b> Objekt. Eine neue Methodeninstanz kommt oben auf den Stack, <code>print()</code> wartet.');
+    M.step(2,'return 2.0 * radius','<code>2.0 * 5.0 = 10.0</code> wird zurückgegeben.',()=>{M.field(k,'radius','5.0');M.end()},{cond:'2.0 * radius → 2.0 * 5.0 → <b>10.0</b>'});
+    M.step(8,'Durchmesser ausgeben','Die Methodeninstanz von <code>getDiameter()</code> wird gelöscht. <code>print()</code> läuft weiter und gibt den zurückgegebenen Wert aus.',()=>{M.pop();M.print('Durchmesser    : 10.0\n')});
+    call('circumference()',[9,13],'circumference()','Jetzt wird <code>circumference()</code> aufgerufen, wieder für dasselbe Objekt.');
+    call('getDiameter()',[15,0],'getDiameter() in circumference()','<code>circumference()</code> ruft selbst wieder <code>getDiameter()</code> auf. Jetzt liegen <b>vier</b> Methodeninstanzen übereinander: <code>main()</code>, <code>print()</code>, <code>circumference()</code> und <code>getDiameter()</code>. Nur die oberste wird ausgeführt.');
+    M.step(2,'return 2.0 * radius','Wieder <code>10.0</code>.',()=>{M.field(k,'radius','5.0');M.end()},{cond:'2.0 * radius → <b>10.0</b>'});
+    M.step(15,'return Math.PI * …','Zurück in <code>circumference()</code>: <code>Math.PI * 10.0</code> wird zurückgegeben.',()=>{M.pop();M.end()},{cond:'Math.PI * 10.0 → <b>31.41592653589793</b>'});
+    M.step(9,'Umfang ausgeben','Zurück in <code>print()</code>: Der Umfang wird ausgegeben.',()=>{M.pop();M.print('Umfang         : 31.41592653589793\n')});
+    call('area()',[10,18],'area()','<code>area()</code> wird für dasselbe Objekt aufgerufen.');
+    M.step(20,'return Math.PI * radius * radius','<code>area()</code> verwendet die Objektvariable <code>radius</code> direkt.',()=>{M.field(k,'radius','5.0');M.end()},{cond:'Math.PI * 5.0 * 5.0 → <b>78.53981633974483</b>'});
+    M.step(10,'Flächeninhalt ausgeben','Zurück in <code>print()</code>: Der Flächeninhalt wird ausgegeben.',()=>{M.pop();M.print('Flaecheninhalt : 78.53981633974483\n')});
+    M.step(11,'print() endet','<code>print()</code> ist fertig.',()=>M.end());
+    M.step(26,'Zurück in main()','Die Methodeninstanz von <code>print()</code> wird gelöscht.',()=>M.pop());
+    M.step(27,'Ende','<code>main()</code> ist zu Ende. Ein einziger Aufruf <code>c1.print()</code> hat insgesamt fünf weitere Methodenaufrufe ausgelöst.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+circleequal:{
+  title:'<code>isEqual()</code> nutzt <code>isSmaller()</code> und <code>isBigger()</code>',
+  lead:'<code>isEqual()</code> ruft die beiden anderen Vergleichsmethoden auf, und zwar für <b>dasselbe</b> aufrufende Objekt und mit demselben Parameter <code>c</code>. Wegen <code>&amp;&amp;</code> wird <code>isBigger()</code> nur aufgerufen, wenn <code>!isSmaller(c)</code> noch <code>true</code> ist. (Auszug aus der Klasse <code>Circle</code> und der <code>Testklasse</code>.)',
+  code:["public boolean isSmaller(Circle c)", "{", "\treturn (radius < c.radius);", "}", "", "public boolean isBigger(Circle c)", "{", "\treturn (radius > c.radius);", "}", "", "public boolean isEqual(Circle c)", "{", "\treturn !isSmaller(c) && !isBigger(c);", "}", "", "public static void main(String[] args)", "{", "\tCircle c1 = new Circle(5.0);", "\tCircle c2 = new Circle(3.5);", "\tSystem.out.println(\"c1 gleich c2       ? \" + c1.isEqual(c2));", "\tSystem.out.println(\"c2 gleich c1       ? \" + c2.isEqual(c1));", "\tSystem.out.println(\"c1 gleich c1       ? \" + c1.isEqual(c1));", "}"],
+  types:['Circle'],
+  build(M){
+    const K={};
+    M.step(15,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step(17,'new Circle(5.0)','<code>c1</code> zeigt auf ein Objekt mit <code>radius = 5.0</code>.',()=>{K.c1=M.obj('Circle',{radius:'5.0'},'Objekt 1');M.set('c1',K.c1)});
+    M.step(18,'new Circle(3.5)','<code>c2</code> zeigt auf ein Objekt mit <code>radius = 3.5</code>.',()=>{K.c2=M.obj('Circle',{radius:'3.5'},'Objekt 2');M.set('c2',K.c2)});
+    const R={c1:5.0,c2:3.5},f=v=>v.toFixed(1);
+    const one=(line,a,b,txt,first)=>{
+      M.step([line,10],`${a}.isEqual(${b})`,`<code>isEqual()</code> wird für <code>${a}</code> aufgerufen, der Parameter <code>c</code> zeigt auf <code>${b}</code>.`+(a===b?' Hier ist das <b>dasselbe</b> Objekt: Ein Kreis wird mit sich selbst verglichen.':''),()=>M.call('isEqual()',[['(Objekt)',K[a]],['c',K[b]]]));
+      M.step([12,0],'isSmaller(c)','Zuerst wird <code>isSmaller(c)</code> aufgerufen, für dasselbe Objekt und mit demselben <code>c</code>.',()=>M.call('isSmaller()',[['(Objekt)',K[a]],['c',K[b]]]));
+      const s=R[a]<R[b];
+      M.step(2,'Vergleich',(first?'<code>radius</code> ist die Objektvariable des aufrufenden Objekts, <code>c.radius</code> die des Parameters. Auf die <code>private</code>-Variable eines <b>anderen</b> Objekts darf zugegriffen werden, weil wir uns in der Klasse <code>Circle</code> befinden. ':'')+`Ergebnis: <b>${s}</b>.`,()=>{M.field(K[a],'radius',f(R[a]));M.field(K[b],'radius',f(R[b]));M.end()},{cond:`radius &lt; c.radius → ${f(R[a])} &lt; ${f(R[b])} → <b>${s}</b>`});
+      if(s){
+        M.step(12,'Kurzschluss',`Zurück in <code>isEqual()</code>: <code>!isSmaller(c)</code> ist <code>!true</code>, also <b>false</b>. Bei <code>&amp;&amp;</code> steht das Ergebnis damit fest: <b>false</b>. <code>isBigger(c)</code> wird gar nicht erst aufgerufen.`,()=>{M.pop();M.end()},{cond:'!isSmaller(c) → !true → false → <b>false</b> (isBigger wird übersprungen)'});
+      }else{
+        M.step([12,5],'isBigger(c)',`Zurück in <code>isEqual()</code>: <code>!isSmaller(c)</code> ist <code>!false</code>, also <code>true</code>. Deshalb muss auch <code>isBigger(c)</code> ausgewertet werden.`,()=>{M.pop();M.call('isBigger()',[['(Objekt)',K[a]],['c',K[b]]])},{cond:'!isSmaller(c) → !false → <b>true</b>'});
+        const g=R[a]>R[b];
+        M.step(7,'Vergleich',`Ergebnis: <b>${g}</b>.`,()=>{M.field(K[a],'radius',f(R[a]));M.field(K[b],'radius',f(R[b]));M.end()},{cond:`radius &gt; c.radius → ${f(R[a])} &gt; ${f(R[b])} → <b>${g}</b>`});
+        M.step(12,'Ergebnis',`Zurück in <code>isEqual()</code>: <code>true &amp;&amp; !${g}</code> ergibt <b>${!g}</b>.`,()=>{M.pop();M.end()},{cond:`true &amp;&amp; !${g} → <b>${!g}</b>`});
+      }
+      const r=!s&&!(R[a]>R[b]);
+      M.step(line,'Ausgabe',`Zurück in <code>main()</code>: Ausgegeben wird <code>${r}</code>.`,()=>{M.pop();M.print(txt+r+'\n')});
+    };
+    one(19,'c1','c2','c1 gleich c2       ? ',true);
+    one(20,'c2','c1','c2 gleich c1       ? ',false);
+    one(21,'c1','c1','c1 gleich c1       ? ',false);
+    M.step(22,'Ende','<code>main()</code> ist zu Ende.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+adresse:{
+  title:'Objekte erzeugen mit einem eigenen Konstruktor',
+  lead:'<code>new</code> legt ein neues Objekt im Heap an, der Konstruktor füllt seine Objektvariablen mit den Parameterwerten. Jedes Objekt hat <b>eigene</b> Objektvariablen. Eine Objektmethode wie <code>getAdresse()</code> arbeitet immer mit den Variablen des Objekts, für das sie aufgerufen wird. Strings werden hier vereinfacht als Werte gezeigt.',
+  code:["public Adresse(String str, int nr, int plz, String ort)", "{", "\tstrasse = str;", "\tnummer = nr;", "\tpostleitzahl = plz;", "\twohnort = ort;", "}", "", "public String getAdresse()", "{", "\treturn strasse + \" \" + nummer + \" in \" + postleitzahl + \" \" + wohnort;", "}", "", "public static void main(String[] args)", "{", "\tAdresse adresse1 = new Adresse(\"Wilhelminenhofstr.\", 75, 12459, \"Berlin\");", "\tAdresse adresse2 = new Adresse(\"Treskowallee\", 8, 10318, \"Berlin\");", "", "\tSystem.out.println(adresse1.getAdresse());", "\tSystem.out.println(adresse2.getAdresse());", "}"],
+  types:['Adresse'],
+  build(M){
+    M.step(13,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack. Es gibt noch kein <code>Adresse</code>-Objekt.',()=>M.call('main()'));
+    let a1,a2;
+    M.step([15,0],'new Adresse(...)','<code>new</code> legt ein neues <code>Adresse</code>-Objekt im Heap an. Seine Objektvariablen haben zunächst Standardwerte (<code>null</code> bzw. <code>0</code>). Dann wird der Konstruktor aufgerufen. Seine Parameter <code>str</code>, <code>nr</code>, <code>plz</code> und <code>ort</code> bekommen die übergebenen Werte.',
+      ()=>{a1=M.obj('Adresse',{strasse:null,nummer:0,postleitzahl:0,wohnort:null},'Objekt 1');M.call('Adresse(...)',[['str','"Wilhelminenhofstr."'],['nr',75],['plz',12459],['ort','"Berlin"']])});
+    M.step(2,'strasse = str','Die Objektvariable <code>strasse</code> des neuen Objekts bekommt den Wert des Parameters <code>str</code>.',()=>{M.mark('str');M.field(a1,'strasse','"Wilhelminenhofstr."')});
+    M.step(3,'nummer = nr','<code>nummer</code> bekommt den Wert von <code>nr</code>.',()=>{M.mark('nr');M.field(a1,'nummer',75)});
+    M.step(4,'postleitzahl = plz','<code>postleitzahl</code> bekommt den Wert von <code>plz</code>.',()=>{M.mark('plz');M.field(a1,'postleitzahl',12459)});
+    M.step(5,'wohnort = ort','<code>wohnort</code> bekommt den Wert von <code>ort</code>. Alle Objektvariablen sind jetzt initialisiert.',()=>{M.mark('ort');M.field(a1,'wohnort','"Berlin"')});
+    M.step(6,'Konstruktor endet','Der Konstruktor ist zu Ende. Seine Parameter verschwinden mit der Methodeninstanz, die Werte stehen aber jetzt im Objekt.',()=>M.end());
+    M.step(15,'Referenz speichern','Das Ergebnis von <code>new</code> ist die <b>Referenz</b> auf das neue Objekt. Sie wird in <code>adresse1</code> gespeichert: Der Pfeil zeigt auf das Objekt.',()=>{M.pop();M.set('adresse1',a1)});
+    M.step(16,'Zweites Objekt','<code>new Adresse(...)</code> erzeugt ein <b>zweites</b>, eigenes Objekt mit eigenen Objektvariablen (Konstruktor hier in einem Schritt). <code>adresse2</code> zeigt darauf.',()=>{a2=M.obj('Adresse',{strasse:'"Treskowallee"',nummer:8,postleitzahl:10318,wohnort:'"Berlin"'},'Objekt 2');M.set('adresse2',a2)});
+    M.step([18,8],'adresse1.getAdresse()','<code>adresse1</code> ruft <code>getAdresse()</code> auf. Die Methode wird für <b>Objekt 1</b> ausgeführt (über die Referenz in <code>adresse1</code>).',()=>{M.mark('adresse1');M.call('getAdresse()',[['(Objekt)',a1]])});
+    M.step(10,'return','<code>strasse</code>, <code>nummer</code>, <code>postleitzahl</code> und <code>wohnort</code> sind hier die Objektvariablen von <b>Objekt 1</b>. Sie werden zu einem String zusammengesetzt und zurückgegeben.',()=>{['strasse','nummer','postleitzahl','wohnort'].forEach(k=>M.field(a1,k,M.read(a1,k)));M.end()},{cond:'"Wilhelminenhofstr. 75 in 12459 Berlin"'});
+    M.step(18,'Ausgabe','Zurück in <code>main()</code>: Der zurückgegebene String wird ausgegeben.',()=>{M.pop();M.print('Wilhelminenhofstr. 75 in 12459 Berlin\n')});
+    M.step([19,8],'adresse2.getAdresse()','Jetzt ruft <code>adresse2</code> <b>dieselbe</b> Methode auf. Diesmal wird sie für <b>Objekt 2</b> ausgeführt.',()=>{M.mark('adresse2');M.call('getAdresse()',[['(Objekt)',a2]])});
+    M.step(10,'return','Derselbe Code, aber jetzt sind <code>strasse</code>, <code>nummer</code>, … die Objektvariablen von <b>Objekt 2</b>.',()=>{['strasse','nummer','postleitzahl','wohnort'].forEach(k=>M.field(a2,k,M.read(a2,k)));M.end()},{cond:'"Treskowallee 8 in 10318 Berlin"'});
+    M.step(19,'Ausgabe','Zurück in <code>main()</code>: Der String wird ausgegeben.',()=>{M.pop();M.print('Treskowallee 8 in 10318 Berlin\n')});
+    M.step(20,'Ende','<code>main()</code> ist zu Ende. Zwei Objekte nach demselben Bauplan, jedes mit eigenen Werten.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+person:{
+  title:'Objekte in Objekten: <code>Person</code> und <code>Adresse</code>',
+  lead:'Eine Objektvariable kann selbst eine Referenz auf ein anderes Objekt sein. Ein <code>Person</code>-Objekt enthält deshalb nicht die Adresse selbst, sondern einen <b>Pfeil</b> auf ein <code>Adresse</code>-Objekt. Strings werden hier vereinfacht als Werte gezeigt (eigentlich sind auch sie Objekte).',
+  code:[
+'public Person(String pName, String pVorname, Adresse pAdresse)',
+'{',
+'\tname = pName;',
+'\tvorname = pVorname;',
+'\tadresse = pAdresse;',
+'}',
+'',
+'public static void main(String[] args)',
+'{',
+'\tAdresse adresse1 = new Adresse("Wilhelminenhofstr.", 75, 12459, "Berlin");',
+'\tAdresse adresse2 = new Adresse("Treskowallee", 8, 10318, "Berlin");',
+'',
+'\tPerson maria = new Person("Musterfrau", "Maria", adresse1);',
+'\tPerson max = new Person("Mustermann", "Max", adresse2);',
+'}'],
+  types:['Person','Adresse'],
+  build(M){
+    M.step(7,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step(9,'Adresse-Objekt','<code>new Adresse(...)</code> erzeugt ein <code>Adresse</code>-Objekt im Heap. Der Konstruktor von <code>Adresse</code> setzt die vier Objektvariablen. <code>adresse1</code> zeigt auf das Objekt.',()=>M.set('adresse1',M.obj('Adresse',{strasse:'"Wilhelminenhofstr."',nummer:75,postleitzahl:12459,wohnort:'"Berlin"'})));
+    M.step(10,'Zweites Adresse-Objekt','Genauso entsteht ein zweites <code>Adresse</code>-Objekt, auf das <code>adresse2</code> zeigt.',()=>M.set('adresse2',M.obj('Adresse',{strasse:'"Treskowallee"',nummer:8,postleitzahl:10318,wohnort:'"Berlin"'})));
+    let maria;
+    M.step([12,0],'new Person(...)','<code>new</code> legt zuerst ein neues <code>Person</code>-Objekt an. Seine Objektvariablen haben noch die Standardwerte <code>null</code>. Dann wird der Konstruktor aufgerufen. Die Parameter bekommen die übergebenen Werte, <code>pAdresse</code> eine <b>Kopie der Referenz</b> aus <code>adresse1</code>. <code>this</code> zeigt auf das neue Objekt (dazu später mehr).',
+      ()=>{const a=M.get('adresse1');maria=M.obj('Person',{name:null,vorname:null,adresse:null});M.call('Person(...)',[['this',maria],['pName','"Musterfrau"'],['pVorname','"Maria"'],['pAdresse',a]])});
+    M.step(2,'name setzen','<code>name = pName</code>: Die Objektvariable <code>name</code> des neuen Objekts bekommt den Wert <code>"Musterfrau"</code>.',()=>M.field(maria,'name','"Musterfrau"'));
+    M.step(3,'vorname setzen','<code>vorname = pVorname</code>.',()=>M.field(maria,'vorname','"Maria"'));
+    M.step(4,'adresse setzen','<code>adresse = pAdresse</code>: Die Objektvariable <code>adresse</code> bekommt die Referenz. Jetzt zeigt ein Pfeil <b>vom Person-Objekt auf das Adresse-Objekt</b>. Die Adresse wird nicht kopiert.',()=>M.field(maria,'adresse',M.get('pAdresse')));
+    M.step(5,'Konstruktor endet','Der Konstruktor ist zu Ende.',()=>M.end());
+    M.step(12,'Referenz speichern','Die Methodeninstanz des Konstruktors wird gelöscht. Das Ergebnis von <code>new</code> ist die Referenz auf das neue Objekt. Sie wird in <code>maria</code> gespeichert. Auf das <code>Adresse</code>-Objekt zeigen jetzt <b>zwei</b> Referenzen: <code>adresse1</code> und die Objektvariable von <code>maria</code>.',()=>{M.pop();M.set('maria',maria)});
+    M.step(13,'Zweite Person','Für Max läuft dasselbe ab (hier in einem Schritt): neues Objekt, Konstruktor, Referenz in <code>max</code>.',()=>{const a=M.get('adresse2');M.set('max',M.obj('Person',{name:'"Mustermann"',vorname:'"Max"',adresse:a}))});
+    M.step(14,'Ende','<code>main()</code> ist zu Ende. Im Heap liegen vier Objekte. Die Personen erreichen ihre Adressen über die Pfeile in ihren Objektvariablen.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+this:{
+  title:'<code>this</code> ist das aufrufende Objekt',
+  lead:'Jede Methodeninstanz einer Objektmethode (und jedes Konstruktors) hat eine verborgene Referenz <code>this</code>. Sie zeigt auf das Objekt, für das die Methode gerade ausgeführt wird. Bei <code>c1.isSmaller(c2)</code> zeigt <code>this</code> auf <code>c1</code>, bei <code>c2.isSmaller(c1)</code> auf <code>c2</code>.',
+  code:[
+'public Circle(double radius)\t// Parameter heisst wie die Objektvariable',
+'{',
+'\tthis.radius = radius;\t\t// Objektvariable = Parameterwert;',
+'}',
+'',
+'public boolean isSmaller(Circle c)',
+'{',
+'\treturn (this.radius < c.radius);',
+'}',
+'',
+'public static void main(String[] args)',
+'{',
+'\tCircle c1 = new Circle(5.0);',
+'\tCircle c2 = new Circle(3.5);',
+'\tSystem.out.println("c1 kleiner als c2  ? " + c1.isSmaller(c2));',
+'\tSystem.out.println("c2 kleiner als c1  ? " + c2.isSmaller(c1));',
+'}'],
+  types:['Circle'],
+  build(M){
+    M.step(10,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    let k1,k2;
+    M.step([12,0],'new Circle(5.0)','Ein neues <code>Circle</code>-Objekt entsteht, <code>radius</code> hat noch den Standardwert 0.0. Im Konstruktor gibt es <b>zwei</b> Variablen namens <code>radius</code>: den Parameter (im Stack) und die Objektvariable (im Heap). <code>this</code> zeigt auf das neue Objekt.',
+      ()=>{k1=M.obj('Circle',{radius:'0.0'},'Objekt 1');M.call('Circle(5.0)',[['this',k1],['radius','5.0']])});
+    M.step(2,'this.radius = radius','Rechts steht nur <code>radius</code>: Das ist der <b>Parameter</b> (5.0). Links steht <code>this.radius</code>: die <b>Objektvariable</b> des Objekts, auf das <code>this</code> zeigt. Ohne <code>this.</code> würde der Parameter sich selbst zugewiesen.',()=>{M.mark('radius');M.field(k1,'radius','5.0')});
+    M.step(12,'c1 speichern','Der Konstruktor ist fertig, seine Methodeninstanz wird gelöscht. <code>c1</code> zeigt auf das neue Objekt.',()=>{M.pop();M.set('c1',k1)});
+    M.step(13,'new Circle(3.5)','Genauso entsteht ein zweites Objekt mit <code>radius = 3.5</code> (hier in einem Schritt).',()=>{k2=M.obj('Circle',{radius:'3.5'},'Objekt 2');M.set('c2',k2)});
+    M.step([14,5],'c1.isSmaller(c2)','<code>c1</code> ruft <code>isSmaller()</code> auf. In der Methodeninstanz zeigt <code>this</code> auf das aufrufende Objekt <code>c1</code>, der Parameter <code>c</code> auf <code>c2</code>.',()=>M.call('isSmaller()',[['this',k1],['c',k2]]));
+    M.step(7,'Vergleich','<code>this.radius</code> ist 5.0 (Objekt 1), <code>c.radius</code> ist 3.5 (Objekt 2). <code>5.0 &lt; 3.5</code> ist <b>false</b>.',()=>{M.mark('this');M.mark('c');M.end()},{cond:'this.radius &lt; c.radius → 5.0 &lt; 3.5 → <b>false</b>'});
+    M.step(14,'Ausgabe','Zurück in <code>main()</code>: Der Aufruf hat den Wert <code>false</code>.',()=>{M.pop();M.print('c1 kleiner als c2  ? false\n')});
+    M.step([15,5],'c2.isSmaller(c1)','Jetzt ruft <code>c2</code> dieselbe Methode auf. In dieser neuen Methodeninstanz zeigt <code>this</code> auf <b>Objekt 2</b> und <code>c</code> auf Objekt 1. Derselbe Code arbeitet also mit einem anderen Objekt.',()=>M.call('isSmaller()',[['this',k2],['c',k1]]));
+    M.step(7,'Vergleich','<code>this.radius</code> ist jetzt 3.5, <code>c.radius</code> ist 5.0. <code>3.5 &lt; 5.0</code> ist <b>true</b>.',()=>{M.mark('this');M.mark('c');M.end()},{cond:'this.radius &lt; c.radius → 3.5 &lt; 5.0 → <b>true</b>'});
+    M.step(15,'Ausgabe','Zurück in <code>main()</code>: Der Aufruf hat den Wert <code>true</code>.',()=>{M.pop();M.print('c2 kleiner als c1  ? true\n')});
+    M.step(16,'Ende','<code>main()</code> ist zu Ende.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+arraycopy:{
+  title:'Array kopieren: Referenz oder echte Kopie?',
+  lead:'<code>kopie1 = original</code> kopiert nur die <b>Referenz</b>: Beide Variablen zeigen auf <b>dasselbe</b> Array. Eine echte Kopie entsteht nur, wenn ein <b>neues</b> Array erzeugt wird und alle Werte einzeln hineinkopiert werden, wie in <code>copyArray()</code>.',
+  code:["public static int[] copyArray(int[] original)", "{", "\tint length = original.length;", "\tint[] copy = new int[length];", "\tfor(int index=0; index<length; index++)", "\t{", "\t\tcopy[index] = original[index];", "\t}", "\treturn copy;", "}", "", "public static void main(String[] args)", "{", "\tint[] original = { 2, 2, 5, 19 };", "\tint[] kopie1 = original;\t\t\t// nur die Referenz wird kopiert", "\tkopie1[0] = 99;", "\tSystem.out.println(original[0]);", "", "\tint[] kopie2 = copyArray(original);\t// echte Kopie", "\tkopie2[1] = 42;", "\tSystem.out.println(original[1]);", "}"],
+  build(M){
+    const L={"main": 11, "orig": 13, "k1": 14, "k1set": 15, "p1": 16, "k2": 18, "k2set": 19, "p2": 20, "end": 21};
+    M.step(L.main,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    M.step(L.orig,'Array erzeugen','Das Array <code>{ 2, 2, 5, 19 }</code> ist ein Objekt im Heap. <code>original</code> enthält eine Referenz darauf.',()=>M.set('original',M.arr('int[]',[2,2,5,19])));
+    M.step(L.k1,'Referenz kopieren','<code>kopie1 = original</code> kopiert nur die <b>Referenz</b>. Es gibt weiterhin nur <b>ein</b> Array, aber zwei Pfeile darauf.',()=>M.set('kopie1',M.get('original')));
+    M.step(L.k1set,'Über kopie1 ändern','<code>kopie1[0] = 99</code> ändert das Array, auf das <code>kopie1</code> zeigt. Das ist dasselbe Array wie bei <code>original</code>!',()=>M.field(M.get('kopie1'),0,99));
+    M.step(L.p1,'Ausgabe','<code>original[0]</code> ist jetzt <b>99</b>, obwohl wir <code>original</code> nie direkt geändert haben. <code>kopie1</code> ist also <b>keine</b> Kopie des Arrays.',()=>{M.mark('original');M.print('99\n')});
+    const orig=()=>M.get('original');
+    let ref;
+    M.step([L.k2,0],'Aufruf copyArray(original)','Eine Methodeninstanz von <code>copyArray()</code> kommt auf den Stack. Der Parameter <code>original</code> bekommt eine Kopie der Referenz.',()=>{ref=orig();M.call('copyArray()',[['original',ref]])});
+    M.step(2,'Länge merken','<code>length</code> bekommt den Wert <code>original.length</code>, also <b>4</b>.',()=>M.set('length',4));
+    let cp;
+    M.step(3,'Neues Array','<code>new int[length]</code> erzeugt ein <b>neues</b> Array mit 4 Plätzen im Heap (alle 0). <code>copy</code> zeigt darauf.',()=>{cp=M.arr('int[]',[0,0,0,0]);M.set('copy',cp)});
+    const vals=[99,2,5,19];
+    for(let i=0;i<4;i++){
+      M.step(4,i?'index++ und Bedingung':'Schleifenstart',(i?`<code>index++</code>: index wird ${i}. `:'<code>int index=0</code>. ')+`Prüfe <code>${i} &lt; 4</code> → <b>true</b>.`,()=>M.set('index',i));
+      M.step(6,`Wert ${i+1} von 4 kopieren`,`<code>copy[${i}] = original[${i}]</code>: Der <b>Wert</b> ${vals[i]} wird in das neue Array kopiert.`,()=>M.field(cp,i,vals[i]));
+    }
+    M.step(4,'Schleifenende','<code>index++</code>: index wird 4. Prüfe <code>4 &lt; 4</code> → <b>false</b>. Alle Werte sind kopiert.',()=>M.set('index',4));
+    M.step(8,'return copy','Die Methode gibt die <b>Referenz</b> auf das neue Array zurück.',()=>{M.del('index');M.end()});
+    M.step(L.k2,'Rückgabewert speichern','Die Methodeninstanz von <code>copyArray()</code> wird gelöscht. <code>kopie2</code> zeigt auf das <b>neue</b> Array. Jetzt gibt es <b>zwei</b> Arrays mit denselben Werten.',()=>{M.pop();M.set('kopie2',cp)});
+    M.step(L.k2set,'Über kopie2 ändern','<code>kopie2[1] = 42</code> ändert nur die Kopie.',()=>M.field(cp,1,42));
+    M.step(L.p2,'Ausgabe','<code>original[1]</code> ist weiterhin <b>2</b>. Original und echte Kopie sind unabhängig voneinander.',()=>{M.mark('original');M.print('2\n')});
+    M.step(L.end,'Ende','<code>main()</code> ist zu Ende.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
+stringvergleich:{
+  title:'Strings vergleichen: <code>==</code> oder <code>equals()</code>?',
+  lead:'<code>String</code> ist ein Referenztyp. <code>==</code> vergleicht deshalb nur, ob zwei Variablen auf <b>dasselbe Objekt</b> zeigen. Ob zwei Strings <b>dieselben Zeichen</b> enthalten, prüft <code>equals()</code>. Strings vergleicht man deshalb immer mit <code>equals()</code>.',
+  code:[
+'public static void main(String[] args)',
+'{',
+'\tString s1 = "Hallo";',
+'\tString s2 = "Hallo";',
+'\tString s3 = new String("Hallo");',
+'\tSystem.out.println(s1 == s2);',
+'\tSystem.out.println(s1 == s3);',
+'\tSystem.out.println(s1.equals(s3));',
+'}'],
+  build(M){
+    M.step(0,'Start','Die Methodeninstanz von <code>main()</code> liegt auf dem Stack.',()=>M.call('main()'));
+    let lit;
+    M.step(2,'String-Literal','Das Literal <code>"Hallo"</code> ist ein <code>String</code>-Objekt im Heap. <code>s1</code> enthält eine Referenz darauf.',()=>{lit=M.obj('String',{wert:'"Hallo"'},'Literal');M.set('s1',lit)});
+    M.step(3,'Gleiches Literal','Java legt gleiche String-Literale nur <b>einmal</b> an (im sogenannten String-Pool). <code>s2</code> zeigt deshalb auf <b>dasselbe</b> Objekt wie <code>s1</code>.',()=>M.set('s2',lit));
+    M.step(4,'new String(...)','<code>new</code> erzeugt <b>immer</b> ein neues Objekt. <code>s3</code> zeigt auf ein zweites <code>String</code>-Objekt mit denselben Zeichen.',()=>M.set('s3',M.obj('String',{wert:'"Hallo"'},'neu')));
+    M.step(5,'s1 == s2','<code>==</code> vergleicht die Referenzen: Beide Pfeile zeigen auf dasselbe Objekt, also <b>true</b>.',()=>{M.mark('s1');M.mark('s2');M.print('true\n')},{cond:'s1 == s2 → gleiche Referenz → <b>true</b>'});
+    M.step(6,'s1 == s3','Die Pfeile zeigen auf <b>verschiedene</b> Objekte. <code>==</code> ergibt <b>false</b>, obwohl beide Strings „Hallo“ enthalten! Genau das passiert z.B. auch bei Strings, die mit einem <code>Scanner</code> eingelesen werden.',()=>{M.mark('s1');M.mark('s3');M.print('false\n')},{cond:'s1 == s3 → verschiedene Referenzen → <b>false</b>'});
+    M.step(7,'s1.equals(s3)','<code>equals()</code> vergleicht den <b>Inhalt</b> Zeichen für Zeichen: H-a-l-l-o und H-a-l-l-o. Ergebnis <b>true</b>.',()=>{M.mark('s1');M.mark('s3');M.print('true\n')},{cond:'gleiche Zeichen → <b>true</b>'});
+    M.step(8,'Ende','<code>main()</code> ist zu Ende. Merke: Strings immer mit <code>equals()</code> vergleichen.',()=>M.end());
+  }
+},
+/* ---------------------------------------------------------------- */
 createpoint:{
   title:'Objekt ohne Referenz nach Methodenende',
   lead:'Eine Referenz kann auch dadurch verschwinden, dass ihre lokale Variable aufhört zu existieren. Hier zeigt nur die lokale Variable <code>p</code> von <code>createPoint()</code> auf das Objekt.',

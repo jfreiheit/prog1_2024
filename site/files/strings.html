@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String-Methoden</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Ein String wird als Folge von Zeichen mit Index gezeigt. Man wählt eine Methode (length, charAt, indexOf, lastIndexOf, substring, toUpperCase, toLowerCase, compareTo, equals) und Parameter und sieht, welche Zeichen beteiligt sind, was zurückgegeben wird und wann eine StringIndexOutOfBoundsException entsteht.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.ctl input[type=text]{width:12em;font-family:var(--mono)}
+.ctl input[type=number]{width:4.5em}
+.call{font:15px var(--mono);background:var(--codebg);border-radius:4px;padding:10px 14px;margin:8px 0;white-space:pre-wrap}
+.res{font:700 22px var(--mono);color:var(--acc);margin:6px 0}
+.res small{font-size:14px;font-family:Lato,system-ui,sans-serif;color:var(--mut);font-weight:400;margin-left:8px}
+.err{background:#fdecea;border-left:4px solid #c62828;border-radius:4px;padding:8px 12px;font-size:15px}
+.err[hidden]{display:none}
+.rows .box.in{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.rows .box.hit{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rows .box.scan{background:#e3e3e3}
+.rows .box.diff{background:#c62828;color:#fff;border-color:#c62828}
+.rows .box.same{background:#e8f5e9;border-color:#2e7d32;color:#2e7d32}
+.rows .cell.end .idx{color:var(--acc);font-weight:700}
+.rows .cell.ghost .box{background:transparent;border:2px dashed #d0d0d0;color:#bdbdbd}
+.expl{font-size:15px;margin:6px 0}
+#params{display:contents}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1>Methoden der Klasse <code>String</code></h1>
+<p class="lead">Ein String ist eine Folge von Zeichen. Jedes Zeichen hat einen <b>Index</b>, beginnend bei 0. Wählen Sie eine Methode und ihre Parameter und sehen Sie, welche Zeichen beteiligt sind.</p>
+<div class="ctl" style="margin-top:0"><label for="s">String str =</label><input id="s" type="text" value="Hallo FIW!" spellcheck="false"></div>
+<div class="ctl"><div class="seg" role="group" aria-label="Methode" id="m"></div></div>
+<div class="ctl" id="pctl"><span id="params"></span></div>
+<div class="call" id="call"></div>
+<div class="rows" id="rows"></div>
+<div class="err" id="err" hidden></div>
+<div class="res" id="res"></div>
+<p class="expl" id="expl"></p>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc}=Viz;
+const M=['length()','charAt()','indexOf()','lastIndexOf()','substring(b)','substring(b,e)','toUpperCase()','toLowerCase()','compareTo()','equals()'];
+const S={m:'charAt()',i:6,c:'l',b:3,e:7,o:'Hallo FIW?'};
+$('m').innerHTML=M.map((m,k)=>`<button type="button" id="m${k}" data-m="${m}">${m}</button>`).join('');
+const lit=s=>'"'+s.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+const chLit=c=>c==="'"?"'\\''":`'${c}'`;
+function params(){
+  const m=S.m,num=(id,lab,v)=>`<label for="${id}">${lab} =</label><input id="${id}" type="number" value="${v}" min="-5" max="60">`;
+  $('params').innerHTML=m==='charAt()'?num('pi','index',S.i):
+    m==='indexOf()'||m==='lastIndexOf()'?`<label for="pc">c =</label><input id="pc" type="text" maxlength="1" value="${esc(S.c)}" style="width:3em;font-family:var(--mono)">`:
+    m==='substring(b)'?num('pb','beginIndex',S.b):m==='substring(b,e)'?num('pb','beginIndex',S.b)+num('pe','endIndex',S.e):
+    m==='compareTo()'||m==='equals()'?`<label for="po">anderer String =</label><input id="po" type="text" value="${esc(S.o)}" spellcheck="false" style="width:12em;font-family:var(--mono)">`:'<span class="hint" style="color:var(--mut);font-size:14px">keine Parameter</span>';
+  $('pctl').hidden=false;
+  const on=(id,k,f)=>{const el=$(id);if(el)el.oninput=e=>{const v=f(e.target.value);if(v!==null){S[k]=v;render()}}};
+  const N=v=>v===''||isNaN(+v)?null:Math.trunc(+v);
+  on('pi','i',N);on('pb','b',N);on('pe','e',N);on('pc','c',v=>v.length===1?v:null);on('po','o',v=>v);
+}
+function row(name,str,cls,opt={}){
+  const chars=[...str];let h='';
+  chars.forEach((c,k)=>h+=Viz.cell({i:k,v:c===' '?'␣':esc(c),cls:cls(k)||'',ptr:opt.ptr?opt.ptr(k):undefined}).replace('class="cell"',`class="cell${opt.endAt===k?' end':''}"`));
+  if(opt.ghostEnd!==undefined)h+=Viz.cell({i:chars.length,v:'',ptr:opt.ptr?opt.ptr(chars.length):undefined}).replace('class="cell"','class="cell ghost'+(opt.endAt===chars.length?' end':'')+'"');
+  return `<p class="rowlab">${name}</p><div class="row">${h}</div>`;
+}
+function render(){
+  const s=$('s').value,n=s.length,m=S.m;
+  Viz.pressed(Object.fromEntries(M.map((x,k)=>['m'+k,x===m])));
+  let call='',res='',expl='',err=null,rows='',type='';
+  const oob=(msg)=>{err=`<b>java.lang.StringIndexOutOfBoundsException: ${msg}</b><br>Gültig sind nur die Indizes 0 bis ${n-1} (<code>length()-1</code>).`};
+  if(m==='length()'){call=`str.length()`;res=n;type='int';rows=row('str',s,()=> 'in',{ghostEnd:1,endAt:n,ptr:k=>k===n?'length':''});
+    expl=`Der String hat ${n} Zeichen. Der größte Index ist deshalb <b>${n-1}</b>, also um 1 kleiner als die Länge.`}
+  else if(m==='charAt()'){const i=S.i;call=`str.charAt(${i})`;type='char';
+    if(i<0||i>=n){oob(`Index ${i} out of bounds for length ${n}`);rows=row('str',s,()=> '',{ptr:k=>''})}
+    else{res=chLit(s[i]);rows=row('str',s,k=>k===i?'hit':'',{ptr:k=>k===i?'index':''});expl=`An Index ${i} steht das Zeichen <code>${esc(chLit(s[i]))}</code>.`}}
+  else if(m==='indexOf()'||m==='lastIndexOf()'){const c=S.c,first=m==='indexOf()',r=first?s.indexOf(c):s.lastIndexOf(c);call=`str.${first?'indexOf':'lastIndexOf'}(${chLit(c)})`;type='int';res=r;
+    rows=row('str',s,k=>k===r?'hit':s[k]===c?'in':(first?(r<0||k<r):(r<0||k>r))?'scan':'',{ptr:k=>k===r?(first?'erstes':'letztes'):''});
+    expl=r<0?`<code>${esc(chLit(c))}</code> kommt nicht vor. Dann ist das Ergebnis <b>-1</b>.`:`Gesucht wird von ${first?'vorne':'hinten'} (grau = schon geprüft). <code>${esc(chLit(c))}</code> steht zum ${first?'ersten':'letzten'} Mal an Index <b>${r}</b>.`+(s.split(c).length>2?' Die anderen Vorkommen sind hell markiert.':'')}
+  else if(m==='substring(b)'||m==='substring(b,e)'){const b=S.b,two=m==='substring(b,e)',e=two?S.e:n;call=two?`str.substring(${b}, ${e})`:`str.substring(${b})`;type='String';
+    if(b<0||e>n||b>e){oob(two?`begin ${b}, end ${e}, length ${n}`:`begin ${b}, end ${n}, length ${n}`);rows=row('str',s,()=> '')}
+    else{res=lit(s.slice(b,e));rows=row('str',s,k=>k>=b&&k<e?'hit':'',{ghostEnd:1,endAt:e,ptr:k=>k===b&&k===e?'begin=end':k===b?'beginIndex':k===e?(two?'endIndex':'length'):''});
+      expl=two?`Von <code>beginIndex</code> ${b} (<b>inklusive</b>) bis <code>endIndex</code> ${e} (<b>exklusive</b>). Das sind <code>endIndex - beginIndex</code> = ${e-b} Zeichen.`:`Ab Index ${b} (inklusive) bis zum Ende des Strings.`}}
+  else if(m==='toUpperCase()'||m==='toLowerCase()'){const up=m==='toUpperCase()',r=up?s.toUpperCase():s.toLowerCase();call=`str.${up?'toUpperCase':'toLowerCase'}()`;type='String';res=lit(r);
+    rows=row('str',s,k=>s[k]!==r[k]?'in':'')+row('Ergebnis',r,k=>s[k]!==r[k]?'hit':'');
+    expl=`Es entsteht ein <b>neuer</b> String. Geänderte Zeichen sind markiert, alle anderen (Ziffern, Leerzeichen, Satzzeichen) bleiben gleich. <code>str</code> selbst wird nicht verändert.`}
+  else if(m==='compareTo()'){const o=S.o;call=`str.compareTo(${lit(o)})`;type='int';
+    let k=0;const L=Math.min(n,o.length);while(k<L&&s[k]===o[k])k++;
+    const r=k<L?s.charCodeAt(k)-o.charCodeAt(k):n-o.length;res=r;
+    const cls=str=>i=>i<k?'same':i===k&&k<L?'diff':'';
+    rows=row('str',s,cls(s))+row('anderer',o,cls(o));
+    expl=k<L?`Die Zeichen werden von vorne verglichen. An Index ${k} unterscheiden sie sich: <code>${esc(chLit(s[k]))}</code> (${s.charCodeAt(k)}) und <code>${esc(chLit(o[k]))}</code> (${o.charCodeAt(k)}). Das Ergebnis ist die Differenz der Zeichencodes: ${s.charCodeAt(k)} - ${o.charCodeAt(k)} = <b>${r}</b>.`
+      :r===0?'Alle Zeichen sind gleich und beide Strings gleich lang. Das Ergebnis ist <b>0</b>.':`Alle ${L} Zeichen des kürzeren Strings stimmen überein. Dann entscheidet die Länge: ${n} - ${o.length} = <b>${r}</b>.`;
+    expl+=r<0?' <b>Negativ</b>: <code>str</code> steht lexikographisch <b>vor</b> dem anderen String.':r>0?' <b>Positiv</b>: <code>str</code> steht lexikographisch <b>hinter</b> dem anderen String.':''}
+  else if(m==='equals()'){const o=S.o;call=`str.equals(${lit(o)})`;type='boolean';res=String(s===o);
+    let k=0;const L=Math.min(n,o.length);while(k<L&&s[k]===o[k])k++;
+    rows=row('str',s,i=>i<k?'same':i===k&&k<L?'diff':'')+row('anderer',o,i=>i<k?'same':i===k&&k<L?'diff':'');
+    expl=s===o?'Beide Strings enthalten <b>dieselben Zeichen</b> in derselben Reihenfolge. <code>equals()</code> vergleicht den <b>Inhalt</b>. (Mit <code>==</code> würde man dagegen nur die <b>Referenzen</b> vergleichen.)':
+      k<L?`Index ${k} unterscheidet sich, also <b>false</b>. Groß- und Kleinschreibung zählt!`:`Unterschiedlich lang, also <b>false</b>.`}
+  $('call').innerHTML=Viz.hl(`${type||'var'} ergebnis = ${call};`,['String']);
+  $('rows').innerHTML=rows;
+  $('err').hidden=!err;if(err)$('err').innerHTML=err;
+  $('res').innerHTML=err?'':`${esc(String(res))}<small>Rückgabe vom Typ ${type}</small>`;
+  $('expl').innerHTML=err?'':expl;
+}
+$('m').onclick=e=>{const b=e.target.closest('button');if(b){S.m=b.dataset.m;params();render()}};
+$('s').oninput=render;
+const h=decodeURIComponent(location.hash.slice(1));if(M.includes(h))S.m=h;
+params();render();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

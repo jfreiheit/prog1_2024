@@ -10,7 +10,7 @@ Betrachten wir nochmal zur Wiederholung unsere Vererbungshierarchie aus dem vorh
 - Die Klasse `Rechteck` erbt von `Viereck` und somit **auch von** `Object`. 
 - Die Klasse `Quadrat` erbt von `Rechteck` und somit auch von `Viereck` und somit **auch von** `Object`. 
 
-Wenn wir uns nun noch daran erinnern, dass wir beim [Erstellen der Konstruktoren](vererbung.md#der-konstruktor-von-rechteck-das-schlusselwort-super) gesagt haben, dass bei der Objekterzeugung auch immer ein Objekt der Elternklasse erzeugt wird, dann bedeutet das, dass für jedes Objekt auch immer ein Objekt der Klasse `Object` erzeugt wird. 
+Wenn wir uns nun noch daran erinnern, dass wir beim [Erstellen der Konstruktoren](vererbung.md#der-konstruktor-von-rechteck-das-schlusselwort-super) gesagt haben, dass bei der Objekterzeugung auch immer der Konstruktor der Elternklasse ausgeführt wird und das Objekt alle Teile der Elternklasse enthält, dann bedeutet das, dass jedes Objekt auch einen `Object`-Teil enthält und dass bei jeder Objekterzeugung auch der Konstruktor von `Object` ausgeführt wird. 
 
 Wenn wir uns nun auch noch daran erinnern, dass in einer Vererbungshierarchie immer die *is-a*-Relation (*ist ein*) gilt (jedes `Rechteck` ist ein `Viereck`, jedes `Quadrat` ist ein `Rechteck` ist ein `Viereck`), dann gilt dass **jedes** Objekt auch ein Objekt vom Typ `Object` ist. Das bedeutet insbesondere, dass jedes Objekt alle Objekteigenschaften (Objektmethoden) der Klasse `Object` geerbt hat. 
 
@@ -157,10 +157,10 @@ System.out.println(v.getClass());		// Laufzeittyp von v ist Rechteck
 ```
 erzeugt die Ausgabe
 ```bash
-class themen.vererbung.Rechteck
+class Rechteck
 ```
 
-Wir können also auch soetwas machen:
+Wir können also auch so etwas machen:
 ```java linenums="1"
 Viereck[] va = new Viereck[3];
 va[0] = new Viereck(10,20,30,40);		// Compilertyp von va[0] ist Viereck, Laufzeittyp ist Viereck
@@ -172,7 +172,7 @@ System.out.println(va[1].getClass());	// Rechteck
 System.out.println(va[2].getClass());	// Quadrat
 ```
 
-Das bedeutet auch, dass sogar soetwas möglich ist:
+Das bedeutet auch, dass sogar so etwas möglich ist:
 ```java linenums="1"
 Object o1 = new Viereck(10,20,30,40);	// Compilertyp von o1 ist Object, Laufzeittyp ist Viereck
 Object o2 = new Rechteck(10, 20);		// Compilertyp von o2 ist Object, Laufzeittyp ist Rechteck
@@ -204,7 +204,7 @@ haben, `v` also den Compilertyp `Viereck` hat und den Laufzeittyp `Rechteck`. K�
 ```java linenums="1"
 System.out.println(v.flaecheninhalt());		// Fehler!
 ```
-aufrufen? Die Antwort ist **nein!** Das ist auch insofern logisch, als dass dieser Aufruf ja bereits zum Compilezeit möglich sein muss. Dem Typ `Viereck` steht diese Methode aber nicht zur Verfügung. Das geht also nicht. Was wir aber in diesem Fall machen können, ist eine [explizite Typkonvertierung](variablen.md#explizite-typkonvertierung). 
+aufrufen? Die Antwort ist **nein!** Das ist auch insofern logisch, als dass dieser Aufruf ja bereits zur Compilezeit möglich sein muss. Dem Typ `Viereck` steht diese Methode aber nicht zur Verfügung. Das geht also nicht. Was wir aber in diesem Fall machen können, ist eine [explizite Typkonvertierung](variablen.md#explizite-typkonvertierung). 
 ```java linenums="1"
 Viereck v = new Rechteck(10, 20);
 Rechteck r = (Rechteck)v; 			// geht, weil der Laufzeittyp Rechteck ist
@@ -217,6 +217,10 @@ Nochmal im Detail:
 - In Zeile `2` definieren wir eine Referenzvariable `r` vom *Compilertyp* `Rechteck`. 
 - Weil `r` vom *Compilertyp* `Rechteck` ist, können wir für `r` die Objektmethode `flaecheninhalt()` aufrufen (für `v` nicht!). 
 - Dass die Typkonvertierung in Zeile `2` auch tatsächlich gelingt, liegt (zur *Laufzeit*) daran, dass der *Laufzeittyp* von `v` `Rechteck` ist. Wäre das nicht der Fall, würde die Typkonvertierung scheitern - aber erst zur Laufzeit (mit einer `ClassCastException`). 
+
+In der folgenden interaktiven Darstellung können Sie Compilertyp und Laufzeittyp selbst wählen. Für jede Zeile sehen Sie, ob der Compiler sie akzeptiert, welche Methode zur Laufzeit ausgeführt wird und ob ein Typecast gelingt.
+
+<iframe src="../files/typen.html#cast" width="100%" height="800" style="border:0; display:block;" loading="lazy" title="Interaktiv: Compilertyp, Laufzeittyp und Typecast"></iframe>
 
 #### `instanceof` vs. `getClass()`
 
@@ -291,9 +295,13 @@ q ist vom Typ Quadrat
 
 > Die Methode `getClass()` liefert also den **konkretesten (speziellsten)** Laufzeittypen zurück. Mit `instanceof` können **alle** Laufzeittypen abgefragt werden. Für eine beliebige Variable `var`, egal welchen Referenztyps, gilt immer, dass `var instanceof Object` `true` ergibt, d.h. jede Referenzvariable ist immer auch vom (Laufzeit-)Typ `Object`. 
 
+In der folgenden interaktiven Darstellung können Sie `getClass()` und `instanceof` für verschiedene Compiler- und Laufzeittypen ausprobieren.
+
+<iframe src="../files/typen.html#instanceof" width="100%" height="800" style="border:0; display:block;" loading="lazy" title="Interaktiv: instanceof und getClass()"></iframe>
+
 ### Die Objektmethode `toString()`
 
-In jeder Klasse, die wir erstellen, erben wir von `Object` die Objektmethode `toString()`. Wenden wir diese Methode also einmal für unsere Klasse `Viereck`an:
+In jeder Klasse, die wir erstellen, erben wir von `Object` die Objektmethode `toString()`. Wenden wir diese Methode also einmal für unsere Klasse `Viereck` an:
 ```java linenums="1"
 Viereck v = new Viereck(10,20,30,40);
 System.out.println(v.toString());
@@ -316,8 +324,8 @@ existieren. Wenn wir `System.out.println(v.toString());` aufrufen, wird die Impl
 
 Wenn wir nun also die Methode `toString()` **überschreiben** (ist ja von `Object` geerbt), dann gewinnen wir zwei Effekte:
 
-1. wir erstellen eine textuelle Reprässentation unserer Objekte und
-2. wir müssen `System.out.println()` nur noch die Referenzvariable `ref` auf unser Obejkt übergeben (und nicht `ref.toString()`)
+1. wir erstellen eine textuelle Repräsentation unserer Objekte und
+2. wir müssen `System.out.println()` nur noch die Referenzvariable `ref` auf unser Objekt übergeben (und nicht `ref.toString()`)
 
 Erweitern wir also die Klasse `Viereck` um eine Implementierung der `toString()`-Methode:
 ```java linenums="1" hl_lines="24-28"
@@ -352,7 +360,7 @@ public class Viereck
 }
 ```
 
-Wir verwenden auch hier die `@Override`-Annotation, um dem Compiler zu sagen, dass wir die `toString()`-Methode von `Object` überschreiben wollen (nicht, dass wir z.B. ausversehen `tostring()` schreiben und somit eine neue Objektmethode erstellen). In der `toString()`-Methode implementieren wir eine geeignete Repräsentation des Objektes (hier die Seitenlängen des Vierecks). Nun erzeugen die Anweisungen
+Wir verwenden auch hier die `@Override`-Annotation, um dem Compiler zu sagen, dass wir die `toString()`-Methode von `Object` überschreiben wollen (nicht, dass wir z.B. aus Versehen `tostring()` schreiben und somit eine neue Objektmethode erstellen). In der `toString()`-Methode implementieren wir eine geeignete Repräsentation des Objektes (hier die Seitenlängen des Vierecks). Nun erzeugen die Anweisungen
 ```java linenums="1"
 Viereck v = new Viereck(10,20,30,40);
 System.out.println(v);		// entspricht System.out.println(v.toString());
@@ -364,6 +372,10 @@ eine deutlich bessere Ausgabe, nämlich
 
 > Wir sollten uns angewöhnen, die `toString()`-Methode **immer**, d.h. in allen Klassen, die wir erstellen, zu überschreiben!
 
+
+In der folgenden interaktiven Darstellung sehen Sie, welche `toString()`-Methode bei `System.out.println(v)` ausgeführt wird, mit und ohne Überschreiben.
+
+<iframe src="../files/equals.html#tostring" width="100%" height="900" style="border:0; display:block;" loading="lazy" title="Interaktiv: println und toString()"></iframe>
 
 ### Die Objektmethode `equals()`
 
@@ -433,7 +445,7 @@ Natürlich erwarten wir, dass sich das aufrufende Viereck mit einem anderen Vier
 ```java
 Viereck v = new Viereck(10,20,30,40);
 Point p = new Point(3,4);
-Systems.out.println(v.equals(p));
+System.out.println(v.equals(p));
 ```
 
 Das soll natürlich `false` ergeben. Die Implementierung von `equals(Object o)` muss folgende Bedingungen erfüllen:
@@ -456,7 +468,7 @@ public boolean equals(Object other)
 {
 	if(other==null) return false; 		// Null-Akzeptanz
 	if(this==other) return true; 		// Reflexivität
-	if(this.getClass() != other.getClass()) return false; 			// ungleiche Typen
+	if(this.getClass() != other.getClass()) return false; 			// ungleiche Typen
 
 	// wenn wir hier die Methode noch nicht verlassen haben, dann
 	// wissen wir, dass other vom Typ Viereck ist und auf ein 
@@ -480,7 +492,7 @@ public boolean equals(Object other)
 {
 	if(other==null) return false; 		// Null-Akzeptanz
 	if(this==other) return true; 		// Reflexivität
-	if(this.getClass() != other.getClass()) return false; 			// ungleiche Typen
+	if(this.getClass() != other.getClass()) return false; 			// ungleiche Typen
 
 	// wenn wir hier die Methode noch nicht verlassen haben, dann
 	// wissen wir, dass other vom Typ Viereck ist und auf ein 
@@ -510,8 +522,12 @@ System.out.println(v3.equals(v5)); 		// false
 System.out.println(v3.equals(null)); 	// false
 ```
 
+In der folgenden interaktiven Darstellung können Sie `equals()` für verschiedene Objekte Schritt für Schritt ausführen und sehen, an welcher Prüfung die Methode endet.
+
+<iframe src="../files/equals.html#equals" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: equals() Schritt für Schritt"></iframe>
+
 !!! success "Zusammenfassung"
-	Mithilfe der `equals()`-Methode haben wir eine einheitliche Möglichkeit, die Gleichheit von Objekten zu definieren. Die Implementierung der `equals()`-Methode folgt immer dem gleichen Schema. Wir führen zunächst die drei Prüfungen auf Null-Akzeptanz, Reflexivität und ungleiche Typen aus, konvertieren `other` dann in unseren Klassentyp und führen den eigentlichen Vergleich auf Gleichheit der Objekte durch. Wir sollten `equals()`, wie auch `toString()`, von nun an für alle unsere Klassen implmentieren. 
+	Mithilfe der `equals()`-Methode haben wir eine einheitliche Möglichkeit, die Gleichheit von Objekten zu definieren. Die Implementierung der `equals()`-Methode folgt immer dem gleichen Schema. Wir führen zunächst die drei Prüfungen auf Null-Akzeptanz, Reflexivität und ungleiche Typen aus, konvertieren `other` dann in unseren Klassentyp und führen den eigentlichen Vergleich auf Gleichheit der Objekte durch. Wir sollten `equals()`, wie auch `toString()`, von nun an für alle unsere Klassen implementieren. 
 
 ### Die Objektmethode `hashCode()`
 
@@ -581,7 +597,7 @@ public void printArray(Object[] arr)
 	// Ausgabe eines Object[]-Arrays
 }
 ```
-, dann wird durch den Typs des als Parameter übergebenen Arrays klar, welche dieser Methoden aufgerufen wird. Es wird also unter vielen Implementierungen durch den Compiler die "richtige" ausgewählt. 
+, dann wird durch den Typ des als Parameter übergebenen Arrays klar, welche dieser Methoden aufgerufen wird. Es wird also unter vielen Implementierungen durch den Compiler die "richtige" ausgewählt. 
 
 ### Dynamische Polymorphie
 
@@ -622,7 +638,7 @@ public class SubSub extends Sub
 Die Klasse `Sub` erbt von `Base` und die Klasse `SubSub` erbt von `Sub`. In beiden Kindklassen wird die Methode `methodBase()` überschrieben, die in `Base` erstmalig definiert wird. Angenommen, wir haben nun folgende `main()`-Methode:
 
 ```java linenums="1"
-public void main() 
+public static void main(String[] args)
 {
 	Base[] base = new Base[3];
 	base[0] = new Base();		// Compilertyp Base, Laufzeittyp Base
@@ -635,7 +651,7 @@ public void main()
 }	
 ```
 
-Wir erstellen uns also ein Array, deren Elemente vom Compilertyp `Base` sind. Das erste Element ist eine Referenz auf ein `Base`-Objekt, das zweite Element ist eine Referenz auf ein `Sub`-Objekt und das dritte zeigt auf ein `SubSub`-Objekt. Für alle drei Referenzvariablen wird nun die `methodBase()`-Methode aufgerufen. Es werden folgende Ausgaben erzeugt:
+Wir erstellen uns also ein Array, dessen Elemente vom Compilertyp `Base` sind. Das erste Element ist eine Referenz auf ein `Base`-Objekt, das zweite Element ist eine Referenz auf ein `Sub`-Objekt und das dritte zeigt auf ein `SubSub`-Objekt. Für alle drei Referenzvariablen wird nun die `methodBase()`-Methode aufgerufen. Es werden folgende Ausgaben erzeugt:
 
 ```bash
 Base
@@ -649,14 +665,18 @@ Das bedeutet, dass die Laufzeitumgebung von Java die *speziellstmögliche* Imple
 - Der speziellste Laufzeittyp von `base[1]` ist `Sub` und somit wird die `methodBase()`-Implementierung der Klasse `Sub` verwendet. 
 - Der speziellste Laufzeittyp von `base[2]` ist `SubSub` und somit wird die `methodBase()`-Implementierung der Klasse `SubSub` verwendet. 
 
+In der folgenden interaktiven Darstellung sehen Sie Schritt für Schritt, wie der Compiler und die Laufzeitumgebung bei `base[i].methodBase()` zusammenarbeiten. Schalten Sie auch einmal das Überschreiben in `Sub` oder `SubSub` ab und beobachten Sie, welche Implementierung dann ausgeführt wird.
+
+<iframe src="../files/polymorphie.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Dynamische Polymorphie"></iframe>
+
 ??? note "Übung 1 – `equals()` und `toString()` implementieren"
 	Erstellen Sie eine Klasse `Farbe` mit den Objektvariablen `rot`, `gruen`, `blau` (alle `int`, Wertbereich 0–255).
 
 	- Überschreiben Sie `toString()`, sodass die Farbe als `"rgb(rot, gruen, blau)"` zurückgegeben wird.
-	- Überschreiben Sie `equals(Object o)`, sodass zwei `Farbe`-Objekte als gleich gelten, wenn alle drei Komponenten übereinstimmen. Vergessen Sie nicht `instanceof` zu prüfen.
+	- Überschreiben Sie `equals(Object o)`, sodass zwei `Farbe`-Objekte als gleich gelten, wenn alle drei Komponenten übereinstimmen. Vergessen Sie nicht, die Typen mit `getClass()` zu vergleichen.
 
 ??? note "Übung 2 – Polymorphie beobachten"
-	Gegeben sei folgende Ausgabe in `main()`:
+	Gegeben seien folgende Anweisungen in `main()`:
 
 	```java
 	Object[] objekte = new Object[3];
@@ -671,7 +691,7 @@ Das bedeutet, dass die Laufzeitumgebung von Java die *speziellstmögliche* Imple
 
 	Was wird ausgegeben? Erklären Sie, warum Polymorphie hier eine Rolle spielt.
 
-	> **Antwort:** Es wird die `toString()`-Methode der jeweiligen Laufzeittypen aufgerufen: `Point.toString()`, `String.toString()`, `Integer.toString()`. Das ist Polymorphie: dieselbe Nachricht (`toString()`) wird je nach Laufzeittyp unterschiedlich interpretiert.
+	> **Antwort:** Es wird die `toString()`-Methode der jeweiligen Laufzeittypen aufgerufen: `String.toString()` liefert `Hallo Welt`, `Integer.toString()` liefert `42`. Für das `Point`-Objekt wird ab `Point` nach `toString()` gesucht. Da `Point` (in unserer Implementierung) `toString()` nicht überschreibt, wird die geerbte Methode `Object.toString()` ausgeführt und es erscheint etwas wie `Point@1b6d3586`. Das ist Polymorphie: dieselbe Nachricht (`toString()`) wird je nach Laufzeittyp unterschiedlich interpretiert.
 
 ??? note "Übung 3 – `hashCode()` und Konsistenz"
 	Wie verhält sich `hashCode()` in Bezug auf `equals()`? Formulieren Sie den Java-Vertrag (*contract*) zwischen `equals()` und `hashCode()` in eigenen Worten und erläutern Sie, warum dieser Vertrag für die Verwendung in Collections (z.B. `HashMap`) wichtig ist.

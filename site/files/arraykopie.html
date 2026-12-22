@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays kopieren und verketten</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Schritt für Schritt wird ein Array elementweise in ein neues Array kopiert, wahlweise mit einer anderen Länge (kürzer, gleich lang, länger), oder zwei Arrays werden zu einem neuen Array verkettet. Man sieht Indizes, Bedingungen und welche Werte wohin kopiert werden.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.ctl input[type=number]{width:5em}
+.box.skip{background:#fff;color:#bdbdbd;border:2px dashed #d0d0d0;text-decoration:line-through}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<div class="rows" id="rows"></div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+<div class="ctl" id="opts"></div>
+<div class="out" id="out"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player,R}=Viz;
+const C={"laenge": ["public static int[] copyArray(int[] original, int newLength)", "{", "\tint[] copy = new int[newLength];", "\tif(original.length<=newLength)", "\t{", "\t\tfor(int index=0; index<original.length; index++)", "\t\t{", "\t\t\tcopy[index]=original[index];", "\t\t}", "\t}", "\telse", "\t{", "\t\tfor(int index=0; index<copy.length; index++)", "\t\t{", "\t\t\tcopy[index]=original[index];", "\t\t}", "\t}", "\treturn copy;", "}"], "verketten": ["public static int[] concatArrays(int[] a, int[] b)", "{", "\tint[] c = new int[a.length+b.length];", "", "\tfor(int index=0; index<a.length; index++)", "\t{", "\t\tc[index] = a[index];", "\t}", "\tfor(int index=0; index<b.length; index++)", "\t{", "\t\tc[index+a.length] = b[index];", "\t}", "\treturn c;", "}"]};
+const MODE=location.hash.slice(1)==='verketten'?'verketten':'laenge';
+const S={orig:[8,13,11,4,7,2,5,1,15,5],nl:8,a:[3,8,1,9,4,7],b:[5,2,6,0]};
+const LINES=MODE==='laenge'?C.laenge:C.verketten;
+const ln=(s,from=0)=>{for(let k=from;k<LINES.length;k++)if(LINES[k].includes(s))return k;throw Error(s)};
+
+if(MODE==='laenge'){
+  $('ttl').innerHTML='Array kopieren mit neuer Länge: <code>copyArray(original, newLength)</code>';
+  $('lead').innerHTML='Die Kopie bekommt die Länge <code>newLength</code>. Ist sie länger als das Original, werden alle Werte kopiert und der Rest bleibt 0. Ist sie kürzer, werden nur die ersten <code>newLength</code> Werte kopiert. Die Schleifenbedingung muss jeweils zum <b>kürzeren</b> Array passen.';
+  $('opts').innerHTML='<label for="nl">newLength =</label><input id="nl" type="number" min="0" max="20" value="8"><div class="seg" role="group" aria-label="Beispiele" id="pre"><button type="button" data-v="8">8 (kürzer)</button><button type="button" data-v="10">10 (gleich)</button><button type="button" data-v="18">18 (länger)</button></div><button type="button" id="again">Neue Zahlen</button>';
+}else{
+  $('ttl').innerHTML='Arrays verketten: <code>concatArrays(a, b)</code>';
+  $('lead').innerHTML='<code>c</code> ist so lang wie <code>a</code> und <code>b</code> zusammen. Die Werte von <code>a</code> landen an denselben Indizes, die Werte von <code>b</code> um <code>a.length</code> Stellen nach rechts verschoben: <code>c[index+a.length] = b[index]</code>.';
+  $('opts').innerHTML='<button type="button" id="again">Neue Zahlen</button><button type="button" id="ex">Beispiel wie in der Abbildung (6 und 4)</button>';
+}
+
+function buildLaenge(){
+  const o=S.orig,n=o.length,nl=S.nl,st=[];
+  let c=null,ix,src=-1,dst=-1,lim=null;
+  const v=x=>st.push(Object.assign({rows:[['original',o,{src,ptr:ix,lim}],...(c?[['copy',c.slice(),{dst,ptr:ix,isNew:true}]]:[])],vars:[['original.length',n],['newLength',nl],...(c?[['copy.length',nl]]:[]),...(ix!==undefined?[['index',ix,{big:true,hot:x.hot==='index'}]]:[])]},x));
+  v({line:0,t:'Aufruf',m:`<code>copyArray(original, ${nl})</code>: Das Original hat die Länge ${n}, die Kopie soll die Länge ${nl} bekommen.`});
+  c=Array(nl).fill(null);
+  v({line:ln('new int[newLength]'),t:'Neues Array',m:`<code>new int[newLength]</code> erzeugt das Array <code>copy</code> mit ${nl} Plätzen. Alle haben den Standardwert 0.`});
+  const cond=n<=nl,L4=ln('if(original.length<=newLength)');
+  v({line:L4,t:'Fallunterscheidung',m:cond?`Das Original passt vollständig in die Kopie. Kopiert werden alle ${n} Werte, deshalb läuft die Schleife bis <code>original.length</code>.`:`Die Kopie ist kürzer. Kopiert werden nur die ersten ${nl} Werte, deshalb läuft die Schleife bis <code>copy.length</code>. Würde sie bis <code>original.length</code> laufen, gäbe es eine <code>ArrayIndexOutOfBoundsException</code>.`,cond:`original.length &lt;= newLength → ${n} &lt;= ${nl} → <b>${cond}</b>`});
+  const lim2=cond?n:nl,F=cond?ln('for(',L4):ln('for(',ln('else')),B=F+2,limName=cond?'original.length':'copy.length';
+  lim=cond?null:nl;
+  for(let i=0;;i++){
+    ix=i;src=-1;dst=-1;const go=i<lim2;
+    v({line:F,t:go?(i?'index++ und Bedingung':'Schleifenstart'):'Schleifenende',m:(i?`<code>index++</code>: index wird ${i}. `:'<code>int index=0</code>. ')+`Prüfe <code>index&lt;${limName}</code>, also <code>${i}&lt;${lim2}</code> → <b>${go}</b>.`+(go?'':cond&&nl>n?` Die Plätze ${n} bis ${nl-1} der Kopie behalten den Wert 0.`:''),hot:'index'});
+    if(!go)break;
+    c[i]=o[i];src=i;dst=i;
+    v({line:B,t:`Kopieren ${i+1} von ${lim2}`,m:`<code>copy[${i}]=original[${i}]</code>: <b>${o[i]}</b> wird kopiert.`});
+  }
+  ix=undefined;src=-1;dst=-1;
+  v({line:ln('return copy'),t:'Rückgabe',m:`Die Kopie (Länge ${nl}) wird zurückgegeben. Das Original bleibt unverändert.`,done:true});
+  return st;
+}
+function buildVerketten(){
+  const a=S.a,b=S.b,na=a.length,nb=b.length,st=[];
+  let c=null,ix,which=null,src=-1,dst=-1;
+  const v=x=>st.push(Object.assign({rows:[['a',a,{src:which==='a'?src:-1,ptr:which==='a'?ix:undefined}],['b',b,{src:which==='b'?src:-1,ptr:which==='b'?ix:undefined}],...(c?[['c',c.slice(),{dst,ptr:dst>=0?(which==='b'?'index+a.length':'index'):undefined,ptrAt:dst,isNew:true,split:na}]]:[])],
+    vars:[['a.length',na],['b.length',nb],...(c?[['c.length',na+nb]]:[]),...(ix!==undefined?[['index',ix,{big:true,hot:x.hot==='index'}]]:[])]},x));
+  v({line:0,t:'Aufruf',m:`<code>concatArrays(a, b)</code> mit <code>a.length = ${na}</code> und <code>b.length = ${nb}</code>.`});
+  c=Array(na+nb).fill(null);
+  v({line:ln('new int['),t:'Neues Array',m:`<code>c</code> bekommt die Länge <code>a.length+b.length</code> = ${na}+${nb} = <b>${na+nb}</b>.`});
+  const F1=ln('for('),F2=ln('for(',F1+1);
+  for(const [arr,name,F] of [[a,'a',F1],[b,'b',F2]]){
+    which=name;
+    for(let i=0;;i++){
+      ix=i;src=-1;dst=-1;const go=i<arr.length;
+      v({line:F,t:go?(i?'index++ und Bedingung':(name==='a'?'Erste Schleife':'Zweite Schleife')):'Schleifenende',m:(i?`<code>index++</code>: index wird ${i}. `:'<code>int index=0</code>. ')+`Prüfe <code>${i}&lt;${name}.length</code> → <b>${go}</b>.`+(go?'':name==='a'?' Alle Werte von <code>a</code> sind kopiert.':' Alle Werte von <code>b</code> sind kopiert.'),hot:'index'});
+      if(!go)break;
+      const t=name==='a'?i:i+na;c[t]=arr[i];src=i;dst=t;
+      v({line:F+2,t:name==='a'?`a[${i}] kopieren`:`b[${i}] kopieren`,m:name==='a'?`<code>c[${i}] = a[${i}]</code>: <b>${arr[i]}</b> landet an <b>demselben</b> Index.`:`<code>c[index+a.length] = b[index]</code>: Der Zielindex ist <code>${i}+${na}</code> = <b>${t}</b>. Der Wert <b>${arr[i]}</b> landet also an Index ${t}.`,cond:name==='b'?`index+a.length → ${i}+${na} → <b>${t}</b>`:undefined});
+    }
+  }
+  ix=undefined;which=null;src=-1;dst=-1;
+  v({line:ln('return c'),t:'Rückgabe',m:'Das neue Array <code>c</code> wird zurückgegeben. <code>a</code> und <code>b</code> bleiben unverändert.',done:true});
+  return st;
+}
+function row(name,arr,o){
+  return `<p class="rowlab">${name}${o.split?` <span style="font-size:12px">(Index 0 bis ${o.split-1} aus a, ab ${o.split} aus b)</span>`:''}</p><div class="row">`+arr.map((x,k)=>{
+    const cur=o.isNew?k===o.dst:k===o.src,empty=o.isNew&&x===null,skip=o.lim!=null&&k>=o.lim;
+    const ptr=o.ptrAt!==undefined?(k===o.ptrAt?o.ptr:''):(k===o.ptr?'index':'');
+    return Viz.cell({i:k,v:x===null?0:x,cur,cls:empty?'new':skip?'skip':(o.split!==undefined&&k>=o.split&&!empty?'part':''),ptr:o.ptr!==undefined||o.ptrAt!==undefined?ptr:undefined})}).join('')+'</div>';
+}
+function draw(s,i,n,steps){
+  Viz.code($('code'),LINES,s.line);
+  Viz.msg($('msg'),s,i,n);
+  $('rows').innerHTML=s.rows.map(([nm,arr,o])=>row(nm,arr,o)).join('');
+  Viz.vars($('vars'),s.vars);
+  const fin=steps[steps.length-1].rows.at(-1)[1];
+  $('out').innerHTML=MODE==='laenge'
+    ?`int[] original = {${S.orig.join(', ')}};<br>`+(s.done?`int[] copy = {${fin.map(x=>x??0).join(', ')}};`:'<span>Ergebnis erscheint nach dem letzten Schritt.</span>')
+    :`int[] a = {${S.a.join(', ')}};<br>int[] b = {${S.b.join(', ')}};<br>`+(s.done?`int[] c = {${fin.join(', ')}};`:'<span>Ergebnis erscheint nach dem letzten Schritt.</span>');
+  if(MODE==='laenge'){if(document.activeElement!==$('nl'))$('nl').value=S.nl;Viz.pressed(Object.fromEntries([...$('pre').children].map(b=>[b.id||(b.id='p'+b.dataset.v),+b.dataset.v===S.nl])))}
+}
+const P=player({build:MODE==='laenge'?buildLaenge:buildVerketten,draw,speed:650});
+if(MODE==='laenge'){
+  $('pre').onclick=e=>{const b=e.target.closest('button');if(b){S.nl=+b.dataset.v;P.rebuild()}};
+  $('nl').oninput=e=>{const v=parseInt(e.target.value,10);if(v>=0&&v<=20){S.nl=v;P.rebuild()}};
+  $('again').onclick=()=>{S.orig=Array.from({length:10},()=>R(20));P.rebuild()};
+}else{
+  $('again').onclick=()=>{S.a=Array.from({length:2+R(5)},()=>R(10));S.b=Array.from({length:2+R(4)},()=>R(10));P.rebuild()};
+  $('ex').onclick=()=>{S.a=[3,8,1,9,4,7];S.b=[5,2,6,0];P.rebuild()};
+}
+P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

@@ -757,6 +757,46 @@
   
   
     <li class="md-nav__item">
+      <a href="../refactoring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Refactoring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Debugging mit Eclipse
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tools/" class="md-nav__link">
         
   
@@ -1010,7 +1050,7 @@ Das bedeutet, dass <em>jede</em> Klasse von der Klasse <code>Object</code> erbt.
 <li>Die Klasse <code>Rechteck</code> erbt von <code>Viereck</code> und somit <strong>auch von</strong> <code>Object</code>. </li>
 <li>Die Klasse <code>Quadrat</code> erbt von <code>Rechteck</code> und somit auch von <code>Viereck</code> und somit <strong>auch von</strong> <code>Object</code>. </li>
 </ul>
-<p>Wenn wir uns nun noch daran erinnern, dass wir beim <a href="../vererbung/#der-konstruktor-von-rechteck-das-schlusselwort-super">Erstellen der Konstruktoren</a> gesagt haben, dass bei der Objekterzeugung auch immer ein Objekt der Elternklasse erzeugt wird, dann bedeutet das, dass für jedes Objekt auch immer ein Objekt der Klasse <code>Object</code> erzeugt wird. </p>
+<p>Wenn wir uns nun noch daran erinnern, dass wir beim <a href="../vererbung/#der-konstruktor-von-rechteck-das-schlusselwort-super">Erstellen der Konstruktoren</a> gesagt haben, dass bei der Objekterzeugung auch immer der Konstruktor der Elternklasse ausgeführt wird und das Objekt alle Teile der Elternklasse enthält, dann bedeutet das, dass jedes Objekt auch einen <code>Object</code>-Teil enthält und dass bei jeder Objekterzeugung auch der Konstruktor von <code>Object</code> ausgeführt wird. </p>
 <p>Wenn wir uns nun auch noch daran erinnern, dass in einer Vererbungshierarchie immer die <em>is-a</em>-Relation (<em>ist ein</em>) gilt (jedes <code>Rechteck</code> ist ein <code>Viereck</code>, jedes <code>Quadrat</code> ist ein <code>Rechteck</code> ist ein <code>Viereck</code>), dann gilt dass <strong>jedes</strong> Objekt auch ein Objekt vom Typ <code>Object</code> ist. Das bedeutet insbesondere, dass jedes Objekt alle Objekteigenschaften (Objektmethoden) der Klasse <code>Object</code> geerbt hat. </p>
 <blockquote>
 <p>Jedes Objekt (egal von welchem Referenztyp) ist auch ein Objekt vom Typ <code>Object</code> und hat alle Objektmethoden von <code>Object</code> geerbt.</p>
@@ -1238,9 +1278,9 @@ Wichtig: <code>getClass()</code> gibt jedoch nicht den <em>Compilertyp</em>, son
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="na">getClass</span><span class="p">());</span><span class="w">       </span><span class="c1">// Laufzeittyp von v ist Rechteck</span>
 </span></code></pre></div></td></tr></table></div>
 erzeugt die Ausgabe
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>class<span class="w"> </span>themen.vererbung.Rechteck
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>class<span class="w"> </span>Rechteck
 </span></code></pre></div></p>
-<p>Wir können also auch soetwas machen:
+<p>Wir können also auch so etwas machen:
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-9-1">1</a></span>
 <span class="normal"><a href="#__codelineno-9-2">2</a></span>
 <span class="normal"><a href="#__codelineno-9-3">3</a></span>
@@ -1257,7 +1297,7 @@ erzeugt die Ausgabe
 </span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">va</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">.</span><span class="na">getClass</span><span class="p">());</span><span class="w">   </span><span class="c1">// Rechteck</span>
 </span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">va</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">.</span><span class="na">getClass</span><span class="p">());</span><span class="w">   </span><span class="c1">// Quadrat</span>
 </span></code></pre></div></td></tr></table></div></p>
-<p>Das bedeutet auch, dass sogar soetwas möglich ist:
+<p>Das bedeutet auch, dass sogar so etwas möglich ist:
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-10-1">1</a></span>
 <span class="normal"><a href="#__codelineno-10-2">2</a></span>
 <span class="normal"><a href="#__codelineno-10-3">3</a></span>
@@ -1292,7 +1332,7 @@ erzeugt die Ausgabe
 haben, <code>v</code> also den Compilertyp <code>Viereck</code> hat und den Laufzeittyp <code>Rechteck</code>. Können wir dann 
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-13-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="na">flaecheninhalt</span><span class="p">());</span><span class="w">     </span><span class="c1">// Fehler!</span>
 </span></code></pre></div></td></tr></table></div>
-aufrufen? Die Antwort ist <strong>nein!</strong> Das ist auch insofern logisch, als dass dieser Aufruf ja bereits zum Compilezeit möglich sein muss. Dem Typ <code>Viereck</code> steht diese Methode aber nicht zur Verfügung. Das geht also nicht. Was wir aber in diesem Fall machen können, ist eine <a href="../variablen/#explizite-typkonvertierung">explizite Typkonvertierung</a>. 
+aufrufen? Die Antwort ist <strong>nein!</strong> Das ist auch insofern logisch, als dass dieser Aufruf ja bereits zur Compilezeit möglich sein muss. Dem Typ <code>Viereck</code> steht diese Methode aber nicht zur Verfügung. Das geht also nicht. Was wir aber in diesem Fall machen können, ist eine <a href="../variablen/#explizite-typkonvertierung">explizite Typkonvertierung</a>. 
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-14-1">1</a></span>
 <span class="normal"><a href="#__codelineno-14-2">2</a></span>
 <span class="normal"><a href="#__codelineno-14-3">3</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1"></a><span class="n">Viereck</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Rechteck</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
@@ -1306,6 +1346,9 @@ aufrufen? Die Antwort ist <strong>nein!</strong> Das ist auch insofern logisch, 
 <li>Weil <code>r</code> vom <em>Compilertyp</em> <code>Rechteck</code> ist, können wir für <code>r</code> die Objektmethode <code>flaecheninhalt()</code> aufrufen (für <code>v</code> nicht!). </li>
 <li>Dass die Typkonvertierung in Zeile <code>2</code> auch tatsächlich gelingt, liegt (zur <em>Laufzeit</em>) daran, dass der <em>Laufzeittyp</em> von <code>v</code> <code>Rechteck</code> ist. Wäre das nicht der Fall, würde die Typkonvertierung scheitern - aber erst zur Laufzeit (mit einer <code>ClassCastException</code>). </li>
 </ul>
+<p>In der folgenden interaktiven Darstellung können Sie Compilertyp und Laufzeittyp selbst wählen. Für jede Zeile sehen Sie, ob der Compiler sie akzeptiert, welche Methode zur Laufzeit ausgeführt wird und ob ein Typecast gelingt.</p>
+<iframe src="../files/typen.html#cast" width="100%" height="800" style="border:0; display:block;" loading="lazy" title="Interaktiv: Compilertyp, Laufzeittyp und Typecast"></iframe>
+
 <h4 id="instanceof-vs-getclass"><code>instanceof</code> vs. <code>getClass()</code><a class="headerlink" href="#instanceof-vs-getclass" title="Permanent link">&para;</a></h4>
 <p>Wie gesagt, ermitteln wir mit <code>getClass()</code> den Laufzeittypen einer Referenzvariablen. Dafür gibt es auch noch ein anderes Schlüsselwort in Java, nämlich <code>instanceof</code>. Das ist ein Operator, mit dessen Hilfe wir einen Vergleich mit Typen anstellen können. Zunächst ein Beispiel:</p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-15-1">1</a></span>
@@ -1406,8 +1449,11 @@ auf der Konsole. Angenommen, wir haben nun folgendes Beispiel:
 <blockquote>
 <p>Die Methode <code>getClass()</code> liefert also den <strong>konkretesten (speziellsten)</strong> Laufzeittypen zurück. Mit <code>instanceof</code> können <strong>alle</strong> Laufzeittypen abgefragt werden. Für eine beliebige Variable <code>var</code>, egal welchen Referenztyps, gilt immer, dass <code>var instanceof Object</code> <code>true</code> ergibt, d.h. jede Referenzvariable ist immer auch vom (Laufzeit-)Typ <code>Object</code>. </p>
 </blockquote>
+<p>In der folgenden interaktiven Darstellung können Sie <code>getClass()</code> und <code>instanceof</code> für verschiedene Compiler- und Laufzeittypen ausprobieren.</p>
+<iframe src="../files/typen.html#instanceof" width="100%" height="800" style="border:0; display:block;" loading="lazy" title="Interaktiv: instanceof und getClass()"></iframe>
+
 <h3 id="die-objektmethode-tostring">Die Objektmethode <code>toString()</code><a class="headerlink" href="#die-objektmethode-tostring" title="Permanent link">&para;</a></h3>
-<p>In jeder Klasse, die wir erstellen, erben wir von <code>Object</code> die Objektmethode <code>toString()</code>. Wenden wir diese Methode also einmal für unsere Klasse <code>Viereck</code>an:
+<p>In jeder Klasse, die wir erstellen, erben wir von <code>Object</code> die Objektmethode <code>toString()</code>. Wenden wir diese Methode also einmal für unsere Klasse <code>Viereck</code> an:
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-21-1">1</a></span>
 <span class="normal"><a href="#__codelineno-21-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1"></a><span class="n">Viereck</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Viereck</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">30</span><span class="p">,</span><span class="mi">40</span><span class="p">);</span>
 </span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="na">toString</span><span class="p">());</span>
@@ -1427,8 +1473,8 @@ aufrufen, also der Methode <code>System.out.println()</code> nur <code>v</code> 
 existieren. Wenn wir <code>System.out.println(v.toString());</code> aufrufen, wird die Implementierung von <code>System.out.println(String s) {}</code> verwendet (der <code>String s</code> wird ausgegeben). Wenn wir <code>System.out.println(v);</code> aufrufen, wird die Implementierung von <code>System.out.println(Object o) {}</code> verwendet und dabei wird nämlich <code>System.out.println(o.toString());</code> aufgerufen. </p>
 <p>Wenn wir nun also die Methode <code>toString()</code> <strong>überschreiben</strong> (ist ja von <code>Object</code> geerbt), dann gewinnen wir zwei Effekte:</p>
 <ol>
-<li>wir erstellen eine textuelle Reprässentation unserer Objekte und</li>
-<li>wir müssen <code>System.out.println()</code> nur noch die Referenzvariable <code>ref</code> auf unser Obejkt übergeben (und nicht <code>ref.toString()</code>)</li>
+<li>wir erstellen eine textuelle Repräsentation unserer Objekte und</li>
+<li>wir müssen <code>System.out.println()</code> nur noch die Referenzvariable <code>ref</code> auf unser Objekt übergeben (und nicht <code>ref.toString()</code>)</li>
 </ol>
 <p>Erweitern wir also die Klasse <code>Viereck</code> um eine Implementierung der <code>toString()</code>-Methode:
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-25-1"> 1</a></span>
@@ -1489,7 +1535,7 @@ existieren. Wenn wir <code>System.out.println(v.toString());</code> aufrufen, wi
 </span></span><span id="__span-25-28"><a id="__codelineno-25-28" name="__codelineno-25-28"></a><span class="hll"><span class="w">    </span><span class="p">}</span>
 </span></span><span id="__span-25-29"><a id="__codelineno-25-29" name="__codelineno-25-29"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div></p>
-<p>Wir verwenden auch hier die <code>@Override</code>-Annotation, um dem Compiler zu sagen, dass wir die <code>toString()</code>-Methode von <code>Object</code> überschreiben wollen (nicht, dass wir z.B. ausversehen <code>tostring()</code> schreiben und somit eine neue Objektmethode erstellen). In der <code>toString()</code>-Methode implementieren wir eine geeignete Repräsentation des Objektes (hier die Seitenlängen des Vierecks). Nun erzeugen die Anweisungen
+<p>Wir verwenden auch hier die <code>@Override</code>-Annotation, um dem Compiler zu sagen, dass wir die <code>toString()</code>-Methode von <code>Object</code> überschreiben wollen (nicht, dass wir z.B. aus Versehen <code>tostring()</code> schreiben und somit eine neue Objektmethode erstellen). In der <code>toString()</code>-Methode implementieren wir eine geeignete Repräsentation des Objektes (hier die Seitenlängen des Vierecks). Nun erzeugen die Anweisungen
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-26-1">1</a></span>
 <span class="normal"><a href="#__codelineno-26-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1"></a><span class="n">Viereck</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Viereck</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">30</span><span class="p">,</span><span class="mi">40</span><span class="p">);</span>
 </span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">v</span><span class="p">);</span><span class="w">      </span><span class="c1">// entspricht System.out.println(v.toString());</span>
@@ -1500,6 +1546,9 @@ eine deutlich bessere Ausgabe, nämlich
 <blockquote>
 <p>Wir sollten uns angewöhnen, die <code>toString()</code>-Methode <strong>immer</strong>, d.h. in allen Klassen, die wir erstellen, zu überschreiben!</p>
 </blockquote>
+<p>In der folgenden interaktiven Darstellung sehen Sie, welche <code>toString()</code>-Methode bei <code>System.out.println(v)</code> ausgeführt wird, mit und ohne Überschreiben.</p>
+<iframe src="../files/equals.html#tostring" width="100%" height="900" style="border:0; display:block;" loading="lazy" title="Interaktiv: println und toString()"></iframe>
+
 <h3 id="die-objektmethode-equals">Die Objektmethode <code>equals()</code><a class="headerlink" href="#die-objektmethode-equals" title="Permanent link">&para;</a></h3>
 <p>Wir wiederholen zunächst nochmal in Kürze den Abschnitt über <a href="../methodenstack/#referenzvergleiche-mit">Referenzvergleiche von Objekten</a>. Angenommen, wir haben folgende Vierecke:
 <div class="language-java highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">Viereck</span><span class="w"> </span><span class="n">v3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Viereck</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">30</span><span class="p">,</span><span class="mi">40</span><span class="p">);</span>
@@ -1594,7 +1643,7 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 <p>Natürlich erwarten wir, dass sich das aufrufende Viereck mit einem anderen Viereck vergleicht. Die Methode ist aber so implementiert, dass jedes beliebige Objekt als Parameter übergeben werden kann. Theoretisch wäre also z.B. folgender Aufruf möglich:
 <div class="language-java highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="n">Viereck</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Viereck</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">30</span><span class="p">,</span><span class="mi">40</span><span class="p">);</span>
 </span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="n">Point</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">);</span>
-</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="n">Systems</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">p</span><span class="p">));</span>
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">p</span><span class="p">));</span>
 </span></code></pre></div></p>
 <p>Das soll natürlich <code>false</code> ergeben. Die Implementierung von <code>equals(Object o)</code> muss folgende Bedingungen erfüllen:</p>
 <ol>
@@ -1626,7 +1675,7 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 </span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3"></a><span class="p">{</span>
 </span><span id="__span-32-4"><a id="__codelineno-32-4" name="__codelineno-32-4"></a><span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="n">other</span><span class="o">==</span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w">       </span><span class="c1">// Null-Akzeptanz</span>
 </span><span id="__span-32-5"><a id="__codelineno-32-5" name="__codelineno-32-5"></a><span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="k">this</span><span class="o">==</span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w">        </span><span class="c1">// Reflexivität</span>
-</span><span id="__span-32-6"><a id="__codelineno-32-6" name="__codelineno-32-6"></a><span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="na">getClass</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">getClass</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w">           </span><span class="c1">// ungleiche Typen</span>
+</span><span id="__span-32-6"><a id="__codelineno-32-6" name="__codelineno-32-6"></a><span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="na">getClass</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">getClass</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w">           </span><span class="c1">// ungleiche Typen</span>
 </span><span id="__span-32-7"><a id="__codelineno-32-7" name="__codelineno-32-7"></a>
 </span><span id="__span-32-8"><a id="__codelineno-32-8" name="__codelineno-32-8"></a><span class="w">    </span><span class="c1">// wenn wir hier die Methode noch nicht verlassen haben, dann</span>
 </span><span id="__span-32-9"><a id="__codelineno-32-9" name="__codelineno-32-9"></a><span class="w">    </span><span class="c1">// wissen wir, dass other vom Typ Viereck ist und auf ein </span>
@@ -1665,7 +1714,7 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 </span><span id="__span-33-3"><a id="__codelineno-33-3" name="__codelineno-33-3"></a><span class="p">{</span>
 </span><span id="__span-33-4"><a id="__codelineno-33-4" name="__codelineno-33-4"></a><span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="n">other</span><span class="o">==</span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w">       </span><span class="c1">// Null-Akzeptanz</span>
 </span><span id="__span-33-5"><a id="__codelineno-33-5" name="__codelineno-33-5"></a><span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="k">this</span><span class="o">==</span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w">        </span><span class="c1">// Reflexivität</span>
-</span><span id="__span-33-6"><a id="__codelineno-33-6" name="__codelineno-33-6"></a><span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="na">getClass</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">getClass</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w">           </span><span class="c1">// ungleiche Typen</span>
+</span><span id="__span-33-6"><a id="__codelineno-33-6" name="__codelineno-33-6"></a><span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="na">getClass</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">getClass</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w">           </span><span class="c1">// ungleiche Typen</span>
 </span><span id="__span-33-7"><a id="__codelineno-33-7" name="__codelineno-33-7"></a>
 </span><span id="__span-33-8"><a id="__codelineno-33-8" name="__codelineno-33-8"></a><span class="w">    </span><span class="c1">// wenn wir hier die Methode noch nicht verlassen haben, dann</span>
 </span><span id="__span-33-9"><a id="__codelineno-33-9" name="__codelineno-33-9"></a><span class="w">    </span><span class="c1">// wissen wir, dass other vom Typ Viereck ist und auf ein </span>
@@ -1693,9 +1742,12 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 </span><span id="__span-34-8"><a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">v3</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">v5</span><span class="p">));</span><span class="w">      </span><span class="c1">// false</span>
 </span><span id="__span-34-9"><a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">v3</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="kc">null</span><span class="p">));</span><span class="w">    </span><span class="c1">// false</span>
 </span></code></pre></div></p>
+<p>In der folgenden interaktiven Darstellung können Sie <code>equals()</code> für verschiedene Objekte Schritt für Schritt ausführen und sehen, an welcher Prüfung die Methode endet.</p>
+<iframe src="../files/equals.html#equals" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: equals() Schritt für Schritt"></iframe>
+
 <div class="admonition success">
 <p class="admonition-title">Zusammenfassung</p>
-<p>Mithilfe der <code>equals()</code>-Methode haben wir eine einheitliche Möglichkeit, die Gleichheit von Objekten zu definieren. Die Implementierung der <code>equals()</code>-Methode folgt immer dem gleichen Schema. Wir führen zunächst die drei Prüfungen auf Null-Akzeptanz, Reflexivität und ungleiche Typen aus, konvertieren <code>other</code> dann in unseren Klassentyp und führen den eigentlichen Vergleich auf Gleichheit der Objekte durch. Wir sollten <code>equals()</code>, wie auch <code>toString()</code>, von nun an für alle unsere Klassen implmentieren. </p>
+<p>Mithilfe der <code>equals()</code>-Methode haben wir eine einheitliche Möglichkeit, die Gleichheit von Objekten zu definieren. Die Implementierung der <code>equals()</code>-Methode folgt immer dem gleichen Schema. Wir führen zunächst die drei Prüfungen auf Null-Akzeptanz, Reflexivität und ungleiche Typen aus, konvertieren <code>other</code> dann in unseren Klassentyp und führen den eigentlichen Vergleich auf Gleichheit der Objekte durch. Wir sollten <code>equals()</code>, wie auch <code>toString()</code>, von nun an für alle unsere Klassen implementieren. </p>
 </div>
 <h3 id="die-objektmethode-hashcode">Die Objektmethode <code>hashCode()</code><a class="headerlink" href="#die-objektmethode-hashcode" title="Permanent link">&para;</a></h3>
 <p>Die Idee der <code>hashCode()</code>-Methode besteht darin, ein Objekt durch eine ganze Zahl zu repäsentieren. Diese Zahl wird verwendet, um Objekte in sogenannte <em>hashbasierte Container</em> einzusortieren. Das sind Datenstrukturen, in denen viele Objekte gespeichert werden und die Speicherung über einen <em>Hashwert</em> verteilt wird. Wir werden solche <em>hashbasierten Container</em> im 2. Semester kennenlernen, wenn wir uns mit <em>Collections</em> beschäftigen. Zum jetzigen Stand kümmern wir uns um diese Methode nicht weiter, wollen sie aber doch immer genau dann überschreiben, wenn wir die <code>equals()</code>-Methode implementieren. Es soll folgendes gelten:</p>
@@ -1752,7 +1804,7 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 </span><span id="__span-37-23"><a id="__codelineno-37-23" name="__codelineno-37-23" href="#__codelineno-37-23"></a><span class="w">    </span><span class="c1">// Ausgabe eines Object[]-Arrays</span>
 </span><span id="__span-37-24"><a id="__codelineno-37-24" name="__codelineno-37-24" href="#__codelineno-37-24"></a><span class="p">}</span>
 </span></code></pre></div>
-, dann wird durch den Typs des als Parameter übergebenen Arrays klar, welche dieser Methoden aufgerufen wird. Es wird also unter vielen Implementierungen durch den Compiler die "richtige" ausgewählt. </p>
+, dann wird durch den Typ des als Parameter übergebenen Arrays klar, welche dieser Methoden aufgerufen wird. Es wird also unter vielen Implementierungen durch den Compiler die "richtige" ausgewählt. </p>
 <h3 id="dynamische-polymorphie">Dynamische Polymorphie<a class="headerlink" href="#dynamische-polymorphie" title="Permanent link">&para;</a></h3>
 <p><em>Dynamische Polymorphie</em> wird durch Vererbung und insbesondere durch das <strong>Überschreiben von Methoden</strong> ermöglicht. Wir betrachten folgendes Beispiel - gegeben sind drei Klassen <code>Base</code>, <code>Sub</code> und <code>SubSub</code>:</p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-38-1">1</a></span>
@@ -1812,7 +1864,7 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 <span class="normal"><a href="#__codelineno-41-8"> 8</a></span>
 <span class="normal"><a href="#__codelineno-41-9"> 9</a></span>
 <span class="normal"><a href="#__codelineno-41-10">10</a></span>
-<span class="normal"><a href="#__codelineno-41-11">11</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1"></a><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span>
+<span class="normal"><a href="#__codelineno-41-11">11</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1"></a><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span>
 </span><span id="__span-41-2"><a id="__codelineno-41-2" name="__codelineno-41-2"></a><span class="p">{</span>
 </span><span id="__span-41-3"><a id="__codelineno-41-3" name="__codelineno-41-3"></a><span class="w">    </span><span class="n">Base</span><span class="o">[]</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Base</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span><span class="p">;</span>
 </span><span id="__span-41-4"><a id="__codelineno-41-4" name="__codelineno-41-4"></a><span class="w">    </span><span class="n">base</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Base</span><span class="p">();</span><span class="w">       </span><span class="c1">// Compilertyp Base, Laufzeittyp Base</span>
@@ -1824,7 +1876,7 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 </span><span id="__span-41-10"><a id="__codelineno-41-10" name="__codelineno-41-10"></a><span class="w">    </span><span class="n">base</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">.</span><span class="na">methodBase</span><span class="p">();</span><span class="w">       </span><span class="c1">// SubSub</span>
 </span><span id="__span-41-11"><a id="__codelineno-41-11" name="__codelineno-41-11"></a><span class="p">}</span><span class="w">   </span>
 </span></code></pre></div></td></tr></table></div>
-<p>Wir erstellen uns also ein Array, deren Elemente vom Compilertyp <code>Base</code> sind. Das erste Element ist eine Referenz auf ein <code>Base</code>-Objekt, das zweite Element ist eine Referenz auf ein <code>Sub</code>-Objekt und das dritte zeigt auf ein <code>SubSub</code>-Objekt. Für alle drei Referenzvariablen wird nun die <code>methodBase()</code>-Methode aufgerufen. Es werden folgende Ausgaben erzeugt:</p>
+<p>Wir erstellen uns also ein Array, dessen Elemente vom Compilertyp <code>Base</code> sind. Das erste Element ist eine Referenz auf ein <code>Base</code>-Objekt, das zweite Element ist eine Referenz auf ein <code>Sub</code>-Objekt und das dritte zeigt auf ein <code>SubSub</code>-Objekt. Für alle drei Referenzvariablen wird nun die <code>methodBase()</code>-Methode aufgerufen. Es werden folgende Ausgaben erzeugt:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>Base
 </span><span id="__span-42-2"><a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>Sub
 </span><span id="__span-42-3"><a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>SubSub
@@ -1835,17 +1887,20 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 <li>Der speziellste Laufzeittyp von <code>base[1]</code> ist <code>Sub</code> und somit wird die <code>methodBase()</code>-Implementierung der Klasse <code>Sub</code> verwendet. </li>
 <li>Der speziellste Laufzeittyp von <code>base[2]</code> ist <code>SubSub</code> und somit wird die <code>methodBase()</code>-Implementierung der Klasse <code>SubSub</code> verwendet. </li>
 </ul>
+<p>In der folgenden interaktiven Darstellung sehen Sie Schritt für Schritt, wie der Compiler und die Laufzeitumgebung bei <code>base[i].methodBase()</code> zusammenarbeiten. Schalten Sie auch einmal das Überschreiben in <code>Sub</code> oder <code>SubSub</code> ab und beobachten Sie, welche Implementierung dann ausgeführt wird.</p>
+<iframe src="../files/polymorphie.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Dynamische Polymorphie"></iframe>
+
 <details class="note">
 <summary>Übung 1 – <code>equals()</code> und <code>toString()</code> implementieren</summary>
 <p>Erstellen Sie eine Klasse <code>Farbe</code> mit den Objektvariablen <code>rot</code>, <code>gruen</code>, <code>blau</code> (alle <code>int</code>, Wertbereich 0–255).</p>
 <ul>
 <li>Überschreiben Sie <code>toString()</code>, sodass die Farbe als <code>"rgb(rot, gruen, blau)"</code> zurückgegeben wird.</li>
-<li>Überschreiben Sie <code>equals(Object o)</code>, sodass zwei <code>Farbe</code>-Objekte als gleich gelten, wenn alle drei Komponenten übereinstimmen. Vergessen Sie nicht <code>instanceof</code> zu prüfen.</li>
+<li>Überschreiben Sie <code>equals(Object o)</code>, sodass zwei <code>Farbe</code>-Objekte als gleich gelten, wenn alle drei Komponenten übereinstimmen. Vergessen Sie nicht, die Typen mit <code>getClass()</code> zu vergleichen.</li>
 </ul>
 </details>
 <details class="note">
 <summary>Übung 2 – Polymorphie beobachten</summary>
-<p>Gegeben sei folgende Ausgabe in <code>main()</code>:</p>
+<p>Gegeben seien folgende Anweisungen in <code>main()</code>:</p>
 <div class="language-java highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">objekte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Object</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span><span class="p">;</span>
 </span><span id="__span-43-2"><a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a><span class="n">objekte</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
 </span><span id="__span-43-3"><a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a><span class="n">objekte</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Hallo Welt&quot;</span><span class="p">;</span>
@@ -1857,7 +1912,7 @@ Wir könnten auf die Idee kommen, dass <code>v3==v4</code> <code>true</code> erg
 </span></code></pre></div>
 <p>Was wird ausgegeben? Erklären Sie, warum Polymorphie hier eine Rolle spielt.</p>
 <blockquote>
-<p><strong>Antwort:</strong> Es wird die <code>toString()</code>-Methode der jeweiligen Laufzeittypen aufgerufen: <code>Point.toString()</code>, <code>String.toString()</code>, <code>Integer.toString()</code>. Das ist Polymorphie: dieselbe Nachricht (<code>toString()</code>) wird je nach Laufzeittyp unterschiedlich interpretiert.</p>
+<p><strong>Antwort:</strong> Es wird die <code>toString()</code>-Methode der jeweiligen Laufzeittypen aufgerufen: <code>String.toString()</code> liefert <code>Hallo Welt</code>, <code>Integer.toString()</code> liefert <code>42</code>. Für das <code>Point</code>-Objekt wird ab <code>Point</code> nach <code>toString()</code> gesucht. Da <code>Point</code> (in unserer Implementierung) <code>toString()</code> nicht überschreibt, wird die geerbte Methode <code>Object.toString()</code> ausgeführt und es erscheint etwas wie <code>Point@1b6d3586</code>. Das ist Polymorphie: dieselbe Nachricht (<code>toString()</code>) wird je nach Laufzeittyp unterschiedlich interpretiert.</p>
 </blockquote>
 </details>
 <details class="note">

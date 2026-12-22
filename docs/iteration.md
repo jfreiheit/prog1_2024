@@ -385,8 +385,8 @@ In der folgenden interaktiven Darstellung sehen Sie, wie die Anzahl der Durchlä
 Wir betrachten noch ein letztes Beispiel. Wir könnten Schleifen natürlich noch weiter verschachteln, also noch eine weitere Schleife in der inneren Schleife implementieren. Das ist möglich, wird aber schnell unübersichtlich. Prinzipiell ist die Verschachtelungstiefe aber unbegrenzt endlich. Stattdessen wollen wir uns in unserem letzten Beispiel aber einmal überlegen, wie wir erneut ein gleichschenkliges rechtwinkliges Dreieck erzeugen könnten. Dieses Mal soll es aber nicht "linksbündig", sondern "rechtsbündig" sein, also so:
 
 ```bash
-	  *
-	 **
+      *
+     **
     ***
    ****
   *****
@@ -646,6 +646,10 @@ Die Ausgabe für z.B. `berechneGGT(24, 40);` ist `8`.
 
 Die Ausgabe für z.B. `berechneGGT(24, 40);` ist nun `Der ggT von 24 und 40 ist 8`. 
 
+In der folgenden interaktiven Darstellung können Sie den Algorithmus Schritt für Schritt durchgehen. Achten Sie darauf, wie oft die Schleife für verschiedene Zahlenpaare durchlaufen wird.
+
+<iframe src="../files/while.html#euklid" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: ggT nach Euklid"></iframe>
+
 ### Implementierung der (3n+1)-Vermutung
 
 Mithilfe der `while`-Schleife können wir nun auch die (3n+1)-Vermutung (Collatz-Problem) geeignet implementieren:
@@ -673,6 +677,10 @@ public static void printCollatzFolge(int n)
 Auch hier kopieren wir zunächst den Wert des Parameters, um diesen nicht zu ändern. Mithilfe von `number%2 == 0` prüfen wir, ob `number` gerade oder ungerade ist. Ist `number` gerade, teilen wir den Wert durch `2`, ist `number` ungerade, multiplizieren wir den Wert mit `3` und addieren `1`, um jeweils den Nachfolger zu ermitteln. Solange dieser NAchfolger ungleich `1` ist, wird der nächste Nachfolger berechnet usw. 
 
 Die Ausführung der methode mit z.B. `printCollatzFolge(17);` erzeugt folgende Ausgabe: `17 52 26 13 40 20 10 5 16 8 4 2 1`. Wir beginnen mit `17`. Diese Zahl ist ungerade, also ist der Nachfolger `52`. Diese Zahl und auch der Nachfolger `26` sind gerade. Der nächste Nachfolger `13` ist ungerade, dann kommen drei gerade Zahlen `40`, `20` und `10` und erst dann wieder eine ungerade Zahl `5`. `16` ist dann aber schon eine Potenz von `2` und somit endet die Folge mit der `1`. 
+
+In der folgenden interaktiven Darstellung können Sie die Folge für beliebige Startwerte erzeugen. Probieren Sie neben `17` auch `27` aus.
+
+<iframe src="../files/while.html#collatz" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Collatz-Folge"></iframe>
 
 ??? note "Übungen `while`-Schleife"
 	Natürlich kann eine `while`-Schleife genau wie die `for`-Schleife verschachtelt werden. 

@@ -544,13 +544,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#eine-weiterer-datentyp-point" class="md-nav__link">
+  <a href="#ein-weiterer-datentyp-point" class="md-nav__link">
     <span class="md-ellipsis">
-      Eine weiterer Datentyp Point
+      Ein weiterer Datentyp Point
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Eine weiterer Datentyp Point">
+    <nav class="md-nav" aria-label="Ein weiterer Datentyp Point">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -778,6 +778,46 @@
   
   
     <li class="md-nav__item">
+      <a href="../refactoring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Refactoring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Debugging mit Eclipse
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tools/" class="md-nav__link">
         
   
@@ -965,13 +1005,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#eine-weiterer-datentyp-point" class="md-nav__link">
+  <a href="#ein-weiterer-datentyp-point" class="md-nav__link">
     <span class="md-ellipsis">
-      Eine weiterer Datentyp Point
+      Ein weiterer Datentyp Point
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Eine weiterer Datentyp Point">
+    <nav class="md-nav" aria-label="Ein weiterer Datentyp Point">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1044,8 +1084,8 @@
 
 <h1 id="klassen-und-objekte">Klassen und Objekte<a class="headerlink" href="#klassen-und-objekte" title="Permanent link">&para;</a></h1>
 <p>Wir haben Datentypen kennengelernt, in denen wir bestimmte Werte speichern konnten, z.B. <code>int</code> für ganze Zahlen, <code>boolean</code> für Wahrheitswerte, <code>char</code> für einzelne Zeichen, <code>double</code> für Gleitkommawerte usw. Eine Variable von so einem Wertetyp kann immer genau einen Wert speichern. Das genügt meistens jedoch nicht. Das haben wir bereits gemerkt, als wir nicht nur ein Zeichen speichern wollten, sondern eine ganze Zeichenkette. Dazu haben wir den Datentyp <code>String</code> verwendet. Bei diesem Datentyp war es dann nicht nur so, dass wir ganze Zeichenketten speichern konnten, sondern dazu kamen auch noch Methoden, die in diesem Datentyp definiert sind, die wir zur Manipulation von solchen Zeichenketten verwenden können, z.B. <code>charAt()</code>, <code>length()</code>, <code>substring()</code> usw. </p>
-<p>Wenn wir nun z.B. <code>Auto</code>s speichern wollen oder <code>Adresse</code>n oder <code>Studentin</code>nnen, dann gibt es dafür keinen passenden Datentyp in Java. Das wollen wir nun ändern. Wir bauen uns <strong>eigene Datentypen</strong>. </p>
-<p>Wenn wir uns die Welt betrachten, dann besteht diese aus lauter <em>Objekten</em>, die miteinander in Beziehung stehen. Man ganz <em>konkret</em> über bestimmte <em>Objekte</em> sprechen:</p>
+<p>Wenn wir nun z.B. <code>Auto</code>s speichern wollen oder <code>Adresse</code>n oder <code>Studentin</code>nen, dann gibt es dafür keinen passenden Datentyp in Java. Das wollen wir nun ändern. Wir bauen uns <strong>eigene Datentypen</strong>. </p>
+<p>Wenn wir uns die Welt betrachten, dann besteht diese aus lauter <em>Objekten</em>, die miteinander in Beziehung stehen. Man kann ganz <em>konkret</em> über bestimmte <em>Objekte</em> sprechen:</p>
 <ul>
 <li>„das ist ein schöner Stuhl“</li>
 <li>„das ist ein teurer Tisch“</li>
@@ -1065,7 +1105,7 @@
 <p>Insgesamt sprechen wir bei der Struktur und dem Verhalten von den <em>Eigenschaften</em> einer Klasse. Eine Klasse ist ein <em>Datentyp</em> und jeder "Wert" ist ein konkretes <em>Objekt</em> von diesem Typ. Von einer Klasse können wir beliebig viele Objekte erzeugen. </p>
 <div class="admonition info">
 <p class="admonition-title">Beachte!</p>
-<p>In der objektorientierten Programmierung unterscheiden wir sehr genau zwischen Objekten und Werten. Werte sind soetwas wie <code>4</code>, <code>true</code>, <code>5.5</code> usw. Solche Werte haben kein Verhalten. Objekte haben aber ein Verhalten (die Objektmethoden - siehe z.B. für <code>String</code> die Methoden <code>charAt()</code>, <code>length()</code>, <code>substring()</code>). Wir werden sehr detailliert auf die Unterschiede zwischen Werten und Objekten eingehen. Die Datentypen, die wir erstellen, sind sogenannte <em>Referentypen</em>. Eine Variable von so einem Referenztyp <em>zeigt auf</em> (<em>referenziert</em>) ein Objekt.</p>
+<p>In der objektorientierten Programmierung unterscheiden wir sehr genau zwischen Objekten und Werten. Werte sind so etwas wie <code>4</code>, <code>true</code>, <code>5.5</code> usw. Solche Werte haben kein Verhalten. Objekte haben aber ein Verhalten (die Objektmethoden - siehe z.B. für <code>String</code> die Methoden <code>charAt()</code>, <code>length()</code>, <code>substring()</code>). Wir werden sehr detailliert auf die Unterschiede zwischen Werten und Objekten eingehen. Die Datentypen, die wir erstellen, sind sogenannte <em>Referentypen</em>. Eine Variable von so einem Referenztyp <em>zeigt auf</em> (<em>referenziert</em>) ein Objekt.</p>
 </div>
 <h3 id="ein-erster-eigener-datentyp-adresse">Ein erster eigener Datentyp <code>Adresse</code><a class="headerlink" href="#ein-erster-eigener-datentyp-adresse" title="Permanent link">&para;</a></h3>
 <p>Wir erstellen uns einfach mal einen neuen Datentyp. Wir nennen ihn <code>Adresse</code>. In unserer IDE (Eclipse) erstellen wir eine neue Klasse <code>Adresse</code>. Achtung! Wenn wir einen Datentyp erzeugen, dann <strong>ohne <code>main()</code>-Methode</strong>. Die <code>main()</code>-Methode ist <strong>keine Eigenschaft</strong> eines Datentyps. Unsere neue Klasse sieht also so aus:</p>
@@ -1144,7 +1184,7 @@
 </ul>
 <h4 id="objektvariablen-sind-global">Objektvariablen sind global!<a class="headerlink" href="#objektvariablen-sind-global" title="Permanent link">&para;</a></h4>
 <p>Bis jetzt hatten wir unsere Variablen immer <em>lokal</em> in einer Methode deklariert. Diese Variablen waren nur in der Methode sichtbar und existierten auch nur in der Methode, in der sie deklariert wurden. Siehe dazu <a href="../methodenstack/#lebensdauer-und-sichtbarkeit-von-lokalen-variablen">Sichtbarkeit und Lebensdauer von lokalen Variablen</a>. </p>
-<p>Objektvariablen sind in der <strong>Klasse</strong> deklariert, nicht in einer Methode - sie sind <em>global</em>. Objektvariablen sind deshalb in der gesamten Klasse sichtbar, d.h. es kann in der gesamten Klasse daruf zugegriffen werden (in jeder Methode der Klasse). Objektvariablen existieren für ein konkretes Objekt. Jedes Objekt hat seine eigenen Objektvariablen. Diese existieren für das Objekt also so lange, solange das Objekt existiert. </p>
+<p>Objektvariablen sind in der <strong>Klasse</strong> deklariert, nicht in einer Methode - sie sind <em>global</em>. Objektvariablen sind deshalb in der gesamten Klasse sichtbar, d.h. es kann in der gesamten Klasse darauf zugegriffen werden (in jeder Methode der Klasse). Objektvariablen existieren für ein konkretes Objekt. Jedes Objekt hat seine eigenen Objektvariablen. Diese existieren für das Objekt also so lange, solange das Objekt existiert. </p>
 <blockquote>
 <p>Objektvariablen sind <em>global</em> und sind in allen Methoden der Klasse sichtbar, d.h. es kann in allen Methoden der Klasse auf die Objektvariablen zugegriffen werden.</p>
 </blockquote>
@@ -1401,7 +1441,7 @@
 <div class="language-java highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">Adresse</span><span class="w"> </span><span class="n">adresse1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Adresse</span><span class="p">();</span><span class="w">   </span><span class="c1">// Aufruf des Standardkonstruktors</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">Adresse</span><span class="w"> </span><span class="n">adresse2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Adresse</span><span class="p">();</span><span class="w">   </span><span class="c1">// Aufruf des Standardkonstruktors</span>
 </span></code></pre></div>
-<p>Wir konnten die Objekte vom Typ <code>Adresse</code> mithilfe des Konstrutors <code>Adresse()</code> erzeugen. Dies ist ein sogenannter <em>Standardkonstruktor</em>, denn er existiert automatisch für jede neue Klasse (für jeden Datentyp), die wir erstellen. Jetzt wollen wir aber einen eigenen Konstruktor definieren, den wir in Zukunft zur Erzeugung unserer <code>Adresse</code>-Objekte verwenden wollen. In unserem neuen Konstruktor wollen wir nämlich bereits Werte als Parameter übergeben, die für die Initialisierung der Objektvariablen verwendet werden sollen. Wir erweitern unsere Klasse <code>Adresse</code> um einen solchen Konstruktor:</p>
+<p>Wir konnten die Objekte vom Typ <code>Adresse</code> mithilfe des Konstruktors <code>Adresse()</code> erzeugen. Dies ist ein sogenannter <em>Standardkonstruktor</em>, denn er existiert automatisch für jede neue Klasse (für jeden Datentyp), die wir erstellen. Jetzt wollen wir aber einen eigenen Konstruktor definieren, den wir in Zukunft zur Erzeugung unserer <code>Adresse</code>-Objekte verwenden wollen. In unserem neuen Konstruktor wollen wir nämlich bereits Werte als Parameter übergeben, die für die Initialisierung der Objektvariablen verwendet werden sollen. Wir erweitern unsere Klasse <code>Adresse</code> um einen solchen Konstruktor:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="9:1"><input checked="checked" id="__tabbed_9_1" name="__tabbed_9" type="radio" /><div class="tabbed-labels"><label for="__tabbed_9_1">Adresse.java</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -1460,7 +1500,7 @@
 <li>Der Konstruktor heißt exakt wie die Klasse (also auch Großschreibung beachten).</li>
 <li>Der Konstruktor hat <strong>keinen</strong> Rückgabetyp (auch nicht <code>void</code>).</li>
 </ol>
-<p>Die Aufgabe eines Konstruktors ist einzig und allein Objekte der Klasse zu erzeugen. Die "Rückgabe" eines solchen Konstruktors ist also ein Objekt der Klasse. Theoretisch wäre der Rückhgabetyp hier also <code>Adresse</code>. Aber wie gesagt, bei der Definition eines Konstruktors gibt man keinen Rückgabetyp an!</p>
+<p>Die Aufgabe eines Konstruktors ist einzig und allein Objekte der Klasse zu erzeugen. Die "Rückgabe" eines solchen Konstruktors ist also ein Objekt der Klasse. Theoretisch wäre der Rückgabetyp hier also <code>Adresse</code>. Aber wie gesagt, bei der Definition eines Konstruktors gibt man keinen Rückgabetyp an!</p>
 <p>Wenn wir uns nun erneut die <code>Testklasse</code> anschauen, dann sind durch die Definition eines eigenen Konstruktors weitere Fehler hinzugekommen:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="10:1"><input checked="checked" id="__tabbed_10_1" name="__tabbed_10" type="radio" /><div class="tabbed-labels"><label for="__tabbed_10_1">Testklasse.java</label></div>
 <div class="tabbed-content">
@@ -1549,9 +1589,12 @@
 </span></code></pre></div>
 <p>Die Objekte erhalten somit gleich bei der Erzeugung alle Werte für die Objektvariablen und es ist nun auch nicht mehr möglich, diese Werte zu ändern. Ein direkter Zugriff auf die Objektvariablen ist nicht möglich. Die einzigen Wertzuweisungen finden im Konstruktor statt. Objekte, deren Werte nicht mehr geändert werden können, heißen <em>immutable objects</em> (<em>unveränderliche Objekte</em>). Sehr häufig ist es wünschenswert, dass Objekte <em>immutable</em> sind - das vermeidet Fehler. Wir kommen (sehr viel später) nochmal darauf zu sprechen. </p>
 <p>Die einzige Schnittstelle (also die Möglichkeiten anderer Klassen unseren neuen Datentyp <code>Adresse</code> zu nutzen) unserer Klasse besteht nun aus zwei Methoden: dem Konstruktor zum Erzeugen eines Objektes und der Methode <code>getAdresse()</code>. Wenn wir aber z.B. nur den <code>wohnort</code> wissen wollen, dann ist es derzeit noch nicht möglich. Wir wollen deshalb den <strong>lesenden</strong> Zugriff auf unsere Objektvariablen erlauben und definieren uns dafür sogenannte <em>Getter</em>.</p>
+<p>In der folgenden interaktiven Darstellung sehen Sie Schritt für Schritt, was bei <code>new Adresse(...)</code> im Speicher passiert und warum <code>getAdresse()</code> für jedes Objekt ein anderes Ergebnis liefert.</p>
+<iframe src="../files/stack-heap.html#adresse" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Objekte erzeugen mit einem eigenen Konstruktor"></iframe>
+
 <h4 id="getxxx-methoden-getter"><code>getXXX()</code>-Methoden - Getter<a class="headerlink" href="#getxxx-methoden-getter" title="Permanent link">&para;</a></h4>
 <p>Da die Objektvariablen alle als <code>private</code> deklariert sind, ist außerhalb der Klasse <code>Adresse</code> kein Zugriff auf diese Variablen möglich. Wir können ihnen weder Werte zuweisen, noch deren Werte auslesen. Wir haben bereits gesagt, dass dies ein Feature der objektorientierten Programmierung ist, ein solches <em>information hiding</em> einfach durchführen zu können. </p>
-<p>Wir können jetzt steuern, ob und wie der Zugriff doch möglich sein soll. Wenn man bspw. den lesenden Zugriff erlauben möchte, dann definiert man sich innerhalb der Klasse sogenannte <code>get</code>-Methoden (<em>Getter</em>). Eine solche <code>get</code>-methode gibt den Wert einer Objektvariablen zurück. Es wird somit ein <em>lesender</em> Zugriff auf den Wert der Variablen ermöglicht. Für unsere Klasse schreiben wir uns nun für jede Objektvariable einen eigenen Getter:</p>
+<p>Wir können jetzt steuern, ob und wie der Zugriff doch möglich sein soll. Wenn man bspw. den lesenden Zugriff erlauben möchte, dann definiert man sich innerhalb der Klasse sogenannte <code>get</code>-Methoden (<em>Getter</em>). Eine solche <code>get</code>-Methode gibt den Wert einer Objektvariablen zurück. Es wird somit ein <em>lesender</em> Zugriff auf den Wert der Variablen ermöglicht. Für unsere Klasse schreiben wir uns nun für jede Objektvariable einen eigenen Getter:</p>
 <ul>
 <li><code>getWohnort()</code> gibt den Wert von <code>wohnort</code> zurück, ist also vom Rückgabetyp <code>String</code></li>
 <li><code>getPostleitzahl()</code> gibt den Wert von <code>postleitzahl</code> zurück, ist also vom Rückgabetyp <code>int</code></li>
@@ -1686,8 +1729,8 @@
 </span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12"></a><span class="hll"><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Strasse Nr  : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getStrasse</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getNummer</span><span class="p">());</span>
 </span></span><span id="__span-15-13"><a id="__codelineno-15-13" name="__codelineno-15-13"></a><span class="hll"><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;PLZ Wohnort : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getPostleitzahl</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getWohnort</span><span class="p">());</span>
 </span></span><span id="__span-15-14"><a id="__codelineno-15-14" name="__codelineno-15-14"></a>
-</span><span id="__span-15-15"><a id="__codelineno-15-15" name="__codelineno-15-15"></a><span class="hll"><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Strasse Nr  : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getStrasse</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getNummer</span><span class="p">());</span>
-</span></span><span id="__span-15-16"><a id="__codelineno-15-16" name="__codelineno-15-16"></a><span class="hll"><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;PLZ Wohnort : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getPostleitzahl</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getWohnort</span><span class="p">());</span>
+</span><span id="__span-15-15"><a id="__codelineno-15-15" name="__codelineno-15-15"></a><span class="hll"><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Strasse Nr  : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getStrasse</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getNummer</span><span class="p">());</span>
+</span></span><span id="__span-15-16"><a id="__codelineno-15-16" name="__codelineno-15-16"></a><span class="hll"><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;PLZ Wohnort : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getPostleitzahl</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getWohnort</span><span class="p">());</span>
 </span></span><span id="__span-15-17"><a id="__codelineno-15-17" name="__codelineno-15-17"></a><span class="w">    </span><span class="p">}</span>
 </span><span id="__span-15-18"><a id="__codelineno-15-18" name="__codelineno-15-18"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
@@ -1701,8 +1744,8 @@
 </div>
 <hr />
 <p>Wir wollen jetzt das Neuerlernte an weiteren Beispielen festigen.</p>
-<h3 id="eine-weiterer-datentyp-point">Eine weiterer Datentyp <code>Point</code><a class="headerlink" href="#eine-weiterer-datentyp-point" title="Permanent link">&para;</a></h3>
-<p>Angenommen, wir wollen in einem kartesischen Koordinatensystem einen Punkt beschreiben, also soetwas wie in der folgenden Abbildung:</p>
+<h3 id="ein-weiterer-datentyp-point">Ein weiterer Datentyp <code>Point</code><a class="headerlink" href="#ein-weiterer-datentyp-point" title="Permanent link">&para;</a></h3>
+<p>Angenommen, wir wollen in einem kartesischen Koordinatensystem einen Punkt beschreiben, also so etwas wie in der folgenden Abbildung:</p>
 <p><img alt="punkt" src="../files/67_punkt.png" /></p>
 <p>Um uns eine eigene Klasse für <code>Point</code> zu schreiben, überlegen wir uns zunächst, was die allgemeine Struktur eines solchen Punktes ist. Das ist recht leicht aus der oberen Abbildung zu erkennen: ein Punkt wird durch zwei <code>int</code>-Werte <code>x</code> und <code>y</code> beschrieben. Dieses werden also unsere Objektvariablen:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="14:1"><input checked="checked" id="__tabbed_14_1" name="__tabbed_14" type="radio" /><div class="tabbed-labels"><label for="__tabbed_14_1">Point.java</label></div>
@@ -1990,7 +2033,7 @@
 <li><code>print()</code> und </li>
 <li><code>translate()</code> </li>
 </ul>
-<p>Auf diese Eigenschaften können wir natürlich auch innerhalb der Klasse über die Punktnotation zugreifen. Hierbei ist anzumerken, dass wir innerhalb der Klasse auch direkt auf die <code>x</code>- und <code>y</code>-variablen zugreifen können. Der Sichtbarkeitsmodifizierer <code>private</code> besagt nur, dass wir <strong>nicht außerhalb</strong> der Klasse auf die Objektvariablen zugreifen können. Innerhalb der Klasse ist der direkte Zugriff erlaubt! Wir hätten aber auch über die <code>getX()</code>-Methode den Wert von <code>x</code> von <code>otherPoint</code> auslesen können. </p>
+<p>Auf diese Eigenschaften können wir natürlich auch innerhalb der Klasse über die Punktnotation zugreifen. Hierbei ist anzumerken, dass wir innerhalb der Klasse auch direkt auf die <code>x</code>- und <code>y</code>-Variablen zugreifen können. Der Sichtbarkeitsmodifizierer <code>private</code> besagt nur, dass wir <strong>nicht außerhalb</strong> der Klasse auf die Objektvariablen zugreifen können. Innerhalb der Klasse ist der direkte Zugriff erlaubt! Wir hätten aber auch über die <code>getX()</code>-Methode den Wert von <code>x</code> von <code>otherPoint</code> auslesen können. </p>
 <p>Wir erweitern um die Methoden <code>isRight()</code>, <code>isAbove()</code>, <code>isBelow()</code>. Die gesamte Klasse <code>Point</code> sieht dann so aus:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="20:1"><input checked="checked" id="__tabbed_20_1" name="__tabbed_20" type="radio" /><div class="tabbed-labels"><label for="__tabbed_20_1">Point.java</label></div>
 <div class="tabbed-content">
@@ -2185,13 +2228,16 @@
 </div>
 </div>
 </div>
+<p>In der folgenden interaktiven Darstellung können Sie die Testklasse Schritt für Schritt ausführen. Sie sehen jeweils, welche Methode der Klasse <code>Point</code> für welches Objekt ausgeführt wird, und wo die Punkte im Koordinatensystem liegen.</p>
+<iframe src="../files/point.html" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Point-Objekte im Koordinatensystem"></iframe>
+
 <p>Beachten Sie, dass es immer ein Objekt gibt, das die Methode aufruft und ein Objekt, das der Methode als Parameter übergeben wird. Beispielsweise ist bei <code>p1.isLeft(p2)</code> das <code>Point</code>-Objekt <code>p1</code> das aufrufende Objekt und das <code>Point</code>-Objekt <code>p2</code> das Objekt, das der Methode als Parameter"wert" übergeben wird. <code>p1</code> vergleicht sich also selbst mit <code>p2</code>. Da der <code>x</code>-Wert von <code>p1</code> <code>5</code> ist und der <code>x</code>-Wert von <code>p2</code> ist <code>2</code> ergibt <code>p1.isLeft(p2)</code> <code>false</code>. Der Aufruf <code>p2.isLeft(p1)</code> würde dann <code>true</code> ergeben. </p>
 <div class="admonition success">
 <p class="admonition-title">Success</p>
-<p>Wir haben einen weiteren Datentyp erstellt, nämlich <code>Point</code>. In diesem beispiel gibt es eine Methode <code>translate()</code>, in der die Werte der Objektvariablen <code>x</code> und <code>y</code> geändert werden. Objekte vom Typ <code>Point</code> sind somit nicht <em>immutable</em> (unveränderlich). Der Rückgabetyp solcher Objektmethoden, die die Werte von Objektvariablen ändern, ist typischerweise <code>void</code>. Wir haben außerdem Objektmethoden definiert, in denen sich das aufrufende Objekt mit einem anderen Objekt gleichen Typs vergleicht. Der Vergleich erfolgt über die Werte der Objektvariablen sowohl des aufrufenden Objektes, als auch der Werte der Objektvariablen des Objektes, mit dem verglichen wird (das als Parameter übergeben wird). </p>
+<p>Wir haben einen weiteren Datentyp erstellt, nämlich <code>Point</code>. In diesem Beispiel gibt es eine Methode <code>translate()</code>, in der die Werte der Objektvariablen <code>x</code> und <code>y</code> geändert werden. Objekte vom Typ <code>Point</code> sind somit nicht <em>immutable</em> (unveränderlich). Der Rückgabetyp solcher Objektmethoden, die die Werte von Objektvariablen ändern, ist typischerweise <code>void</code>. Wir haben außerdem Objektmethoden definiert, in denen sich das aufrufende Objekt mit einem anderen Objekt gleichen Typs vergleicht. Der Vergleich erfolgt über die Werte der Objektvariablen sowohl des aufrufenden Objektes, als auch der Werte der Objektvariablen des Objektes, mit dem verglichen wird (das als Parameter übergeben wird). </p>
 </div>
 <hr />
-<p>Wir festigen unserer neuen Erkenntnisse an einem weiteren Beispiel:</p>
+<p>Wir festigen unsere neuen Erkenntnisse an einem weiteren Beispiel:</p>
 <h3 id="ein-weiterer-datentyp-circle">Ein weiterer Datentyp <code>Circle</code><a class="headerlink" href="#ein-weiterer-datentyp-circle" title="Permanent link">&para;</a></h3>
 <p>Wir erstellen uns einen Datentyp, der einen Kreis repräsentiert. Wir nennen den Datentyp <code>Circle</code>. Ein Kreis ist durch seinen <code>radius</code> eindeutig beschrieben. Wir könnten als Objektvariable auch den Durchmesser <code>diameter</code> wählen, das bleibt sich gleich und ist eine eigene Programmierentscheidung. Wir sollten aber keinesfalls <code>radius</code> <strong>und</strong> <code>diameter</code> als Objekteigenschaften wählen, da es ansonsten zu Inkonsistenten kommen könnte - angenommen, <code>radius</code> hätte den Wert <code>5</code> und <code>diameter</code> den Wert <code>11</code>, das wäre inkonsistent und würde nicht passen. Vielmehr kann der Durchmesser aus dem Radius berechnet werden. Wir implementieren also:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="22:1"><input checked="checked" id="__tabbed_22_1" name="__tabbed_22" type="radio" /><div class="tabbed-labels"><label for="__tabbed_22_1">Circle.java</label></div>
@@ -2399,7 +2445,10 @@
 </span><span id="__span-31-8"><a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>Umfang<span class="w">         </span>:<span class="w"> </span><span class="m">21</span>.991148575128552
 </span><span id="__span-31-9"><a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>Flaecheninhalt<span class="w"> </span>:<span class="w"> </span><span class="m">38</span>.48451000647496
 </span></code></pre></div>
-<p>Zur Weiderholung und Festigung wollen wir auch hier zwei <code>Circle</code>-Objekte miteinander vergleichen. Auch hier gibt es immer ein aufrufendes <code>Circle</code>-Objekt und ein <code>Circle</code>-Objekt, das als Parameter übergeben wird. Wir schreiben drei Methoden, die jeweils ein <code>boolean</code> zurückgeben: <code>isSmaller()</code>, <code>isBigger()</code>, <code>isEqual()</code>:</p>
+<p>In der folgenden interaktiven Darstellung sehen Sie, welche Methodenaufrufe ein einziges <code>c1.print()</code> auslöst und wie sich dabei der Methodenstack auf- und wieder abbaut.</p>
+<iframe src="../files/stack-heap.html#circleprint" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Objektmethoden rufen Objektmethoden auf"></iframe>
+
+<p>Zur Wiederholung und Festigung wollen wir auch hier zwei <code>Circle</code>-Objekte miteinander vergleichen. Auch hier gibt es immer ein aufrufendes <code>Circle</code>-Objekt und ein <code>Circle</code>-Objekt, das als Parameter übergeben wird. Wir schreiben drei Methoden, die jeweils ein <code>boolean</code> zurückgeben: <code>isSmaller()</code>, <code>isBigger()</code>, <code>isEqual()</code>:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="25:1"><input checked="checked" id="__tabbed_25_1" name="__tabbed_25" type="radio" /><div class="tabbed-labels"><label for="__tabbed_25_1">Circle.java</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2582,19 +2631,21 @@
 </div>
 </div>
 <p>erzeugt folgende Ausgaben (nur die Vergleiche):</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>bash
-</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>c1 groesser als c2 ? true
-</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>c1 kleiner als c2  ? false
-</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>c1 gleich c2       ? false
-</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>
-</span><span id="__span-34-6"><a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>c2 groesser als c1 ? false
-</span><span id="__span-34-7"><a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>c2 kleiner als c1  ? true
-</span><span id="__span-34-8"><a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>c2 gleich c1       ? false
-</span><span id="__span-34-9"><a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>
-</span><span id="__span-34-10"><a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>c1 groesser als c1 ? false
-</span><span id="__span-34-11"><a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a>c1 kleiner als c1  ? false
-</span><span id="__span-34-12"><a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a>c1 gleich c1       ? true
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>c1<span class="w"> </span>groesser<span class="w"> </span>als<span class="w"> </span>c2<span class="w"> </span>?<span class="w"> </span><span class="nb">true</span>
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>c1<span class="w"> </span>kleiner<span class="w"> </span>als<span class="w"> </span>c2<span class="w">  </span>?<span class="w"> </span><span class="nb">false</span>
+</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>c1<span class="w"> </span>gleich<span class="w"> </span>c2<span class="w">       </span>?<span class="w"> </span><span class="nb">false</span>
+</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>
+</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>c2<span class="w"> </span>groesser<span class="w"> </span>als<span class="w"> </span>c1<span class="w"> </span>?<span class="w"> </span><span class="nb">false</span>
+</span><span id="__span-34-6"><a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>c2<span class="w"> </span>kleiner<span class="w"> </span>als<span class="w"> </span>c1<span class="w">  </span>?<span class="w"> </span><span class="nb">true</span>
+</span><span id="__span-34-7"><a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>c2<span class="w"> </span>gleich<span class="w"> </span>c1<span class="w">       </span>?<span class="w"> </span><span class="nb">false</span>
+</span><span id="__span-34-8"><a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>
+</span><span id="__span-34-9"><a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>c1<span class="w"> </span>groesser<span class="w"> </span>als<span class="w"> </span>c1<span class="w"> </span>?<span class="w"> </span><span class="nb">false</span>
+</span><span id="__span-34-10"><a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>c1<span class="w"> </span>kleiner<span class="w"> </span>als<span class="w"> </span>c1<span class="w">  </span>?<span class="w"> </span><span class="nb">false</span>
+</span><span id="__span-34-11"><a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a>c1<span class="w"> </span>gleich<span class="w"> </span>c1<span class="w">       </span>?<span class="w"> </span><span class="nb">true</span>
 </span></code></pre></div>
+<p>In der folgenden interaktiven Darstellung sehen Sie die drei <code>isEqual()</code>-Aufrufe Schritt für Schritt. Achten Sie beim zweiten Aufruf darauf, dass <code>isBigger()</code> gar nicht aufgerufen wird.</p>
+<iframe src="../files/stack-heap.html#circleequal" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: isEqual() nutzt isSmaller() und isBigger()"></iframe>
+
 <p>Beachten Sie, dass im dritten Vergleichsblock das <code>c1</code>-Objekt mit sich selbst verglichen wird. Auch das ist ohne Probleme möglich (aber normalerweise sinnlos).</p>
 <div class="admonition success">
 <p class="admonition-title">Success</p>
@@ -3013,8 +3064,8 @@
 </span><span id="__span-38-14"><a id="__codelineno-38-14" name="__codelineno-38-14"></a><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Strasse Nr  : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getStrasse</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getNummer</span><span class="p">());</span>
 </span><span id="__span-38-15"><a id="__codelineno-38-15" name="__codelineno-38-15"></a><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;PLZ Wohnort : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getPostleitzahl</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getWohnort</span><span class="p">());</span>
 </span><span id="__span-38-16"><a id="__codelineno-38-16" name="__codelineno-38-16"></a>
-</span><span id="__span-38-17"><a id="__codelineno-38-17" name="__codelineno-38-17"></a><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Strasse Nr  : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getStrasse</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getNummer</span><span class="p">());</span>
-</span><span id="__span-38-18"><a id="__codelineno-38-18" name="__codelineno-38-18"></a><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;PLZ Wohnort : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getPostleitzahl</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse1</span><span class="p">.</span><span class="na">getWohnort</span><span class="p">());</span>
+</span><span id="__span-38-17"><a id="__codelineno-38-17" name="__codelineno-38-17"></a><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Strasse Nr  : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getStrasse</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getNummer</span><span class="p">());</span>
+</span><span id="__span-38-18"><a id="__codelineno-38-18" name="__codelineno-38-18"></a><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;PLZ Wohnort : &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getPostleitzahl</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w">  </span><span class="n">adresse2</span><span class="p">.</span><span class="na">getWohnort</span><span class="p">());</span>
 </span><span id="__span-38-19"><a id="__codelineno-38-19" name="__codelineno-38-19"></a>
 </span><span id="__span-38-20"><a id="__codelineno-38-20" name="__codelineno-38-20"></a><span class="w">        </span><span class="c1">// Tests fuer Point</span>
 </span><span id="__span-38-21"><a id="__codelineno-38-21" name="__codelineno-38-21"></a><span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;%n%n ---------------- Testen des Datentyps Point ------------------ %n%n&quot;</span><span class="p">);</span>

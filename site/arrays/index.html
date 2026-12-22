@@ -847,6 +847,46 @@
   
   
     <li class="md-nav__item">
+      <a href="../refactoring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Refactoring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Debugging mit Eclipse
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tools/" class="md-nav__link">
         
   
@@ -1833,14 +1873,17 @@ aber
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-49-1"><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>original<span class="w"> </span>:<span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="m">5</span>,<span class="w"> </span><span class="m">19</span>,<span class="w"> </span><span class="m">19</span>,<span class="w"> </span><span class="m">6</span>,<span class="w"> </span><span class="m">1</span>,<span class="w"> </span><span class="m">1</span>,<span class="w"> </span><span class="m">4</span>,<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="o">]</span>
 </span><span id="__span-49-2"><a id="__codelineno-49-2" name="__codelineno-49-2" href="#__codelineno-49-2"></a>copy<span class="w">     </span>:<span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="m">5</span>,<span class="w"> </span><span class="m">19</span>,<span class="w"> </span><span class="m">19</span>,<span class="w"> </span><span class="m">6</span>,<span class="w"> </span><span class="m">1</span>,<span class="w"> </span><span class="m">1</span>,<span class="w"> </span><span class="m">4</span>,<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="o">]</span>
 </span></code></pre></div>
+<p>Warum brauchen wir überhaupt eine Methode zum Kopieren? Würde nicht einfach <code>int[] copy = original;</code> reichen? Die folgende interaktive Darstellung zeigt den Unterschied im Stack und im Heap.</p>
+<iframe src="../files/stack-heap.html#arraycopy" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Referenz kopieren oder Array kopieren"></iframe>
+
 <p>Angenommen, wir übergeben unserer Methode nicht nur das Original-Array, sondern auch eine Länge, bis zu der das Original-Array kopiert werden soll. Der Methodenkopf würde dann also so aussehen:</p>
 <div class="language-java highlight"><pre><span></span><code><span id="__span-50-1"><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">copyArray</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">newLength</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Dann gibt es 3 verschiedene Varianten:</p>
 <ul>
 <li>Original-Array und Kopie des Arrays gleich lang (wenn <code>newLength == original.length</code>)</li>
-<li>Original-Array kürzer als Kopie (z.B. falls Original-Array zu klein geworden ist, um weitere Elemente einzufügen; wenn <code>newLength &gt; original.length</code>)
-Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <code>newLength &lt; original.length</code>)</li>
+<li>Original-Array kürzer als Kopie (z.B. falls Original-Array zu klein geworden ist, um weitere Elemente einzufügen; wenn <code>newLength &gt; original.length</code>)</li>
+<li>Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <code>newLength &lt; original.length</code>)</li>
 </ul>
 <p>Wir fügen in unsere Methode eine entsprechende Fallunterscheidung ein:</p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-51-1"> 1</a></span>
@@ -1914,7 +1957,10 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-55-1"><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>original<span class="w"> </span>:<span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="m">1</span>,<span class="w"> </span><span class="m">18</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">9</span>,<span class="w"> </span><span class="m">12</span>,<span class="w"> </span><span class="m">18</span>,<span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="m">8</span>,<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="m">12</span><span class="w"> </span><span class="o">]</span>
 </span><span id="__span-55-2"><a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>copy<span class="w">     </span>:<span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="m">1</span>,<span class="w"> </span><span class="m">18</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">9</span>,<span class="w"> </span><span class="m">12</span>,<span class="w"> </span><span class="m">18</span>,<span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="m">8</span>,<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="m">12</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="w">    </span>
 </span></code></pre></div>
-<p>Beachten Sie, dass Elementen, denen kein Wert zugewiesen wurde, den Wert <code>0</code> haben (Standardwert von <code>int</code>). </p>
+<p>Beachten Sie, dass Elemente, denen kein Wert zugewiesen wurde, den Wert <code>0</code> haben (Standardwert von <code>int</code>). </p>
+<p>In der folgenden interaktiven Darstellung können Sie <code>newLength</code> selbst wählen und die drei Fälle (kürzer, gleich lang, länger) Schritt für Schritt nachvollziehen.</p>
+<iframe src="../files/arraykopie.html#laenge" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Array kopieren mit neuer Länge"></iframe>
+
 <h4 id="array-verketten">Array verketten<a class="headerlink" href="#array-verketten" title="Permanent link">&para;</a></h4>
 <p>Wir erstellen eine Methode, der zwei Arrays als Parameter übergeben werden und die daraus ein neues Array erstellt, welche alle Elemente des einen <strong>und</strong> alle Elemente des anderen Arrays enthält. Die algorithmische Idee dabei ist wie folgt:</p>
 <p>Array <code>a</code> und Array <code>b</code> aneinanderhängen:</p>
@@ -1956,6 +2002,9 @@ Original-Array länger als Kopie (falls nur ein Teil kopiert werden soll; wenn <
 </span><span id="__span-56-14"><a id="__codelineno-56-14" name="__codelineno-56-14"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
 <p>Wichtig ist hier, unbedingt zu verstehen, warum wir innerhalb der zweiten <code>for</code>-Schleife <code>c[index+a.length] = b[index];</code> verwenden! </p>
+<p>In der folgenden interaktiven Darstellung sehen Sie, an welchem Index jeder Wert von <code>b</code> in <code>c</code> landet.</p>
+<iframe src="../files/arraykopie.html#verketten" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Arrays verketten"></iframe>
+
 <h4 id="suchen-in-arrays">Suchen in Arrays<a class="headerlink" href="#suchen-in-arrays" title="Permanent link">&para;</a></h4>
 <p>Bei der Suche in Arrays geht es darum, einen bestimmten Wert zu finden, der im Array enthalten ist (oder er wird nicht gefunden, falls er nicht im Array existiert.) Grundsätzlich müssen wir zwischen der Suche in </p>
 <ul>

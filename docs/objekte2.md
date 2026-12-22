@@ -78,6 +78,10 @@ Um Objekte von `Person` erstellen zu können, benötigen wir Objekte des Typs `A
 	}
 	```
 
+In der folgenden interaktiven Darstellung sehen Sie, was bei der Ausführung dieser `main()`-Methode im Stack und im Heap passiert.
+
+<iframe src="../files/stack-heap.html#person" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Objekte in Objekten"></iframe>
+
 ### Objektmethoden aufrufen
 
 Zunächst erweitern wir unsere `print()`-Methode in `Person`:
@@ -245,7 +249,7 @@ Wir betrachten nun besonders die Methode `getAdresse()` der Klasse `Person` und 
 	```
 
 - In Zeile `19` rufen wir die soeben erstelle Methode `getAdresse()` für das `Person`-Objekt `maria` auf. Die Rückgabe dieser Objektmethode ist die `adresse` von `maria`, also ein Objekt vom Typ `Adresse`, welches wir in der Referenzvariablen `mariasAdresse` vom Typ `Adresse` speichern. 
-- In Zeile `20` passiert das gleiche mit dem `Person`-Obejkt `max`. In der Variablen `maxAdresse` vom Typ `Adresse` ist nun das `Adresse`-Objekt von `max` gespeichert. 
+- In Zeile `20` passiert das gleiche mit dem `Person`-Objekt `max`. In der Variablen `maxAdresse` vom Typ `Adresse` ist nun das `Adresse`-Objekt von `max` gespeichert. 
 - für diese beiden `Adresse`-Objekte können wir nun alle Objektmethoden aus `Adresse` aufrufen. In Zeile `22` wird z.B. die `getAdresse()`-Methode des Objektes `mariasAdresse` aufgerufen und in Zeile `23` die `getAdresse()`-Methode des `Adresse`-Objektes `maxAdresse`. 
 
 Beachten Sie, dass es **zwei** Methoden mit dem **gleichen Namen** gibt! Es existiert eine `getAdresse()`-Methode für den Datentyp `Adresse`. Diese Methode kann von Objekten des Typs `Adresse` aufegrufen werden und gibt einen `String` zurück. Außerdem gibt es eine `getAdresse()`-Methode für den Datentyp `Person`. Diese kann von Objekten des Datentyps `Person` aufgerufen werden und gibt eine `Adresse` zurück. 
@@ -528,6 +532,10 @@ public boolean isSmaller(Circle c)
 
 Angenommen, wir haben, wie oben in dem Beispiel, in der `main()`-Methode den Aufruf `c1.isSmaller(c2)`. Dann ist `c1` das aufrufende Objekt dieser Objektmethode und steht innerhalb der Klasse für das `this`. Das Objekt `c2` wird als Parameter übergeben und steht in der Implementierung für das Objekt `c` der Klasse `Circle`. Innerhalb der Methode werden die Werte von `radius` vom aufrufenden Objekt `this` und vom Parameter `c` miteinander verglichen. 
 
+In der folgenden interaktiven Darstellung sehen Sie, worauf `this` im Konstruktor und in `isSmaller()` jeweils zeigt.
+
+<iframe src="../files/stack-heap.html#this" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: this ist das aufrufende Objekt"></iframe>
+
 Wir passen auch unsere Klasse `Person` entsprechend an:
 
 === "Person.java mit `this`"
@@ -655,13 +663,13 @@ Was bedeutet, dass sich Parameterlisten von Methoden unterscheiden? Methoden hab
 - sich die Anzahl der Parameter unterscheidet oder wenn
 - sich die Typen bzw. die Typreihenfolge der Parameter unterscheiden. 
 
-Angenommen, unsere Methode heißt `method`, dann haben folgende Methoden eine unterschiedliche Parmaterliste:
+Angenommen, unsere Methode heißt `method`, dann haben folgende Methoden eine unterschiedliche Parameterliste:
 
 1. `method(int number)`					// nur ein Parameter
 2. `method(int nr1, int nr2)`			// zwei Parameter int, int
-3. `method(double nr1, double nr2)` 	// zwei parameter double, double
+3. `method(double nr1, double nr2)` 	// zwei Parameter double, double
 4. `method(int nr1, double nr2)`		// zwei Parameter int, double
-5. `method(double nr1, int nr2)` 		// zwei parameter double, int
+5. `method(double nr1, int nr2)` 		// zwei Parameter double, int
 
 Die Methode `method` wäre also in diesem Fall (wenn es jeweils noch passende Implementierungen dazu gibt), fünf Mal *überladen*. Dem Compiler muss beim Aufruf klar sein, welche der jeweiligen Methoden er aufrufen muss. Das ist durch unterschiedliche Parameterlisten gegeben. Folgende Beispiele zeigen dies:
 
@@ -671,17 +679,21 @@ Die Methode `method` wäre also in diesem Fall (wenn es jeweils noch passende Im
 - `method(3);`			// ruft Methode 1. auf
 - `method(3, 3.0);`		// ruft Methode 4. auf
 
-Die Namen der Parameter spielen **keine** Rolle. Beispielsweise wäre `method(int number1, int number2)` ein Dopplung zu Methode 2. Das programm ließe sich gar nicht übersetzen. Auch der Rückgabetyp wird nicht zur Unterscheidung der *Methodensignatur*  hinzugezogen. Die beiden Methoden `int method(int nr1, int nr2)` und `double method(int nr1, int nr2)` wären ebenfalls eine Dopplung. Woher soll der Compiler beim Aufruf von z.B.  `method(3, 3);` wissen, welche der beiden Methoden ausgeführt werden soll, die die ein `int` zurückgibt oder die, die ein `double` zurückgibt. 
+Die Namen der Parameter spielen **keine** Rolle. Beispielsweise wäre `method(int number1, int number2)` eine Dopplung zu Methode 2. Das Programm ließe sich gar nicht übersetzen. Auch der Rückgabetyp wird nicht zur Unterscheidung der *Methodensignatur* hinzugezogen. Die beiden Methoden `int method(int nr1, int nr2)` und `double method(int nr1, int nr2)` wären ebenfalls eine Dopplung. Woher soll der Compiler beim Aufruf von z.B.  `method(3, 3);` wissen, welche der beiden Methoden ausgeführt werden soll, die, die ein `int` zurückgibt oder die, die ein `double` zurückgibt. 
 
 > Zur Methodensignatur gehören der Name der Methode und die Parameterliste.
 
 > Für alle Methoden einer Klasse müssen sich deren Methodensignaturen unterscheiden, also entweder deren Namen oder deren Parameterlisten. 
 
+In der folgenden interaktiven Darstellung können Sie selbst Aufrufe zusammenstellen und sehen, welche der fünf Methoden der Compiler auswählt. Probieren Sie auch aus, was passiert, wenn Sie Methode 2 entfernen und `method(3, 3)` aufrufen, oder wenn Sie Methode 6 hinzufügen.
+
+<iframe src="../files/ueberladen.html#method" width="100%" height="800" style="border:0; display:block;" loading="lazy" title="Interaktiv: Überladen von Methoden"></iframe>
+
 ### Mehrere Konstruktoren in `Point`
 
-Für unsere Klasse [`Point`](objekte1.md#eine-weiterer-datentyp-point) wollen wir ebenfalls mehrere Konstruktoren definieren:
+Für unsere Klasse [`Point`](objekte1.md#ein-weiterer-datentyp-point) wollen wir ebenfalls mehrere Konstruktoren definieren:
 
-- Konstruktor mit zwei Paramtern (haben wir schon) --> `x` und `y` werden mit den Parameterwerten initialisiert
+- Konstruktor mit zwei Parametern (haben wir schon) --> `x` und `y` werden mit den Parameterwerten initialisiert
 - Konstruktor mit einem Parameter --> `x` und `y` bekommen den gleichen Wert, den des Parameters
 - Konstruktor ohne Parameter --> `x` und `y` bekommen jeweils den Wert `0`
 
@@ -717,6 +729,10 @@ Für unsere Klasse [`Point`](objekte1.md#eine-weiterer-datentyp-point) wollen wi
 	```
 
 
+Bei Konstruktoren funktioniert das Überladen genauso. In der folgenden interaktiven Darstellung sehen Sie, welcher Konstruktor von `Point` aufgerufen wird und welches Objekt dabei entsteht.
+
+<iframe src="../files/ueberladen.html#point" width="100%" height="800" style="border:0; display:block;" loading="lazy" title="Interaktiv: Mehrere Konstruktoren in Point"></iframe>
+
 ### Mehrere Konstruktoren in `Person`
 
 Der Konstruktor in `Person` sieht derzeit so aus:
@@ -730,7 +746,7 @@ public Person(String name, String vorname, Adresse adresse)
 }
 ```
 
-Das heißt, wir erwarten ein Objekt vom Typ `Adresse`, um ein Objekt vom Typ `Person` erstellen zu können. Es könnte ja aber sein, dass ein solches Objekt (noch) gar nicht existiert und wir selbst ein solches Objekt innerhalb unserer Konstruktors erstellen müssen. Wir bräuchten dafür nur alle Informationen, um das Objekt erstellen zu können, also 
+Das heißt, wir erwarten ein Objekt vom Typ `Adresse`, um ein Objekt vom Typ `Person` erstellen zu können. Es könnte ja aber sein, dass ein solches Objekt (noch) gar nicht existiert und wir selbst ein solches Objekt innerhalb unseres Konstruktors erstellen müssen. Wir bräuchten dafür nur alle Informationen, um das Objekt erstellen zu können, also 
 
 - eine Strasse (`String`), 
 - eine Hausnummer (`int`),
@@ -794,7 +810,7 @@ Rudower Chaussee 25 in 12489 Berlin
 
 ### Objekterzeugende Methoden mit Objekt als Rückgabe
 
-Wir betrachten zur Wiederholung erneut die Klasse `Point`. Wir erinnern uns: ein `Point` bestand aus einer `x`- und einer `y`-Koordinate. Wir hatten verschiedene Objektmethoden für `Point` erstellt - siehe [hier](objekte1.md#eine-weiterer-datentyp-point). 
+Wir betrachten zur Wiederholung erneut die Klasse `Point`. Wir erinnern uns: ein `Point` bestand aus einer `x`- und einer `y`-Koordinate. Wir hatten verschiedene Objektmethoden für `Point` erstellt - siehe [hier](objekte1.md#ein-weiterer-datentyp-point). 
 
 Angenommen, wir wollen zwei Punkte addieren - z.B. ein `Point p1` und ein `Point p2`. Die Idee dabei ist, dass die Summe der beiden `x`-Werte (`p1.x + p2.x`) einen neuen `x`-Wert und die Summe der beiden `y`-Werte (`p1.y + p2.y`) einen neuen `y`-Wert ergibt. 
 

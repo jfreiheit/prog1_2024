@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>printf-Spielwiese</title>
+<meta name="description" content="Interaktive Spielwiese für Java-Einsteiger: Man gibt einen Formatstring für System.out.printf mit Platzhaltern wie %10.2f oder %-15s und die einzusetzenden Werte ein. Die Ausgabe wird Zeichen für Zeichen gezeigt, mit reservierter Breite, Füllzeichen, Rundung und deutscher Ländereinstellung. Breite, Genauigkeit und Schalter lassen sich per Knopfdruck ändern; fehlerhafte Platzhalter zeigen die Exception, die Java werfen würde.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.call{font:14px var(--mono);background:var(--codebg);border-radius:4px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;color:#36464e}
+.call input{font:14px var(--mono);border:1.5px solid #9e9e9e;border-radius:4px;padding:4px 6px;background:#fff;color:#36464e}
+.call input:focus{outline:none;border-color:var(--acc)}
+#f{flex:1 1 16em;min-width:10em}#a{flex:1 1 12em;min-width:8em}
+.call .st{color:#2e7d32}
+.ctl select{font:inherit;padding:4px 6px;border-radius:4px;border:1px solid #bdbdbd;background:#fff;max-width:100%}
+.outw{overflow-x:auto;padding:6px 0 4px}
+.line{display:flex;align-items:flex-start;min-height:46px;margin-bottom:4px}
+.grp{display:flex;flex-direction:column;align-items:stretch;cursor:default}
+.grp.ph{cursor:pointer}
+.cells{display:flex}
+.cell{width:17px;height:26px;display:grid;place-items:center;font:600 14px var(--mono);border:1px solid #e0e0e0;margin-right:-1px;background:#fff;color:#36464e}
+.ph .cell{background:var(--accbg);border-color:#e6b3b3}
+.ph .cell.pad{background:#fff;border-style:dashed;color:#bdbdbd}
+.ph .cell.zero{color:var(--acc);background:#fff3f3}
+.ph.sel .cell{border-color:var(--acc)}
+.ph.sel .cell:not(.pad){background:var(--acc);color:#fff}
+.br{font:10.5px var(--mono);color:var(--mut);text-align:center;border-top:2px solid #e6b3b3;margin-top:3px;padding-top:1px;white-space:nowrap}
+.ph.sel .br{border-top-color:var(--acc);color:var(--acc);font-weight:700}
+.nl{font:11px var(--mono);color:var(--mut);align-self:center;margin-left:4px}
+.rawout{font:14px var(--mono);background:var(--codebg);border-radius:4px;padding:8px 12px;white-space:pre;overflow-x:auto;color:#36464e}
+.edit{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:6px 0}
+.edit .g{display:flex;align-items:center;gap:4px;font-size:14px}
+.edit .g b{font:700 14px var(--mono);min-width:2.2em;text-align:center}
+.edit button{padding:3px 9px}
+.parts{display:grid;grid-template-columns:auto auto 1fr;gap:2px 12px;font-size:14px;margin:6px 0;align-items:baseline}
+.parts code{font-family:var(--mono)}
+.parts .k{color:var(--mut)}
+.parts .v{font:700 14px var(--mono);color:var(--acc)}
+.lab{font-size:14px;color:var(--mut);margin:12px 0 2px}
+.err{background:#fdecea;border-left:4px solid #c62828;border-radius:4px;padding:8px 12px;font-size:15px}
+.err code{font-family:var(--mono)}
+.err[hidden],.okbox[hidden]{display:none}
+.hint{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1><code>printf</code>-Spielwiese</h1>
+<p class="lead">Ändern Sie den Formatstring oder die Werte und sehen Sie Zeichen für Zeichen, was <code>printf</code> daraus macht. Klicken Sie in der Ausgabe auf einen Platzhalter, um Breite, Genauigkeit und Schalter per Knopfdruck zu ändern. (Ausgabe wie auf einem Rechner mit deutscher Ländereinstellung, also mit Dezimalkomma.)</p>
+
+<div class="ctl" style="margin-top:0"><label for="pre">Beispiele aus dem Skript:</label><select id="pre"></select></div>
+<div class="call"><span>System.out.printf(<span class="st">"</span></span><input id="f" type="text" spellcheck="false" aria-label="Formatstring"><span><span class="st">"</span>, </span><input id="a" type="text" spellcheck="false" aria-label="Werte, durch Komma getrennt"><span>);</span></div>
+
+<div class="err" id="err" hidden></div>
+<div class="okbox" id="okbox">
+  <p class="lab">Ausgabe (jedes Kästchen ist ein Zeichen, gestrichelt = Füllzeichen)</p>
+  <div class="outw" id="vis"></div>
+  <div class="edit" id="edit"></div>
+  <div class="parts" id="parts"></div>
+  <p class="lab">Ausgabe auf der Konsole</p>
+  <div class="rawout" id="raw"></div>
+  <p class="hint" id="extra"></p>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+// ---- Java-Formatter (Teilmenge), deutsche Ländereinstellung ----
+const FMT=(()=>{
+const SEP=',',GRP='.';
+class JErr extends Error{constructor(t,m){super(m);this.type=t}}
+function parseArgs(src){
+  const out=[];let i=0;const s=src.trim();if(!s)return out;
+  const skip=()=>{while(i<s.length&&/\s/.test(s[i]))i++};
+  while(i<s.length){skip();let m;const rest=s.slice(i);
+    if((m=rest.match(/^"((?:[^"\\]|\\.)*)"/))){out.push({t:'String',v:m[1].replace(/\\n/g,'\n').replace(/\\t/g,'\t').replace(/\\(.)/g,'$1'),src:m[0]});}
+    else if((m=rest.match(/^'((?:[^'\\]|\\.|\\u[0-9a-fA-F]{4}))'/))){let c=m[1];if(/^\\u/.test(c))c=String.fromCharCode(parseInt(c.slice(2),16));else if(c==='\\n')c='\n';else if(c.length===2)c=c[1];out.push({t:'Character',v:c,src:m[0]});}
+    else if((m=rest.match(/^(true|false)\b/))){out.push({t:'Boolean',v:m[1]==='true',src:m[0]});}
+    else if((m=rest.match(/^null\b/))){out.push({t:'null',v:null,src:m[0]});}
+    else if((m=rest.match(/^[-+]?(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?[dDfFlL]?/))){
+      const raw=m[0],suf=/[lL]$/.test(raw)?'L':/[fF]$/.test(raw)?'F':/[dD]$/.test(raw)?'D':'';
+      const num=raw.replace(/[dDfFlL]$/,'');const isFloat=/[.eE]/.test(num)||suf==='F'||suf==='D';
+      if(isFloat)out.push({t:suf==='F'?'Float':'Double',v:parseFloat(num),src:raw});
+      else{const b=BigInt(num.replace('+',''));
+        if(suf==='L'){out.push({t:'Long',v:b,src:raw})}
+        else{if(b>2147483647n||b< -2147483648n)throw new JErr('Compilerfehler',`The literal ${num.replace(/^[-+]/,'')} of type int is out of range`);out.push({t:'Integer',v:b,src:raw})}}}
+    else throw new JErr('Hinweis','Hier sind nur Literale möglich, z.B. 1234, 1234.567, "Text", \'A\', true (keine Variablen oder Ausdrücke).');
+    i+=m[0].length;skip();
+    if(i<s.length){if(s[i]!==',')throw new JErr('Compilerfehler','Syntax error: Komma zwischen den Argumenten erwartet');i++;skip();if(i>=s.length)throw new JErr('Compilerfehler','Syntax error: nach dem Komma fehlt ein Argument')}
+  }
+  return out;
+}
+const SPEC=/%([-#+ 0,(]*)(\d+)?(\.\d+)?([a-zA-Z%])/g;
+function digitsOf(x){const [m,e]=x.toExponential().split('e');return{d:m.replace('.',''),E:+e}}
+function incStr(s){const a=s.split('');let i=a.length-1;while(i>=0){if(a[i]==='9'){a[i]='0';i--}else{a[i]=String(+a[i]+1);return a.join('')}}return '1'+a.join('')}
+function fixed(x,p){let {d,E}=digitsOf(Math.abs(x));let pos=E+1;if(pos<=0){d='0'.repeat(1-pos)+d;pos=1}
+  if(d.length<pos)d=d.padEnd(pos,'0');const need=pos+p;
+  if(d.length<=need)d=d.padEnd(need,'0');else{const up=d[need]>='5';d=d.slice(0,need);if(up){const n=incStr(d);if(n.length>d.length)pos++;d=n}}
+  return{i:d.slice(0,pos),f:d.slice(pos,pos+p)}}
+function sci(x,p){if(x===0)return{m:'0',f:'0'.repeat(p),e:0};let {d,E}=digitsOf(Math.abs(x));const need=p+1;
+  if(d.length<=need)d=d.padEnd(need,'0');else{const up=d[need]>='5';d=d.slice(0,need);if(up){const n=incStr(d);if(n.length>d.length){E++;d=n.slice(0,need)}else d=n}}
+  return{m:d[0],f:d.slice(1),e:E}}
+const group=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,GRP);
+function jToString(a){
+  if(a.t==='Double'||a.t==='Float'){const x=a.v;if(!isFinite(x))return isNaN(x)?'NaN':(x<0?'-':'')+'Infinity';
+    const ax=Math.abs(x);if(ax===0)return(Object.is(x,-0)?'-':'')+'0.0';
+    if(ax>=1e-3&&ax<1e7){const s=String(x);return /[.e]/.test(s)?s:s+'.0'}
+    let [m,e]=x.toExponential().split('e');if(!m.includes('.'))m+='.0';return m+'E'+(+e)}
+  if(a.t==='null')return'null';return String(a.v)}
+function format(fmt,args){
+  const segs=[];let last=0,ai=0,m;SPEC.lastIndex=0;const used=new Set();
+  const bad=fmt.replace(SPEC,'').match(/%/);
+  while((m=SPEC.exec(fmt))){
+    if(m.index>last)segs.push({k:'lit',text:fmt.slice(last,m.index)});
+    last=SPEC.lastIndex;
+    const [spec,flags,w,pr,conv]=m;const width=w?+w:null,prec=pr?+pr.slice(1):null;
+    if(conv==='n'){segs.push({k:'nl',spec,text:'\n'});continue}
+    if(conv==='%'){segs.push({k:'lit',text:'%',spec});continue}
+    const c=conv.toLowerCase();
+    if(!'dfescb'.includes(c)||(conv!==c&&!'SEB'.includes(conv)))throw new JErr('UnknownFormatConversionException',`Conversion = '${conv}'`);
+    if(flags.includes('-')&&flags.includes('0'))throw new JErr('IllegalFormatFlagsException',`Flags = '${flags}'`);
+    if(flags.includes('+')&&flags.includes(' '))throw new JErr('IllegalFormatFlagsException',`Flags = '${flags}'`);
+    if((flags.includes('-')||flags.includes('0'))&&width===null)throw new JErr('MissingFormatWidthException',spec);
+    if(prec!==null&&'dc'.includes(c))throw new JErr('IllegalFormatPrecisionException',String(prec));
+    const allowed={d:'-0+ ,(',f:'-0+ ,(',e:'-0+ (',s:'-#',c:'-',b:'-'}[c];
+    for(const f of flags)if(!allowed.includes(f))throw new JErr('FormatFlagsConversionMismatchException',`Conversion = ${c}, Flags = ${f}`);
+    if(ai>=args.length)throw new JErr('MissingFormatArgumentException',`Format specifier '${spec}'`);
+    const a=args[ai],argIndex=ai;ai++;used.add(argIndex);
+    let body,sign='',note='';
+    const num=(neg,digits)=>{let s=neg?'-':flags.includes('+')?'+':flags.includes(' ')?' ':'';if(neg&&flags.includes('('))return{sign:'(',body:digits+')'};return{sign:s,body:digits}};
+    if(c==='d'){
+      if(!['Integer','Long'].includes(a.t))throw new JErr('IllegalFormatConversionException',`d != java.lang.${a.t==='null'?'Object':a.t}`);
+      const neg=a.v<0n;let dg=(neg?-a.v:a.v).toString();if(flags.includes(','))dg=group(dg);({sign,body}=num(neg,dg));
+    }else if(c==='f'||c==='e'){
+      if(!['Double','Float'].includes(a.t))throw new JErr('IllegalFormatConversionException',`${c} != java.lang.${a.t==='null'?'Object':a.t}`);
+      const p=prec===null?6:prec,x=a.v,neg=x<0||Object.is(x,-0);
+      if(!isFinite(x)){body=isNaN(x)?'NaN':'Infinity';sign=x<0?'-':flags.includes('+')&&!isNaN(x)?'+':''}
+      else if(c==='f'){const r=fixed(x,p);let ip=flags.includes(',')?group(r.i):r.i;({sign,body}=num(neg,ip+(p>0?SEP+r.f:'')));if(prec===null)note='ohne Genauigkeit: 6 Nachkommastellen'}
+      else{const r=sci(x,p);({sign,body}=num(neg,r.m+(p>0?SEP+r.f:'')+'e'+(r.e<0?'-':'+')+String(Math.abs(r.e)).padStart(2,'0')))}
+    }else if(c==='s'){body=jToString(a);if(prec!==null)body=body.slice(0,prec);if(conv==='S')body=body.toUpperCase()}
+    else if(c==='c'){if(a.t==='Character')body=a.v;else if(a.t==='Integer')body=String.fromCodePoint(Number(a.v));else if(a.t==='null')body='null';else throw new JErr('IllegalFormatConversionException',`c != java.lang.${a.t}`)}
+    else if(c==='b'){body=a.t==='null'?'false':a.t==='Boolean'?String(a.v):'true';if(prec!==null)body=body.slice(0,prec);if(conv==='B')body=body.toUpperCase()}
+    let full=sign+body,padL=0,padR=0,zeros=0;const len=[...full].length;
+    if(width!==null&&len<width){const k=width-len;if(flags.includes('-'))padR=k;else if(flags.includes('0'))zeros=k;else padL=k}
+    if(conv==='E')body=body.toUpperCase();
+    segs.push({k:'ph',spec,flags,width,prec,conv,arg:a,argIndex,sign,body,padL,padR,zeros,len,note,
+      text:' '.repeat(padL)+sign+'0'.repeat(zeros)+body+' '.repeat(padR)});
+  }
+  if(last<fmt.length)segs.push({k:'lit',text:fmt.slice(last)});
+  const extra=args.length-ai;
+  return{segs,extra,text:segs.map(s=>s.text).join(''),badPercent:!!bad};
+}
+return{parseArgs,format,JErr,fixed};
+})();
+
+{
+const {$,esc}=Viz;
+const PRE=[["in %s angemeldet : %d Studentinnen", "\"FIW\", 44"], ["|%10d|", "1234"], ["|%-10d|", "1234"], ["|%010d|", "1234"], ["|%+10d|", "1234"], ["|%,10d|", "1234"], ["|%10.2f|", "1234.567"], ["|%-10.2f|", "1234.567"], ["|%5.2f|", "1234.567"], ["|%15s|", "\"Hallo FIW!\""], ["|%-15s|", "\"Hallo FIW!\""], ["|%.7s|", "\"Hallo FIW!\""], ["%4d  | %4d  |  %5d   | %5d   |%7d  |  %5d  | %4d %n", "4, 39, 43, -35, 156, 0, 4"], ["|%7.2f|", "1234.567"], ["|%.2d|", "1234"], ["|%d|", "1234.567"]];
+$('pre').innerHTML=PRE.map((p,k)=>`<option value="${k}">${esc(p[0].length>34?p[0].slice(0,32)+'…':p[0])}   ←   ${esc(p[1].length>22?p[1].slice(0,20)+'…':p[1])}</option>`).join('');
+let sel=0;
+const TYP={d:'ganze Zahl (int, long)',f:'Gleitkommazahl, Standardnotation',e:'Gleitkommazahl, wiss. Notation',E:'Gleitkommazahl, wiss. Notation (groß)',s:'Zeichenkette',S:'Zeichenkette in Großbuchstaben',c:'Zeichen (char)',b:'Wahrheitswert',B:'Wahrheitswert (groß)'};
+const FL={'-':'linksbündig','0':'mit Nullen auffüllen','+':'immer Vorzeichen',',':'Tausenderpunkte',' ':'Leerzeichen statt +','(':'negative Zahlen in Klammern','#':'alternative Form'};
+const unesc=s=>s.replace(/\\n/g,'\n').replace(/\\t/g,'\t').replace(/\\"/g,'"').replace(/\\\\/g,'\\');
+function load(k){$('f').value=PRE[k][0];$('a').value=PRE[k][1];sel=0;render()}
+function render(){
+  let r;
+  try{r=FMT.format(unesc($('f').value),FMT.parseArgs($('a').value))}
+  catch(x){
+    $('okbox').hidden=true;$('err').hidden=false;
+    $('err').innerHTML=x.type==='Hinweis'?esc(x.message):x.type==='Compilerfehler'?`<b>Compilerfehler:</b> <code>${esc(x.message)}</code>`:
+      `Das Programm übersetzt, bricht aber zur Laufzeit ab mit<br><b><code>java.util.${x.type}: ${esc(x.message)}</code></b><br>${({IllegalFormatPrecisionException:'Eine Genauigkeit (<code>.2</code>) gibt es nur für Gleitkommazahlen und Zeichenketten, nicht für <code>%d</code> oder <code>%c</code>.',IllegalFormatConversionException:'Der Platzhalter passt nicht zum Typ des Wertes (z.B. <code>%d</code> nur für ganze Zahlen, <code>%f</code> nur für Gleitkommazahlen).',MissingFormatWidthException:'Die Schalter <code>-</code> und <code>0</code> brauchen eine Breite, z.B. <code>%-10d</code>.',FormatFlagsConversionMismatchException:'Dieser Schalter ist für diesen Typ nicht erlaubt.',IllegalFormatFlagsException:'Diese Schalter lassen sich nicht kombinieren.',MissingFormatArgumentException:'Es gibt mehr Platzhalter als Werte.',UnknownFormatConversionException:'Diesen Platzhalter-Typ gibt es nicht.'})[x.type]||''}`;
+    return}
+  $('err').hidden=true;$('okbox').hidden=false;
+  const phs=r.segs.filter(s=>s.k==='ph');if(sel>=phs.length)sel=0;
+  let lines=[[]],pi=0;
+  r.segs.forEach(s=>{
+    if(s.k==='nl'){lines[lines.length-1].push(`<span class="nl">↵ %n</span>`);lines.push([]);return}
+    if(s.k==='lit'){const parts=s.text.split('\n');parts.forEach((t,j)=>{if(j){lines[lines.length-1].push('<span class="nl">↵ \\n</span>');lines.push([])}
+      if(t)lines[lines.length-1].push(`<span class="grp"><span class="cells">${[...t].map(c=>`<span class="cell">${c===' '?'&nbsp;':esc(c)}</span>`).join('')}</span></span>`)});return}
+    const k=pi++;const cells=[];
+    for(let i=0;i<s.padL;i++)cells.push('<span class="cell pad">·</span>');
+    [...s.sign].forEach(c=>cells.push(`<span class="cell">${esc(c)}</span>`));
+    for(let i=0;i<s.zeros;i++)cells.push('<span class="cell zero">0</span>');
+    [...s.body].forEach(c=>cells.push(`<span class="cell">${c===' '?'&nbsp;':esc(c)}</span>`));
+    for(let i=0;i<s.padR;i++)cells.push('<span class="cell pad">·</span>');
+    lines[lines.length-1].push(`<span class="grp ph${k===sel?' sel':''}" data-k="${k}" title="${esc(s.spec)}"><span class="cells">${cells.join('')}</span><span class="br">${esc(s.spec)}</span></span>`);
+  });
+  $('vis').innerHTML=lines.map(l=>`<div class="line">${l.join('')||'<span class="hint">(leere Zeile)</span>'}</div>`).join('');
+  $('raw').textContent=r.text||' ';
+  $('extra').textContent=r.extra>0?`Hinweis: ${r.extra} Wert(e) zu viel. Überzählige Werte ignoriert Java einfach.`:'';
+  const s=phs[sel];
+  if(!s){$('edit').innerHTML='';$('parts').innerHTML='<span></span><span class="hint">Kein Platzhalter im Formatstring.</span><span></span>';return}
+  const c=s.conv.toLowerCase(),canPrec='fes'.includes(c)||c==='b';
+  const flagBtns=['-','0','+',','].filter(f=>({d:'-0+,',f:'-0+,',e:'-0+',s:'-',c:'-',b:'-'})[c].includes(f));
+  $('edit').innerHTML=`<span class="hint">Platzhalter <b style="color:var(--acc);font-family:var(--mono)">${esc(s.spec)}</b> ändern:</span>
+    <span class="g">Breite <button type="button" data-e="w-">−</button><b>${s.width??'–'}</b><button type="button" data-e="w+">+</button></span>
+    ${canPrec?`<span class="g">Genauigkeit <button type="button" data-e="p-">−</button><b>${s.prec??'–'}</b><button type="button" data-e="p+">+</button></span>`:''}
+    <span class="g">Schalter ${flagBtns.map(f=>`<button type="button" data-e="f${f}" aria-pressed="${s.flags.includes(f)}" title="${FL[f]}">${f}</button>`).join('')}</span>`;
+  const P=[];
+  P.push(['%','','Beginn des Platzhalters']);
+  if(s.flags)P.push(['Schalter',s.flags,[...s.flags].map(f=>FL[f]).join(', ')]);
+  P.push(['Breite',s.width??'–',s.width===null?'keine Breite: genau so viele Zeichen wie nötig':`${s.width} Zeichen werden reserviert. Der Wert braucht ${s.len} Zeichen`+(s.len>=s.width?(s.len>s.width?', also mehr! Es wird <b>nichts abgeschnitten</b>, die Ausgabe wird einfach breiter.':', passt genau.'):`, also ${s.width-s.len} Füllzeichen ${s.padR?'rechts (linksbündig)':s.zeros?'als Nullen nach dem Vorzeichen':'links (rechtsbündig)'}.`)]);
+  if(canPrec)P.push(['Genauigkeit',s.prec===null?'–':'.'+s.prec,c==='s'||c==='b'?(s.prec===null?'ganze Zeichenkette':`höchstens ${s.prec} Zeichen, der Rest wird abgeschnitten`):(s.prec===null?'keine Angabe: 6 Nachkommastellen':`${s.prec} Nachkommastellen, kaufmännisch gerundet`)]);
+  P.push(['Typ',s.conv,TYP[s.conv]]);
+  P.push(['Wert',esc(s.arg.src),`Argument Nr. ${s.argIndex+1} (${s.arg.t==='Integer'?'int':s.arg.t==='Double'?'double':s.arg.t==='Character'?'char':s.arg.t==='Long'?'long':s.arg.t==='Float'?'float':s.arg.t==='Boolean'?'boolean':s.arg.t})`]);
+  $('parts').innerHTML=P.map(([k,v,t])=>`<span class="k">${k}</span><span class="v">${v}</span><span>${t}</span>`).join('');
+}
+function edit(op){
+  const fmt=$('f').value;const re=/%([-#+ 0,(]*)(\d+)?(\.\d+)?([a-zA-Z])/g;let m,k=0,hit=null;
+  while((m=re.exec(fmt))){if('nN'.includes(m[4]))continue;if(k===sel){hit=m;break}k++}
+  if(!hit)return;
+  let [all,flags,w,p,conv]=hit;w=w?+w:null;p=p?+p.slice(1):null;
+  if(op==='w+')w=(w??0)+1;else if(op==='w-')w=w===null||w<=1?null:w-1;
+  else if(op==='p+')p=(p??(conv.toLowerCase()==='f'||conv.toLowerCase()==='e'?6:0))+1;else if(op==='p-')p=p===null?null:p===0?null:p-1;
+  else if(op[0]==='f'){const f=op[1];flags=flags.includes(f)?flags.replace(f,''):flags+f;
+    if(f==='-'&&flags.includes('-'))flags=flags.replace('0','');if(f==='0'&&flags.includes('0'))flags=flags.replace('-','');
+    if((flags.includes('-')||flags.includes('0'))&&w===null)w=10;}
+  if(w===null&&(flags.includes('-')||flags.includes('0')))flags=flags.replace(/[-0]/g,'');
+  const spec='%'+flags+(w??'')+(p===null?'':'.'+p)+conv;
+  $('f').value=fmt.slice(0,hit.index)+spec+fmt.slice(hit.index+all.length);render();
+}
+$('pre').onchange=e=>load(+e.target.value);
+$('f').oninput=render;$('a').oninput=render;
+$('vis').onclick=e=>{const g=e.target.closest('.grp.ph');if(g){sel=+g.dataset.k;render()}};
+$('edit').onclick=e=>{const b=e.target.closest('button[data-e]');if(b)edit(b.dataset.e)};
+load(+(location.hash.slice(1))||0);
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

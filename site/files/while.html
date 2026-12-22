@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>while-Schleife</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Zwei while-Schleifen laufen Schritt für Schritt, deren Anzahl an Durchläufen vorher nicht feststeht: der Euklidische Algorithmus (ggT durch wiederholtes Subtrahieren, als Balken dargestellt) und die Collatz-Folge (3n+1) mit Ausgabe und Säulendiagramm der Werte.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:6px 0 10px}
+.bl{font:600 14px var(--mono);color:#36464e;white-space:nowrap}
+.track{position:relative;height:30px}
+.bar{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#36464e;color:#fff;font:600 14px var(--mono);display:flex;align-items:center;padding-left:8px;min-width:2px;transition:width .35s}
+.bar.ghost{background:none;border:2px dashed var(--acc);color:transparent}
+.bar.hot{background:var(--acc)}
+@media (prefers-reduced-motion:reduce){.bar{transition:none}}
+table.hist{border-collapse:collapse;font:14px var(--mono);margin:4px 0 8px}
+.hist th,.hist td{padding:3px 12px;border-bottom:1px solid #e0e0e0;text-align:right}
+.hist th{color:var(--mut);font-weight:400;font-family:inherit}
+.hist tr.on td{color:var(--acc);font-weight:700}
+.chart{display:flex;align-items:flex-end;gap:2px;height:170px;padding-top:18px;box-sizing:content-box;border-bottom:1px solid #9e9e9e;margin:6px 0 2px;overflow:hidden}
+.col{flex:1 1 0;min-width:2px;max-width:34px;background:#9e9e9e;border-radius:2px 2px 0 0;position:relative}
+.col.ev{background:#36464e}
+.col.od{background:var(--acc)}
+.col.cur{outline:2px solid var(--acc);outline-offset:1px}
+.col span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:11px var(--mono);color:var(--mut);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px}
+.ctl input[type=number]{width:5.5em}
+.note{font-size:13px;color:var(--mut);margin:0}
+</style>
+</head>
+<body>
+
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+
+<div class="stage">
+  <div class="code mono" id="code" aria-label="Java-Code"></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="vars" id="vars"></div>
+  </div>
+</div>
+
+<div id="viz"></div>
+
+<p class="arrlab">Konsole</p>
+<div class="out" id="out"></div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+<div class="ctl" id="inputs"></div>
+<p class="note" id="note"></p>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,player}=Viz;
+const CODE={"euklid": ["public static void berechneGGT(int a, int b)", "{", "\tint nr1 = a;", "\tint nr2 = b;", "\twhile(nr1 != nr2)", "\t{", "\t\tif(nr1 > nr2)", "\t\t{", "\t\t\tnr1 = nr1 - nr2;", "\t\t}", "\t\telse", "\t\t{", "\t\t\tnr2 = nr2 - nr1;", "\t\t}", "\t}", "\tSystem.out.println(\"Der ggT von \" + a + \" und \" + b + \" ist \" + nr1);", "}"], "collatz": ["public static void printCollatzFolge(int n)", "{", "\tint number = n;", "\twhile(number != 1)", "\t{", "\t\tSystem.out.print(number + \" \");", "\t\tif(number%2 == 0)", "\t\t{", "\t\t\tnumber = number/2;", "\t\t}", "\t\telse", "\t\t{", "\t\t\tnumber = 3*number+1;", "\t\t}", "\t}", "\tSystem.out.println(number);", "}"]};
+const KEY=location.hash.slice(1)==='collatz'?'collatz':'euklid';
+const C=CODE[KEY];
+const L=t=>{const k=C.findIndex(l=>l.includes(t));if(k<0)throw new Error('Zeile fehlt: '+t);return k};
+const S=KEY==='euklid'?{a:24,b:40}:{n:17};
+
+if(KEY==='euklid'){
+  $('ttl').innerHTML='<code>while</code>-Schleife: ggT nach Euklid';
+  $('lead').innerHTML='Solange <code>nr1</code> und <code>nr2</code> verschieden sind, wird die kleinere von der größeren Zahl abgezogen. Wie oft die Schleife läuft, steht vorher nicht fest: Es hängt nur von der Bedingung <code>nr1 != nr2</code> ab. Die Balken zeigen die beiden Werte als Längen.';
+  $('inputs').innerHTML='<label for="a">a =</label><input id="a" type="number" min="1" max="999"><label for="b">b =</label><input id="b" type="number" min="1" max="999">'+
+    '<div class="seg" role="group" aria-label="Beispiele">'+[[24,40],[17,5],[12,12],[1071,462]].map(([a,b])=>`<button type="button" data-a="${a}" data-b="${b}">${a}, ${b}</button>`).join('')+'</div>';
+  $('note').textContent='Erlaubt sind hier Werte von 1 bis 999 (1071 nur über das Beispiel). Mit 0 oder negativen Zahlen würde diese Schleife nie enden.';
+}else{
+  $('ttl').innerHTML='<code>while</code>-Schleife: Collatz-Folge (3n+1)';
+  $('lead').innerHTML='Solange <code>number</code> nicht 1 ist, wird die Zahl ausgegeben und dann halbiert (gerade) oder durch <code>3*number+1</code> ersetzt (ungerade). Ob die Schleife für jeden Startwert irgendwann endet, ist bis heute nicht bewiesen.';
+  $('inputs').innerHTML='<label for="n">n =</label><input id="n" type="number" min="1" max="9999">'+
+    '<div class="seg" role="group" aria-label="Beispiele">'+[17,6,27,1].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')+'</div>';
+  $('note').textContent='Erlaubt sind Startwerte von 1 bis 9999. Probieren Sie 27: Die Folge braucht 111 Schritte und steigt bis 9232.';
+}
+
+/* ---------------- Euklid ---------------- */
+function buildEuklid(){
+  const a=S.a,b=S.b,st=[];let nr1,nr2,it=0,o1,o2,hist=[];
+  const lW=L('while(nr1 != nr2)'),lIf=L('if(nr1 > nr2)'),lS1=L('nr1 = nr1 - nr2'),lS2=L('nr2 = nr2 - nr1'),lP=L('System.out.println'),lInit=[L('int nr1 = a'),L('int nr2 = b')];
+  const ev=o=>st.push(Object.assign({nr1,nr2,o1,o2,it,hist:hist.slice(),out:''},o));
+  ev({line:0,t:'Aufruf',m:`<code>berechneGGT(${a}, ${b})</code> wird aufgerufen.`});
+  nr1=a;nr2=b;hist.push([0,nr1,nr2]);
+  ev({line:lInit,t:'Kopien',m:'Die Parameterwerte werden in <code>nr1</code> und <code>nr2</code> kopiert. Geändert werden nur die Kopien, <code>a</code> und <code>b</code> bleiben für die Ausgabe erhalten.',hot:'nr1'});
+  for(;;){
+    o1=o2=undefined;
+    const go=nr1!==nr2;
+    if(!go){ev({line:lW,t:'Schleifenende',m:it?`<code>nr1</code> und <code>nr2</code> sind beide <b>${nr1}</b>. Die Bedingung ist <b>false</b>, die Schleife endet nach ${it} Durchl${it===1?'auf':'äufen'}.`:`<code>a</code> und <code>b</code> sind gleich. Die Bedingung ist schon beim ersten Prüfen <b>false</b>: Die Schleife wird <b>gar nicht</b> betreten.`,cond:`nr1 != nr2 → ${nr1} != ${nr2} → <b>false</b>`});break}
+    ev({line:lW,t:'Bedingung',m:`<code>nr1</code> und <code>nr2</code> sind verschieden, also wird die Schleife (${it?'erneut':'zum ersten Mal'}) durchlaufen.`,cond:`nr1 != nr2 → ${nr1} != ${nr2} → <b>true</b>`});
+    it++;
+    if(nr1>nr2){o1=nr1;nr1-=nr2;hist.push([it,nr1,nr2]);
+      ev({line:[lIf,lS1],t:`${it}. Durchlauf`,m:`${o1} ist größer als ${nr2}, also wird von <code>nr1</code> abgezogen: <code>nr1 = ${o1} - ${nr2} = ${nr1}</code>.`,cond:`nr1 &gt; nr2 → ${o1} &gt; ${nr2} → <b>true</b>`,hot:'nr1'})}
+    else{o2=nr2;nr2-=nr1;hist.push([it,nr1,nr2]);
+      ev({line:[lIf,lS2],t:`${it}. Durchlauf`,m:`${nr1} ist nicht größer als ${o2}, also wird von <code>nr2</code> abgezogen (<code>else</code>-Zweig): <code>nr2 = ${o2} - ${nr1} = ${nr2}</code>.`,cond:`nr1 &gt; nr2 → ${nr1} &gt; ${o2} → <b>false</b>`,hot:'nr2'})}
+  }
+  ev({line:lP,t:'Ausgabe',m:`Der größte gemeinsame Teiler von ${a} und ${b} ist <b>${nr1}</b>.`,out:`Der ggT von ${a} und ${b} ist ${nr1}`,done:true});
+  return st;
+}
+function drawEuklid(s){
+  const max=Math.max(S.a,S.b),pct=v=>Math.max(0.4,v/max*100)+'%';
+  const bar=(name,v,old,hot)=>`<div class="bl">${name}</div><div class="track">`+(old!==undefined?`<div class="bar ghost" style="width:${pct(old)}"></div>`:'')+
+    (v!==undefined?`<div class="bar${hot?' hot':''}" style="width:${pct(v)}">${v}</div>`:'')+'</div>';
+  $('viz').innerHTML='<p class="arrlab">Werte als Längen (gestrichelt: abgezogener Teil)</p><div class="bars">'+bar('nr1',s.nr1,s.o1,s.o1!==undefined)+bar('nr2',s.nr2,s.o2,s.o2!==undefined)+'</div>'+
+    (s.hist.length?'<table class="hist"><tr><th>Durchlauf</th><th>nr1</th><th>nr2</th></tr>'+s.hist.map(([k,x,y],j)=>`<tr${j===s.hist.length-1?' class="on"':''}><td>${k||'Start'}</td><td>${x}</td><td>${y}</td></tr>`).join('')+'</table>':'');
+  Viz.vars($('vars'),[['a',S.a],['b',S.b],['nr1',s.nr1??'–',{big:true,hot:s.hot==='nr1'}],['nr2',s.nr2??'–',{big:true,hot:s.hot==='nr2'}],['Durchläufe',s.it,{sep:':'}]]);
+  $('out').textContent=s.out||' ';
+}
+
+/* ---------------- Collatz ---------------- */
+function buildCollatz(){
+  const n=S.n,st=[];let number,out='',seq=[],it=0;
+  const lInit=L('int number = n'),lW=L('while(number != 1)'),lPr=L('System.out.print(number'),lIf=L('if(number%2 == 0)'),lE=L('number = number/2'),lO=L('number = 3*number+1'),lLast=L('System.out.println(number)');
+  const ev=o=>st.push(Object.assign({number,out,seq:seq.slice(),it},o));
+  ev({line:0,t:'Aufruf',m:`<code>printCollatzFolge(${n})</code> wird aufgerufen.`});
+  number=n;seq.push(n);
+  ev({line:lInit,t:'Kopie',m:`<code>number</code> bekommt eine Kopie von <code>n</code>: ${n}.`,hot:true});
+  for(;;){
+    if(number===1){ev({line:lW,t:'Schleifenende',m:it?`<code>number</code> ist 1. Die Bedingung ist <b>false</b>, die Schleife endet nach <b>${it}</b> Durchl${it===1?'auf':'äufen'}.`:'<code>number</code> ist schon 1: Die Schleife wird <b>gar nicht</b> betreten.',cond:'number != 1 → 1 != 1 → <b>false</b>'});break}
+    it++;out+=number+' ';
+    ev({line:[lW,lPr],t:`${it}. Durchlauf`,m:`Die Bedingung ist <b>true</b>. <code>${number}</code> wird mit einem Leerzeichen ausgegeben, ohne Zeilenumbruch.`,cond:`number != 1 → ${number} != 1 → <b>true</b>`});
+    const even=number%2===0,old=number;
+    number=even?number/2:3*number+1;seq.push(number);
+    ev({line:[lIf,even?lE:lO],t:even?'gerade → halbieren':'ungerade → 3n+1',m:even?`${old} ist gerade (Rest 0 bei Division durch 2): <code>number = ${old}/2 = ${number}</code>.`:`${old} ist ungerade (Rest 1): <code>number = 3*${old}+1 = ${number}</code>.`,cond:`number%2 == 0 → ${old}%2 == 0 → ${old%2} == 0 → <b>${even}</b>`,hot:true,par:even?'ev':'od'});
+  }
+  out+=number+'\n';
+  ev({line:lLast,t:'Ausgabe',m:`Nach der Schleife wird die letzte Zahl <b>1</b> mit <code>println</code> ausgegeben. Die Folge hat ${seq.length} Zahlen, der größte Wert ist ${Math.max(...seq)}.`,done:true});
+  return st;
+}
+function drawCollatz(s){
+  const mx=Math.max(...s.seq),few=s.seq.length<=24;
+  $('viz').innerHTML=`<p class="arrlab">Bisherige Werte von <code>number</code> (größter Wert bisher: ${mx})</p><div class="chart">`+
+    s.seq.map((v,k)=>`<div class="col ${k===0?'':(s.seq[k-1]%2===0?'ev':'od')}${k===s.seq.length-1?' cur':''}" style="height:${Math.max(1,v/mx*100)}%" title="${v}">${few||k===s.seq.length-1||v===mx?`<span>${v}</span>`:''}</div>`).join('')+'</div>'+
+    '<p class="legend"><span><i style="background:#9e9e9e"></i>Startwert</span><span><i style="background:#36464e"></i>nach Halbieren</span><span><i style="background:var(--acc)"></i>nach 3n+1</span></p>';
+  Viz.vars($('vars'),[['n',S.n],['number',s.number??'–',{big:true,hot:s.hot}],['Durchläufe',s.it,{sep:':'}]]);
+  $('out').textContent=s.out||' ';
+}
+
+function draw(s,i,n){
+  Viz.code($('code'),C,s.line);
+  Viz.msg($('msg'),s,i,n);
+  (KEY==='euklid'?drawEuklid:drawCollatz)(s);
+}
+const P=player({build:KEY==='euklid'?buildEuklid:buildCollatz,draw,speed:KEY==='euklid'?1000:600});
+const sync=()=>{if(KEY==='euklid'){$('a').value=S.a;$('b').value=S.b}else $('n').value=S.n};
+if(KEY==='euklid'){
+  const inp=(id,k)=>$(id).oninput=e=>{const v=parseInt(e.target.value,10);if(v>=1&&v<=999){S[k]=v;P.rebuild()}};
+  inp('a','a');inp('b','b');
+}else $('n').oninput=e=>{const v=parseInt(e.target.value,10);if(v>=1&&v<=9999){S.n=v;P.rebuild()}};
+$('inputs').querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(KEY==='euklid'){S.a=+b.dataset.a;S.b=+b.dataset.b}else S.n=+b.dataset.n;sync();P.rebuild()};
+sync();P.rebuild();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

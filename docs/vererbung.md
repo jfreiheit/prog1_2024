@@ -45,7 +45,7 @@ Wir betrachten ein erstes Beispiel. Wir werden eine Klasse `Viereck` erstellen. 
 
 ### Die Klasse `Viereck`
 
-Als Objektvariablen der Klasse `Viereck` wählen wir die vier Seitenlängen eines Vierecks `a`, `b`, `c` und `d`. Außerdem definieren wir uns noch einen Konstruktor und zwei Objektmethoden, die Methode `umfang()`, die den Umfang des Rechtecks zurückgibt und die Methode `print()`, die die vier Seitenlängen auf die Konsole ausgibt und den Umfang:
+Als Objektvariablen der Klasse `Viereck` wählen wir die vier Seitenlängen eines Vierecks `a`, `b`, `c` und `d`. Außerdem definieren wir uns noch einen Konstruktor und zwei Objektmethoden, die Methode `umfang()`, die den Umfang des Vierecks zurückgibt und die Methode `print()`, die die vier Seitenlängen auf die Konsole ausgibt und den Umfang:
 
 ```java linenums="1"
 public class Viereck
@@ -130,9 +130,9 @@ Wir [erinnern uns](objekte1.md#objekte-erzeugen-der-konstruktor):
 
 In der Klasse `Viereck` haben wir uns einen eigenen Konstruktor erstellt (`Viereck(int a, int b, int c, int d)`), d.h. es gibt keinen *impliziten* Konstruktor `Viereck()` (mehr). In Java gilt nun aber folgendes:
 
-> Wird in Java ein Objekt einer Kindklasse erzeugt, wird auch **immer** ein Objekt der Elternklasse erzeugt. 
+> Wird in Java ein Objekt einer Kindklasse erzeugt, wird auch **immer** der Konstruktor der Elternklasse ausgeführt. Es entsteht dabei nur **ein** Objekt, das aber alle Teile (Objektvariablen) der Elternklasse enthält. 
 
-Wir müssen nun dafür sorgen, dass beim Erzeugen eines Objektes von `Rechteck` auch ein Objekt von `Viereck` erzeugt werden kann. Dies machen wir wie folgt:
+Wir müssen nun dafür sorgen, dass beim Erzeugen eines Objektes von `Rechteck` auch der Konstruktor von `Viereck` ausgeführt werden kann, damit der `Viereck`-Teil des Objekts initialisiert wird. Dies machen wir wie folgt:
 
 ```java linenums="1"
 public class Rechteck extends Viereck
@@ -153,9 +153,13 @@ Erläuterung:
 
 Der Umgang mit den Konstruktoren ist schon das Komplizierteste in Bezug auf Vererbung. Wir kommen später nochmal darauf zurück. 
 
+In der folgenden interaktiven Darstellung sehen Sie, was bei `new Rechteck(10, 20)` passiert: Der Konstruktor von `Rechteck` ruft mit `super(...)` den Konstruktor von `Viereck` auf. Anschließend wird die von `Viereck` geerbte Methode `print()` aufgerufen.
+
+<iframe src="../files/vererbung.html#rechteck" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: super und geerbte Methoden"></iframe>
+
 #### `Rechteck` hat alle Eigenschaften von `Viereck` geerbt
 
-Unsere Klasse `Rechteck` ist nun anwendbar. Die Klasse `rechteck` hat alle Eigenschaften der Klasse `Viereck` geerbt, d.h.
+Unsere Klasse `Rechteck` ist nun anwendbar. Die Klasse `Rechteck` hat alle Eigenschaften der Klasse `Viereck` geerbt, d.h.
 
 - die Objektvariablen `a`, `b`, `c` und `d` sowie
 - die Objektmethoden `umfang()` und `print()`.
@@ -351,7 +355,7 @@ public void main()
 	
 	Viereck v2 = new Viereck(15,20,25,20);
 	v2.print();
-	// System.out.println("Flaecheninhalt des Vierecks " + v1.flaecheninhalt());	// existiert nicht!!!
+	// System.out.println("Flaecheninhalt des Vierecks " + v2.flaecheninhalt());	// existiert nicht!!!
 }
 ```
 
@@ -407,7 +411,7 @@ In den Zeilen `20-26` haben wir nun die Methode `print()` neu implementiert, d.h
 
 Wir müssen in der Testklasse nun gar nichts ändern, es wird für die Rechteck-Objekte die neue Implementierung der `print()`-Methode verwendet:
 
-```java linenums="1" hl_lines="19-26"
+```java linenums="1" hl_lines="11-16"
 public void main()
 {
 	System.out.printf("%n%n------- Objekte von Viereck erzeugen ------------%n%n");
@@ -474,7 +478,7 @@ public class Quadrat extends Rechteck
 ```
 
 - In Zeile `1` geben wir mithilfe von `extends Rechteck` an, dass die Klasse `Quadrat` von der Klasse `Rechteck` erbt.
-- In den Zeilen `3-6` definieren wir den Konstruktor von `Quadrat`. Darin rufen wir als erstes den Konstruktor von `Rechteck` auf. Der Konstruktor von `Quadrat` erwartet nur noch eine Parameter, da im Quadrat alle Seiten gleich lang sind. Den Wert des Parameters übergeben wir dem Konstruktor von `Rechteck`, der zwei Parameterwerte erwartet (für `laenge` und `breite`). 
+- In den Zeilen `3-6` definieren wir den Konstruktor von `Quadrat`. Darin rufen wir als erstes den Konstruktor von `Rechteck` auf. Der Konstruktor von `Quadrat` erwartet nur noch einen Parameter, da im Quadrat alle Seiten gleich lang sind. Den Wert des Parameters übergeben wir dem Konstruktor von `Rechteck`, der zwei Parameterwerte erwartet (für `laenge` und `breite`). 
 - In den Zeilen `8-15` überschreiben wir wieder die `print()`-Methode und passen sie an das Quadrat an. 
 
 Beachten Sie, dass `Quadrat` alle Eigenschaften von `Rechteck` erbt, also 
@@ -482,7 +486,7 @@ Beachten Sie, dass `Quadrat` alle Eigenschaften von `Rechteck` erbt, also
 - die Objektvariablen `a`, `b`, `c`, `d` und
 - die Objektmethoden `print()`, `umfang()` und `flaecheninhalt()`.
 
-Die Testklasse könnten wir nun wie folgt erweiteren:
+Die Testklasse könnten wir nun wie folgt erweitern:
 
 ```java linenums="1" hl_lines="18-23"
 public void main()
@@ -531,6 +535,10 @@ und bekämen folgende Ausgaben:
 [ a=30, b=30, c=30, d=30 ]  Umfang des Quadrats : 120 Flaecheninhalt des Quadrats : 900
 [ a=40, b=40, c=40, d=40 ]  Umfang des Quadrats : 160 Flaecheninhalt des Quadrats : 1600
 ```
+
+In der folgenden interaktiven Darstellung können Sie die ganze Vererbungskette verfolgen: die Konstruktoraufrufe mit `super(...)` und die Suche nach der passenden Methode bei `q1.print()`, `this.umfang()` und `this.flaecheninhalt()`.
+
+<iframe src="../files/vererbung.html#quadrat" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Vererbungskette Quadrat, Rechteck, Viereck"></iframe>
 
 ??? note "Übung 1 – Klassen-Hierarchie Fahrzeug"
 	Erstellen Sie eine Klassen-Hierarchie für Fahrzeuge:

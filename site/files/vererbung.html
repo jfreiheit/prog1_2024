@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vererbung: super und geerbte Methoden</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Beim Erzeugen eines Objekts einer Kindklasse (Rechteck, Quadrat) ruft jeder Konstruktor mit super(...) zuerst den Konstruktor der Elternklasse auf, bis Viereck die Objektvariablen setzt. Danach wird gezeigt, wie beim Methodenaufruf die passende Methode in der Klassenhierarchie gesucht wird (geerbt oder überschrieben).">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:-1px}
+.tabs span{font:13px var(--mono);padding:4px 10px;border-radius:6px 6px 0 0;background:#e3e3e3;color:var(--mut)}
+.tabs span.on{background:var(--codebg);color:var(--acc);font-weight:700}
+.uml{display:grid;gap:0;justify-items:start}
+.card{border:1.5px solid #9e9e9e;border-radius:6px;background:#fff;min-width:15em;font:13.5px var(--mono);transition:border-color .2s,background .2s}
+.card h4{margin:0;padding:4px 10px;font:700 14px var(--mono);border-bottom:1px solid #d6d6d6;display:flex;justify-content:space-between;gap:12px}
+.card h4 small{font-weight:400;color:var(--mut)}
+.card .sec{padding:3px 10px;border-bottom:1px solid #eee;color:#36464e}
+.card .sec:last-child{border-bottom:0}
+.card .m{border-radius:3px;padding:0 4px;margin:0 -4px}
+.card.run{border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
+.card.miss{border-style:dashed;background:#fafafa}
+.card.miss h4::after{content:"✗ hier nicht";color:#c62828;font-weight:400;font-size:12px}
+.card.hit{border-color:var(--acc);background:var(--accbg)}
+.card.hit h4::after{content:"✓ gefunden";color:var(--acc);font-weight:700;font-size:12px}
+.card .m.hl{background:var(--acc);color:#fff}
+.ext{font:12px var(--mono);color:var(--mut);padding:2px 0 2px 2em}
+.ext .h,.nw{display:none}
+@media(max-width:860px){.uml{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.card{min-width:0;font-size:11.5px}.card h4{font-size:12px;padding:3px 6px}.card .sec{padding:2px 6px}.card .sec small{display:none}.uml{gap:4px}.ext{padding:0}.ext .v,.wd{display:none}.ext .h,.nw{display:inline}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2.5vw,28px);margin-top:14px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.fr{border:1.5px solid #bdbdbd;border-radius:6px;background:#fff;margin-bottom:6px;font:13.5px var(--mono)}
+.fr.act{border-color:var(--acc)}
+.fr h4{margin:0;padding:3px 10px;font:700 13.5px var(--mono);display:flex;justify-content:space-between;border-bottom:1px solid #eee}
+.fr h4 small{font-weight:400;color:var(--mut)}
+.fr.act h4{color:var(--acc)}
+.fr .r{display:flex;justify-content:space-between;padding:1px 10px;gap:10px}
+.fr .r b{font-weight:700}
+.lay{border:1.5px solid #bdbdbd;border-radius:6px;padding:4px 8px 6px;margin-top:4px;background:#fff;font:13.5px var(--mono)}
+.lay.hot{border-color:var(--acc);background:var(--accbg)}
+.lh{font-size:12.5px;color:var(--mut)}
+.lh b{color:#36464e}
+.fld{display:flex;justify-content:space-between;padding:1px 2px}
+.fld.hot b{background:var(--acc);color:#fff;border-radius:3px;padding:0 4px}
+.empty{color:var(--mut);font-size:13px;font-style:italic}
+.ctl input[type=number]{width:5em}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+<div class="ctl" style="margin-top:0" id="argin"></div>
+
+<div class="stage">
+  <div><div class="tabs" id="tabs"></div><div class="code mono" id="code" aria-label="Java-Code"></div></div>
+  <div class="right">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div><p class="arrlab" style="margin-top:0">Klassenhierarchie</p><div class="uml" id="uml"></div></div>
+  </div>
+</div>
+
+<div class="two">
+  <div><p class="arrlab">Stack</p><div id="stack"></div></div>
+  <div><p class="arrlab">Heap</p><div id="heap"></div></div>
+</div>
+
+<p class="arrlab">Konsole</p>
+<div class="out" id="out" style="margin-top:0"></div>
+
+<div class="ctl">
+  <button id="back" type="button">Zurück</button>
+  <button id="next" type="button" class="pri">Nächster Schritt</button>
+  <button id="play" type="button">Abspielen</button>
+  <button id="reset" type="button">Von vorn</button>
+</div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,esc}=Viz;
+const C={"V1": ["public class Viereck", "{", "\tprivate int a,b,c,d;\t\t\t// Seiten", "\t", "\tpublic Viereck(int a, int b, int c, int d)", "\t{", "\t\tthis.a = a;", "\t\tthis.b = b;", "\t\tthis.c = c;", "\t\tthis.d = d;", "\t}", "\t", "\tpublic int umfang()", "\t{", "\t\treturn this.a + this.b + this.c + this.d;", "\t}", "\t", "\tpublic void print()", "\t{", "\t\tSystem.out.print(\"[ a=\" + this.a + \", b=\" + this.b ", "\t\t\t\t+ \", c=\" + this.c + \", d=\" + this.d + \" ] \");", "\t\tSystem.out.println(\" Umfang des Vierecks : \" + this.umfang());", "\t}", "", "}"], "V2": ["public class Viereck", "{", "\tprotected int a,b,c,d;\t\t\t// Seiten innerhalb der Vererbungshierarchie sichtbar", "\t", "\tpublic Viereck(int a, int b, int c, int d)", "\t{", "\t\tthis.a = a;", "\t\tthis.b = b;", "\t\tthis.c = c;", "\t\tthis.d = d;", "\t}", "\t", "\tpublic int umfang()", "\t{", "\t\treturn this.a + this.b + this.c + this.d;", "\t}", "\t", "\tpublic void print()", "\t{", "\t\tSystem.out.print(\"[ a=\" + this.a + \", b=\" + this.b ", "\t\t\t\t+ \", c=\" + this.c + \", d=\" + this.d + \" ] \");", "\t\tSystem.out.println(\" Umfang des Vierecks : \" + this.umfang());", "\t}", "", "}"], "R1": ["public class Rechteck extends Viereck", "{", "\tpublic Rechteck(int laenge, int breite)", "\t{", "\t\tsuper(laenge, breite, laenge, breite); \t// Aufruf des Konstruktors von Viereck", "\t}", "}"], "R2": ["public class Rechteck extends Viereck", "{", "\tpublic Rechteck(int laenge, int breite)", "\t{", "\t\tsuper(laenge, breite, laenge, breite); \t// Aufruf des Konstruktors von Viereck", "\t}", "\t", "\t/*", "\t *  neue Objektmethode", "\t *  spezielle Eigenschaft fuer Rechteck ", "\t *  gilt nicht für Viereck", "\t *  ", "\t */", "\tpublic int flaecheninhalt()", "\t{", "\t\treturn this.a * this.b;\t\t// Zugriff moeglich wegen protected in Viereck", "\t}", "\t", "\t@Override", "\tpublic void print()", "\t{", "\t\tSystem.out.print(\"[ a=\" + this.a + \", b=\" + this.b ", "\t\t\t\t+ \", c=\" + this.c + \", d=\" + this.d + \" ] \");", "\t\tSystem.out.print(\" Umfang des Rechtecks : \" + this.umfang());", "\t\tSystem.out.println(\" Flaecheninhalt des Rechtecks : \" + this.flaecheninhalt());", "\t}", "}"], "Q": ["public class Quadrat extends Rechteck", "{", "\tQuadrat(int seite)", "\t{", "\t\tsuper(seite, seite);\t// Aufruf des Konstruktors von Rechteck", "\t}", "\t", "\t@Override", "\tpublic void print()", "\t{", "\t\tSystem.out.print(\"[ a=\" + this.a + \", b=\" + this.b ", "\t\t\t\t+ \", c=\" + this.c + \", d=\" + this.d + \" ] \");", "\t\tSystem.out.print(\" Umfang des Quadrats : \" + this.umfang());", "\t\tSystem.out.println(\" Flaecheninhalt des Quadrats : \" + this.flaecheninhalt());", "\t}", "}"], "main": {"rechteck": ["public void main()", "{", "\tRechteck r1 = new Rechteck(10, 20);", "\tr1.print();", "}"], "quadrat": ["public void main()", "{", "\tQuadrat q1 = new Quadrat(30);", "\tq1.print();", "}"]}};
+const SC=location.hash.slice(1)==='quadrat'?'quadrat':'rechteck';
+const CFG={
+  rechteck:{chain:['Rechteck','Viereck'],files:{Viereck:C.V1,Rechteck:C.R1},var:'r1',args:[['laenge',10],['breite',20]],
+    title:'Vererbung: <code>super(...)</code> und geerbte Methoden',
+    lead:'Beim Erzeugen eines <code>Rechteck</code>-Objekts ruft der Konstruktor von <code>Rechteck</code> mit <code>super(...)</code> zuerst den Konstruktor von <code>Viereck</code> auf. Danach ruft das Objekt <code>print()</code> auf. <code>Rechteck</code> hat keine eigene <code>print()</code>-Methode, deshalb wird die <b>geerbte</b> Methode von <code>Viereck</code> ausgeführt.'},
+  quadrat:{chain:['Quadrat','Rechteck','Viereck'],files:{Viereck:C.V2,Rechteck:C.R2,Quadrat:C.Q},var:'q1',args:[['seite',30]],
+    title:'Vererbungskette: <code>Quadrat</code> → <code>Rechteck</code> → <code>Viereck</code>',
+    lead:'Jeder Konstruktor ruft mit <code>super(...)</code> als Erstes den Konstruktor seiner Elternklasse auf. Bei Methodenaufrufen wird die Methode zuerst in der Klasse des Objekts gesucht, dann in der Elternklasse usw. So wird die <b>überschriebene</b> <code>print()</code> von <code>Quadrat</code> verwendet, <code>umfang()</code> aber von <code>Viereck</code> geerbt.'}}[SC];
+const CH=CFG.chain,TOP=CH[0];
+const idx=(f,s,from=0)=>{const L=f==='main'?MAIN:CFG.files[f];for(let k=from;k<L.length;k++)if(L[k].includes(s))return k;throw Error(f+': '+s)};
+let MAIN=[];
+function info(cls){const L=CFG.files[cls],fields=[],meth=[];let ext='';
+  L.forEach(l=>{let m=l.match(/class \w+ extends (\w+)/);if(m)ext=m[1];
+    m=l.match(/^\t(?:protected|private) int ([^;]+);/);if(m)fields.push(...m[1].split(',').map(s=>s.trim()));
+    m=l.match(/^\t(?:public |protected |private )?(?:\w+ )?(\w+)\(([^)]*)\)\s*$/);if(m)meth.push({n:m[1],sig:m[1]+'('+m[2].split(',').map(p=>p.trim().split(' ')[0]).filter(Boolean).join(', ')+')',ctor:m[1]===cls});});
+  return{fields,meth,ext}}
+const INFO={};CH.forEach(c=>INFO[c]=info(c));
+const has=(c,m)=>INFO[c].meth.some(x=>x.n===m&&!x.ctor);
+
+function build(){
+  const A=CFG.args.map(a=>a[1]),st=[];
+  const vals=SC==='quadrat'?{Quadrat:[['seite',A[0]]],Rechteck:[['laenge',A[0]],['breite',A[0]]],Viereck:[['a',A[0]],['b',A[0]],['c',A[0]],['d',A[0]]]}
+    :{Rechteck:[['laenge',A[0]],['breite',A[1]]],Viereck:[['a',A[0]],['b',A[1]],['c',A[0]],['d',A[1]]]};
+  let frames=[{n:'main()',v:[]}],obj=null,out='';
+  const S=(file,line,t,m,o={})=>st.push({file,line:[].concat(line),t,m,cond:o.cond,frames:JSON.parse(JSON.stringify(frames)),obj:obj&&{...obj},hot:o.hot,layer:o.layer,out,uml:o.uml||{run:file==='main'?null:file},hm:o.hm});
+  const ML=idx('main','new '),PL=idx('main','.print()');
+  const REF=`→ ${TOP}-Objekt`;
+  // ---- Objekterzeugung
+  obj={a:0,b:0,c:0,d:0};
+  S('main',ML,'new '+TOP+'(...)',`<code>new</code> legt im Heap ein neues <code>${TOP}</code>-Objekt an. Es enthält auch alle geerbten Teile (${CH.slice(1).map(c=>'<code>'+c+'</code>').join(', ')}). Die geerbten Objektvariablen <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code> haben noch den Standardwert 0. Danach wird der Konstruktor von <code>${TOP}</code> aufgerufen.`,{layer:TOP});
+  CH.forEach((c,k)=>{
+    const F=CFG.files[c],h=F.findIndex(l=>new RegExp('^\\t(public )?'+c+'\\(').test(l));
+    frames.unshift({n:c+'(...)',v:[['this',REF],...vals[c]]});
+    if(k<CH.length-1){
+      const sl=idx(c,'super(',h),P=CH[k+1];
+      S(c,h,'Konstruktor '+c,`Der Konstruktor von <code>${c}</code> wird aufgerufen. Die Parameter bekommen die übergebenen Werte, <code>this</code> zeigt auf das neue Objekt.`,{layer:c});
+      S(c,sl,'super(...)',`Die <b>erste Anweisung</b> ist <code>super(...)</code>: Sie ruft den Konstruktor der Elternklasse <code>${P}</code> auf, mit den Werten ${vals[P].map(x=>x[1]).join(', ')}. Der Konstruktor von <code>${c}</code> <b>wartet</b> so lange.`,{layer:c,uml:{run:c,up:P}});
+    }else{
+      S(c,h,'Konstruktor '+c,`Jetzt läuft der Konstruktor von <code>${c}</code>. (<code>${c}</code> erbt selbst von <code>Object</code>. Dessen Konstruktor wird automatisch zuerst aufgerufen, das sieht man im Code nicht.)`,{layer:c});
+      ['a','b','c','d'].forEach(f=>{obj[f]=vals[c].find(x=>x[0]===f)[1];
+        S(c,idx(c,`this.${f} = ${f};`,h),`this.${f} = ${f}`,`Die Objektvariable <code>${f}</code> des Objekts bekommt den Wert des Parameters: <b>${obj[f]}</b>.`,{layer:c,hot:f})});
+      S(c,idx(c,'}',h+5),'Konstruktor fertig',`Der Konstruktor von <code>${c}</code> ist fertig. Seine Methodeninstanz wird vom Stack entfernt.`,{layer:c});
+      frames.shift();
+    }
+  });
+  for(let k=CH.length-2;k>=0;k--){const c=CH[k],sl=idx(c,'super(');
+    S(c,idx(c,'}',sl),'Zurück in '+c,`Zurück im Konstruktor von <code>${c}</code>: Nach <code>super(...)</code> folgen keine weiteren Anweisungen. Auch dieser Konstruktor ist fertig.`,{layer:c});
+    frames.shift();}
+  frames[0].v=[[CFG.var,REF]];
+  S('main',ML,'Referenz speichern',`Das Objekt ist vollständig erzeugt. <code>${CFG.var}</code> zeigt darauf. Es gab <b>ein</b> Objekt, aber ${CH.length} Konstruktoren haben nacheinander daran gearbeitet.`);
+  // ---- Methodenaufrufe
+  const lookup=(m,file,line,callTxt)=>{
+    const ms={};let hit=null;for(const c of CH){if(has(c,m)){ms[c]='hit';hit=c;break}ms[c]='miss'}
+    const path=CH.slice(0,CH.indexOf(hit)+1);
+    const txt=path.length===1?`<code>${hit}</code> hat eine eigene Methode <code>${m}()</code>${CH.slice(1).some(c=>has(c,m))?' (sie <b>überschreibt</b> die geerbte)':''}. Diese wird ausgeführt.`
+      :path.slice(0,-1).map(c=>`<code>${c}</code> hat keine eigene <code>${m}()</code>`).join(', ')+`. Weiter oben in <code>${hit}</code> wird sie gefunden: die Methode ist <b>geerbt</b>.`;
+    S(file,line,'Suche '+m+'()',`${callTxt} Gesucht wird ab der Klasse des Objekts, also ab <code>${TOP}</code>. ${txt}`,{uml:{st:ms},hm:m});
+    return hit};
+  const ret=(m)=>m==='umfang'?obj.a+obj.b+obj.c+obj.d:obj.a*obj.b;
+  const callM=(m,file,line,callTxt)=>{
+    const c=lookup(m,file,line,callTxt),F=CFG.files[c],h=idx(c,`int ${m}()`),r=idx(c,'return',h),v=ret(m);
+    frames.unshift({n:c+'.'+m+'()',v:[['this',REF]]});
+    S(c,r,'return',`In <code>${m}()</code> der Klasse <code>${c}</code>: <code>this</code> ist unser ${TOP}-Objekt. Der Ausdruck ergibt <b>${v}</b>.`,{uml:{run:c},hm:m,cond:esc(F[r].trim())+' → <b>'+v+'</b>'});
+    frames.shift();return v};
+  const pc=lookup('print','main',PL,`<code>${CFG.var}.print()</code> wird aufgerufen.`);
+  frames.unshift({n:pc+'.print()',v:[['this',REF]]});
+  const F=CFG.files[pc],h=idx(pc,'void print()');
+  for(let k=h+2;k<F.length&&F[k].trim()!=='}';k++){
+    const l=F[k];
+    if(l.includes('System.out.print("[ a="')){out+=`[ a=${obj.a}, b=${obj.b}, c=${obj.c}, d=${obj.d} ] `;
+      S(pc,[k,k+1],'Ausgabe',`Die Seitenlängen werden ausgegeben. <code>this.a</code> usw. sind die Objektvariablen des aufrufenden Objekts.`,{uml:{run:pc},hm:'print'});k++;continue}
+    const m=l.match(/System\.out\.(print|println)\("(.*?)" \+ this\.(\w+)\(\)\);/);
+    if(m){const v=callM(m[3],pc,k,`In <code>print()</code> wird <code>this.${m[3]}()</code> aufgerufen.`);
+      out+=m[2]+v+(m[1]==='println'?'\n':'');
+      S(pc,k,'Ausgabe',`Zurück in <code>print()</code> von <code>${pc}</code>: Der Aufruf hat den Wert ${v}, der Text wird ausgegeben.`,{uml:{run:pc},hm:'print'})}
+  }
+  frames.shift();
+  S('main',MAIN.length-1,'Ende','<code>main()</code> ist zu Ende.');
+  return st;
+}
+
+function draw(s,i,n){
+  const files=['main',...[...CH].reverse()];
+  $('tabs').innerHTML=files.map(f=>`<span class="${f===s.file?'on':''}">${f==='main'?'TestViereck.java':f+'.java'}</span>`).join('');
+  Viz.code($('code'),s.file==='main'?MAIN:CFG.files[s.file],s.line,{types:['Viereck','Rechteck','Quadrat','String']});
+  Viz.msg($('msg'),s,i,n);
+  const u=s.uml||{};
+  $('uml').innerHTML=[...CH].reverse().map((c,k)=>{const I=INFO[c],stc=u.st?u.st[c]||'':(u.run===c?'run':'')+(u.up===c?' run':'');
+    return (k?`<div class="ext"><span class="v">▲ ${c} extends ${I.ext}</span><span class="h" title="extends">◀</span></div>`:'')+`<div class="card ${stc}"><h4><span>${c}</span></h4>`+
+    `<div class="sec">${I.fields.length?I.fields.join(', ')+' <small style="color:var(--mut)">(int)</small>':'<span class="empty"><span class="wd">keine eigenen Objektvariablen</span><span class="nw" title="keine eigenen Objektvariablen">–</span></span>'}</div>`+
+    `<div class="sec">${I.meth.map(m=>`<div class="m${!m.ctor&&m.n===s.hm&&u.st&&u.st[c]==='hit'?' hl':''}">${m.sig}</div>`).join('')}</div></div>`}).join('');
+  $('stack').innerHTML=s.frames.map((f,k)=>`<div class="fr${k===0?' act':''}"><h4><span>${f.n}</span><small>${k===0?'wird ausgeführt':'wartet'}</small></h4>${f.v.length?f.v.map(([a,b])=>`<div class="r"><span>${a}</span><b>${b}</b></div>`).join(''):'<div class="r empty">keine Variablen</div>'}</div>`).join('');
+  if(!s.obj){$('heap').innerHTML='<span class="empty">noch leer</span>';}
+  else{
+    let h='';
+    [...CH].reverse().forEach(c=>{
+      const inner=h;const I=INFO[c];
+      const body=I.fields.length?I.fields.map(f=>`<div class="fld${s.hot===f?' hot':''}"><span>${f}</span><b>${s.obj[f]}</b></div>`).join(''):'';
+      h=`<div class="lay${s.layer===c?' hot':''}"><div class="lh"><b>${c}</b>-Teil${I.fields.length?'':' (keine eigenen Objektvariablen)'}</div>${body}${inner}</div>`;
+    });
+    $('heap').innerHTML=`<div class="lh" style="margin-bottom:2px">ein Objekt vom Typ <b>${TOP}</b>:</div>`+h;
+  }
+  $('out').textContent=s.out;
+}
+const P=Viz.player({build,draw,speed:1100});
+function setup(){
+  const A=CFG.args.map(a=>a[1]);
+  MAIN=C.main[SC].map(l=>l.replace(/new (\w+)\(([^)]*)\)/,(x,c)=>`new ${c}(${A.join(', ')})`));
+  P.rebuild();
+}
+$('ttl').innerHTML=CFG.title;$('lead').innerHTML=CFG.lead;
+$('argin').innerHTML=`<span style="font-size:14px;color:var(--mut)">Werte für <code>new ${TOP}(...)</code>:</span>`+CFG.args.map(([n,v],k)=>`<label for="arg${k}">${n} =</label><input id="arg${k}" type="number" min="1" max="999" value="${v}">`).join('');
+CFG.args.forEach((a,k)=>{$('arg'+k).oninput=e=>{const v=Math.trunc(+e.target.value);if(e.target.value!==''&&v>=1&&v<=999){a[1]=v;setup()}}});
+setup();
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

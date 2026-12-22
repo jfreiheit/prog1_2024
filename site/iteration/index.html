@@ -790,6 +790,46 @@
   
   
     <li class="md-nav__item">
+      <a href="../refactoring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Refactoring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Debugging mit Eclipse
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tools/" class="md-nav__link">
         
   
@@ -1778,6 +1818,9 @@ sondern folgende:
 </div>
 </div>
 <p>Die Ausgabe für z.B. <code>berechneGGT(24, 40);</code> ist nun <code>Der ggT von 24 und 40 ist 8</code>. </p>
+<p>In der folgenden interaktiven Darstellung können Sie den Algorithmus Schritt für Schritt durchgehen. Achten Sie darauf, wie oft die Schleife für verschiedene Zahlenpaare durchlaufen wird.</p>
+<iframe src="../files/while.html#euklid" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: ggT nach Euklid"></iframe>
+
 <h3 id="implementierung-der-3n1-vermutung">Implementierung der (3n+1)-Vermutung<a class="headerlink" href="#implementierung-der-3n1-vermutung" title="Permanent link">&para;</a></h3>
 <p>Mithilfe der <code>while</code>-Schleife können wir nun auch die (3n+1)-Vermutung (Collatz-Problem) geeignet implementieren:</p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-41-1"> 1</a></span>
@@ -1816,6 +1859,9 @@ sondern folgende:
 </span></code></pre></div></td></tr></table></div>
 <p>Auch hier kopieren wir zunächst den Wert des Parameters, um diesen nicht zu ändern. Mithilfe von <code>number%2 == 0</code> prüfen wir, ob <code>number</code> gerade oder ungerade ist. Ist <code>number</code> gerade, teilen wir den Wert durch <code>2</code>, ist <code>number</code> ungerade, multiplizieren wir den Wert mit <code>3</code> und addieren <code>1</code>, um jeweils den Nachfolger zu ermitteln. Solange dieser NAchfolger ungleich <code>1</code> ist, wird der nächste Nachfolger berechnet usw. </p>
 <p>Die Ausführung der methode mit z.B. <code>printCollatzFolge(17);</code> erzeugt folgende Ausgabe: <code>17 52 26 13 40 20 10 5 16 8 4 2 1</code>. Wir beginnen mit <code>17</code>. Diese Zahl ist ungerade, also ist der Nachfolger <code>52</code>. Diese Zahl und auch der Nachfolger <code>26</code> sind gerade. Der nächste Nachfolger <code>13</code> ist ungerade, dann kommen drei gerade Zahlen <code>40</code>, <code>20</code> und <code>10</code> und erst dann wieder eine ungerade Zahl <code>5</code>. <code>16</code> ist dann aber schon eine Potenz von <code>2</code> und somit endet die Folge mit der <code>1</code>. </p>
+<p>In der folgenden interaktiven Darstellung können Sie die Folge für beliebige Startwerte erzeugen. Probieren Sie neben <code>17</code> auch <code>27</code> aus.</p>
+<iframe src="../files/while.html#collatz" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Collatz-Folge"></iframe>
+
 <details class="note">
 <summary>Übungen <code>while</code>-Schleife</summary>
 <p>Natürlich kann eine <code>while</code>-Schleife genau wie die <code>for</code>-Schleife verschachtelt werden. 

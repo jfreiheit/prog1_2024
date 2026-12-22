@@ -1034,7 +1034,7 @@
 			```bash
 			Es wurden 100,00 Euro eingezahlt.
 			```
-			falls der `betrag` den Wert `100.0` hatte. (**Optional:** Verwenden Sie am besten die `printf()`-Methode, um stets genau 2 Stellen nach dem Komma des Betrages auszugeben (siehe [hier](hilfsklassen.md#formatierung-von-gleikommazahlen)). 
+			falls der `betrag` den Wert `100.0` hatte. (**Optional:** Verwenden Sie am besten die `printf()`-Methode, um stets genau 2 Stellen nach dem Komma des Betrages auszugeben (siehe [hier](hilfsklassen.md#formatierung-von-gleitkommazahlen)). 
 	7. Geben Sie in der `main()`-Methode der `Testklasse` ein:
 		```java
 		Konto k1 = new Konto(1234);
@@ -2035,7 +2035,7 @@
 			public static void main(String[] args)
 			{
 				long old = 0;
-				System.out.printf("| Dezimalzahl | Binärzahl |%n");
+				System.out.printf("| Dezimalzahl | Binärzahl |%n");
 				System.out.printf("|-------------|-----------|%n");
 				for (int i = 1; i < 33; i++)
 				{

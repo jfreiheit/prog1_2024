@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zweierkomplement, Überlauf und Typkonvertierung</title>
+<meta name="description" content="Interaktive Erklärseite für Java-Einsteiger: Ganze Zahlen der Typen byte, short und int werden als Bitmuster im Zweierkomplement gezeigt. Man kann Bits anklicken, hoch- und runterzählen und den unbemerkten Wertebereichsüberlauf beobachten. Eine zweite Ansicht zeigt, wie bei einer expliziten Typkonvertierung von long nach int, short, byte oder char die oberen Bits abgeschnitten werden.">
+<link rel="stylesheet" href="viz/viz.css">
+<style>
+.bits{display:flex;flex-wrap:wrap;gap:10px 8px;margin:8px 0 4px}
+.nib{display:flex;gap:2px}
+.bit{width:30px;text-align:center;cursor:pointer;border:0;background:none;padding:0;font:inherit}
+.bit .b{height:34px;border-radius:4px;display:grid;place-items:center;font:700 16px var(--mono);border:2px solid #9e9e9e;background:#fff;color:#9e9e9e}
+.bit.one .b{background:#36464e;border-color:#36464e;color:#fff}
+.bit.sign .b{border-color:var(--acc)}
+.bit.sign.one .b{background:var(--acc)}
+.bit .w{font:10px var(--mono);color:var(--mut);margin-top:2px;white-space:nowrap}
+.bit:focus-visible .b{outline:3px solid var(--acc);outline-offset:1px}
+.small .bit{width:15px}.small .bit .b{height:24px;font-size:11px;border-width:1.5px;border-radius:3px}.small .bit .w{display:none}
+.bit.cut .b{opacity:.35;border-style:dashed}
+.bit.keep .b{box-shadow:0 0 0 2px var(--accbg)}
+.big{font:700 30px var(--mono);color:var(--acc);margin:6px 0}
+.big small{font:14px var(--mono);color:var(--mut);font-weight:400;margin-left:10px}
+.warn{background:#fdecea;border-left:4px solid #c62828;border-radius:4px;padding:8px 12px;font-size:15px;margin:8px 0}
+.warn[hidden]{display:none}
+.lab{font-size:14px;color:var(--mut);margin:12px 0 0}
+.ctl input[type=text]{width:13em;font-family:var(--mono)}
+.sum{font:13.6px var(--mono);color:#36464e;background:var(--codebg);border-radius:4px;padding:8px 12px;overflow-x:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<section id="hero">
+<h1 id="ttl"></h1>
+<p class="lead" id="lead"></p>
+<div id="app"></div>
+</section>
+
+<script src="viz/viz.js"></script>
+<script>
+{
+const {$,pressed,hl}=Viz;
+const TYPES={byte:8,short:16,int:32,long:64,char:16};
+const mod=(v,n)=>{const m=1n<<BigInt(n);return((v%m)+m)%m};
+const signed=(u,n)=>u>=(1n<<BigInt(n-1))?u-(1n<<BigInt(n)):u;
+const fmt=v=>v.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function bitsHTML(u,n,opt={}){
+  let h='';const small=n>16;
+  for(let i=n-1;i>=0;i--){
+    const one=(u>>BigInt(i))&1n,w=i===n-1&&!opt.unsigned?'-2^'+i:'2^'+i;
+    const ww=i<=10?(i===n-1&&!opt.unsigned?'-':'')+(2**i):w;
+    if((n-1-i)%4===0)h+=(i<n-1?'</div>':'')+'<div class="nib">';
+    const cls=['bit',one?'one':'',i===n-1&&!opt.unsigned?'sign':'',opt.keep!==undefined?(i<opt.keep?'keep':'cut'):''].join(' ');
+    h+=`<button type="button" class="${cls}" data-i="${i}" ${opt.click?'':'tabindex="-1" disabled style="cursor:default"'} aria-label="Bit ${i}: ${one}"><div class="b">${one}</div><div class="w">${ww}</div></button>`;
+  }
+  return `<div class="bits${small?' small':''}">${h}</div></div>`;
+}
+
+const MODE=location.hash.slice(1)==='cast'?'cast':'ueberlauf';
+
+/* -------- Überlauf -------- */
+if(MODE==='ueberlauf'){
+  $('ttl').textContent='Zweierkomplement und Wertebereichsüberlauf';
+  $('lead').innerHTML='Jede Zahl wird als Bitmuster gespeichert. Das linke Bit hat ein <b>negatives</b> Gewicht (z.B. -128 bei <code>byte</code>). Zählen Sie über den größten Wert hinaus: Der Überlauf passiert <b>unbemerkt</b>, ohne Fehler und ohne Warnung. Die Bits lassen sich auch anklicken.';
+  $('app').innerHTML=`<div class="ctl" style="margin-top:0"><div class="seg" role="group" aria-label="Datentyp" id="ty">${['byte','short','int'].map(t=>`<button type="button" id="t_${t}" data-t="${t}">${t}</button>`).join('')}</div>
+    <button type="button" id="dec">x--</button><button type="button" id="inc" class="pri">x++</button>
+    <button type="button" id="mn">kleinster Wert</button><button type="button" id="z">0</button><button type="button" id="mx">größter Wert</button>
+    <label for="val">x =</label><input id="val" type="text" inputmode="numeric" aria-label="Wert von x"></div>
+    <div class="big" id="big"></div><div id="bits"></div>
+    <div class="warn" id="warn" hidden></div>
+    <p class="lab">So ergibt sich der Wert</p><div class="sum" id="sum"></div>
+    <p class="lab">Java</p><div class="code mono" id="code"></div>`;
+  const S={t:'byte',v:127n,last:null};
+  const render=()=>{
+    const n=TYPES[S.t],u=mod(S.v,n);
+    pressed({t_byte:S.t==='byte',t_short:S.t==='short',t_int:S.t==='int'});
+    $('big').innerHTML=`${fmt(S.v)}<small>${S.t}, ${n} Bit, Wertebereich ${fmt(-(1n<<BigInt(n-1)))} … ${fmt((1n<<BigInt(n-1))-1n)}</small>`;
+    $('bits').innerHTML=bitsHTML(u,n,{click:true});
+    const parts=[];for(let i=n-1;i>=0;i--)if((u>>BigInt(i))&1n)parts.push(i===n-1?`-${fmt(1n<<BigInt(i))}`:fmt(1n<<BigInt(i)));
+    $('sum').textContent=(parts.length?parts.join(' + ').replace(/\+ -/g,'- '):'0')+' = '+fmt(S.v);
+    const w=$('warn');w.hidden=!S.last;if(S.last)w.innerHTML=S.last;
+    const lines=[`${S.t} x = ${S.start};`];if(S.op)lines.push(`x${S.op};\t\t// x ist jetzt ${S.v}`);
+    Viz.code($('code'),lines,S.op?1:0);
+    if(document.activeElement!==$('val'))$('val').value=S.v.toString();
+  };
+  const set=(v,op)=>{const n=TYPES[S.t],max=(1n<<BigInt(n-1))-1n,min=-(1n<<BigInt(n-1));
+    S.last=null;
+    if(op){const raw=S.v+(op==='++'?1n:-1n),nv=signed(mod(raw,n),n);
+      if(raw!==nv)S.last=`<b>Überlauf!</b> ${fmt(S.v)} ${op==='++'?'+':'-'} 1 ergibt im Datentyp <code>${S.t}</code> nicht ${fmt(raw)}, sondern <b>${fmt(nv)}</b>. Java meldet dabei keinen Fehler.`;
+      S.start=S.v;S.v=nv;S.op=op;return render()}
+    S.v=v<min?min:v>max?max:v;S.start=S.v;S.op=null;render()};
+  S.start=S.v;
+  $('ty').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.t=b.dataset.t;const n=TYPES[S.t];set((1n<<BigInt(n-1))-1n)};
+  $('inc').onclick=()=>set(0n,'++');$('dec').onclick=()=>set(0n,'--');
+  $('mx').onclick=()=>set((1n<<BigInt(TYPES[S.t]-1))-1n);$('mn').onclick=()=>set(-(1n<<BigInt(TYPES[S.t]-1)));$('z').onclick=()=>set(0n);
+  $('val').oninput=e=>{if(/^-?\d+$/.test(e.target.value.trim()))set(BigInt(e.target.value.trim()))};
+  $('bits').onclick=e=>{const b=e.target.closest('.bit');if(!b)return;const n=TYPES[S.t];set(signed(mod(S.v,n)^(1n<<BigInt(b.dataset.i)),n))};
+  render();
+}
+
+/* -------- Cast -------- */
+else{
+  $('ttl').innerHTML='Explizite Typkonvertierung: <code>(int)</code>, <code>(short)</code>, <code>(byte)</code>, <code>(char)</code>';
+  $('lead').innerHTML='Bei einer expliziten Typkonvertierung von <code>long</code> in einen kleineren ganzzahligen Typ werden die <b>oberen Bits einfach abgeschnitten</b>. Die verbleibenden Bits werden im Zieltyp neu gelesen. Liegt der Wert außerhalb des Zielbereichs, kommt deshalb ein „ganz anderer“ Wert heraus.';
+  $('app').innerHTML=`<div class="ctl" style="margin-top:0"><label for="val">long v =</label><input id="val" type="text" inputmode="numeric" aria-label="long-Wert"><span>L</span>
+    <div class="seg" role="group" aria-label="Zieltyp" id="ty">${['int','short','byte','char'].map(t=>`<button type="button" id="t_${t}" data-t="${t}">(${t})</button>`).join('')}</div></div>
+    <div class="ctl"><span style="font-size:14px;color:var(--mut)">Beispiele:</span><div class="seg" role="group" aria-label="Beispiele" id="ex">${['2147483648','2147483647','4294967301','300','128','-1','65'].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div>
+    <p class="lab">long, 64 Bit</p><div id="src"></div>
+    <p class="lab" id="tlab"></p><div id="dst"></div>
+    <div class="big" id="big"></div>
+    <div class="warn" id="warn" hidden></div>
+    <p class="lab">Java</p><div class="code mono" id="code"></div>`;
+  const S={v:2147483648n,t:'int'};
+  const render=()=>{
+    const n=TYPES[S.t],u=mod(S.v,64),low=mod(S.v,n),res=S.t==='char'?low:signed(low,n);
+    pressed({t_int:S.t==='int',t_short:S.t==='short',t_byte:S.t==='byte',t_char:S.t==='char'});
+    $('src').innerHTML=bitsHTML(u,64,{keep:n});
+    $('tlab').innerHTML=`${S.t}, ${n} Bit: nur die unteren ${n} Bits bleiben übrig`+(S.t==='char'?' (char hat kein Vorzeichen)':'');
+    $('dst').innerHTML=bitsHTML(low,n,{unsigned:S.t==='char'});
+    const ch=S.t==='char'?(res>=32n&&res<127n?` = '${String.fromCharCode(Number(res))}'`:''):'';
+    $('big').innerHTML=`${fmt(res)}${ch}<small>Ergebnis von (${S.t})${fmt(S.v)}L</small>`;
+    const w=$('warn');w.hidden=res===S.v;
+    if(res!==S.v)w.innerHTML=`${fmt(S.v)} liegt nicht im Wertebereich von <code>${S.t}</code>. Durch das Abschneiden der Bits wird daraus <b>${fmt(res)}</b>, ohne Fehlermeldung.`;
+    Viz.code($('code'),[`long v = ${S.v}L;`,`${S.t} w = (${S.t})v;\t\t// ${S.t==='char'?'Zeichencode ':''}${res}`],1);
+    if(document.activeElement!==$('val'))$('val').value=S.v.toString();
+  };
+  const set=v=>{const max=(1n<<63n)-1n,min=-(1n<<63n);S.v=v<min?min:v>max?max:v;render()};
+  $('val').oninput=e=>{const s=e.target.value.trim().replace(/L$/i,'');if(/^-?\d+$/.test(s))set(BigInt(s))};
+  $('ty').onclick=e=>{const b=e.target.closest('button');if(b){S.t=b.dataset.t;render()}};
+  $('ex').onclick=e=>{const b=e.target.closest('button');if(b)set(BigInt(b.dataset.v))};
+  render();
+}
+Viz.autoHeight();
+}
+</script>
+</body>
+</html>

@@ -733,6 +733,46 @@
   
   
     <li class="md-nav__item">
+      <a href="../refactoring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Refactoring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Debugging mit Eclipse
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tools/" class="md-nav__link">
         
   
@@ -987,7 +1027,7 @@
 <h2 id="ein-erstes-beispiel">Ein erstes Beispiel<a class="headerlink" href="#ein-erstes-beispiel" title="Permanent link">&para;</a></h2>
 <p>Wir betrachten ein erstes Beispiel. Wir werden eine Klasse <code>Viereck</code> erstellen. Von dieser Klasse wird eine Klasse <code>Rechteck</code> <strong>abgeleitet</strong>, d.h. <code>Rechteck</code> <strong>erbt</strong> von <code>Viereck</code>. Danach erzeugen wir noch eine weitere Klasse <code>Quadrat</code>, die wiederum von <code>Rechteck</code> erbt. </p>
 <h3 id="die-klasse-viereck">Die Klasse <code>Viereck</code><a class="headerlink" href="#die-klasse-viereck" title="Permanent link">&para;</a></h3>
-<p>Als Objektvariablen der Klasse <code>Viereck</code> wählen wir die vier Seitenlängen eines Vierecks <code>a</code>, <code>b</code>, <code>c</code> und <code>d</code>. Außerdem definieren wir uns noch einen Konstruktor und zwei Objektmethoden, die Methode <code>umfang()</code>, die den Umfang des Rechtecks zurückgibt und die Methode <code>print()</code>, die die vier Seitenlängen auf die Konsole ausgibt und den Umfang:</p>
+<p>Als Objektvariablen der Klasse <code>Viereck</code> wählen wir die vier Seitenlängen eines Vierecks <code>a</code>, <code>b</code>, <code>c</code> und <code>d</code>. Außerdem definieren wir uns noch einen Konstruktor und zwei Objektmethoden, die Methode <code>umfang()</code>, die den Umfang des Vierecks zurückgibt und die Methode <code>print()</code>, die die vier Seitenlängen auf die Konsole ausgibt und den Umfang:</p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-0-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-0-3"> 3</a></span>
@@ -1092,9 +1132,9 @@
 </ol>
 <p>In der Klasse <code>Viereck</code> haben wir uns einen eigenen Konstruktor erstellt (<code>Viereck(int a, int b, int c, int d)</code>), d.h. es gibt keinen <em>impliziten</em> Konstruktor <code>Viereck()</code> (mehr). In Java gilt nun aber folgendes:</p>
 <blockquote>
-<p>Wird in Java ein Objekt einer Kindklasse erzeugt, wird auch <strong>immer</strong> ein Objekt der Elternklasse erzeugt. </p>
+<p>Wird in Java ein Objekt einer Kindklasse erzeugt, wird auch <strong>immer</strong> der Konstruktor der Elternklasse ausgeführt. Es entsteht dabei nur <strong>ein</strong> Objekt, das aber alle Teile (Objektvariablen) der Elternklasse enthält. </p>
 </blockquote>
-<p>Wir müssen nun dafür sorgen, dass beim Erzeugen eines Objektes von <code>Rechteck</code> auch ein Objekt von <code>Viereck</code> erzeugt werden kann. Dies machen wir wie folgt:</p>
+<p>Wir müssen nun dafür sorgen, dass beim Erzeugen eines Objektes von <code>Rechteck</code> auch der Konstruktor von <code>Viereck</code> ausgeführt werden kann, damit der <code>Viereck</code>-Teil des Objekts initialisiert wird. Dies machen wir wie folgt:</p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-5-1">1</a></span>
 <span class="normal"><a href="#__codelineno-5-2">2</a></span>
 <span class="normal"><a href="#__codelineno-5-3">3</a></span>
@@ -1118,8 +1158,11 @@
 <p>Wenn wir in einer <em>Kindklasse</em>  einen Konstruktor definieren, sollten wir immer explizit den Konstruktor der Elternklasse aufrufen (mithilfe von <code>super()</code>). Dieser Aufruf muss die erste Anweisung innerhalb des Konstruktors sein!</p>
 </blockquote>
 <p>Der Umgang mit den Konstruktoren ist schon das Komplizierteste in Bezug auf Vererbung. Wir kommen später nochmal darauf zurück. </p>
+<p>In der folgenden interaktiven Darstellung sehen Sie, was bei <code>new Rechteck(10, 20)</code> passiert: Der Konstruktor von <code>Rechteck</code> ruft mit <code>super(...)</code> den Konstruktor von <code>Viereck</code> auf. Anschließend wird die von <code>Viereck</code> geerbte Methode <code>print()</code> aufgerufen.</p>
+<iframe src="../files/vererbung.html#rechteck" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: super und geerbte Methoden"></iframe>
+
 <h4 id="rechteck-hat-alle-eigenschaften-von-viereck-geerbt"><code>Rechteck</code> hat alle Eigenschaften von <code>Viereck</code> geerbt<a class="headerlink" href="#rechteck-hat-alle-eigenschaften-von-viereck-geerbt" title="Permanent link">&para;</a></h4>
-<p>Unsere Klasse <code>Rechteck</code> ist nun anwendbar. Die Klasse <code>rechteck</code> hat alle Eigenschaften der Klasse <code>Viereck</code> geerbt, d.h.</p>
+<p>Unsere Klasse <code>Rechteck</code> ist nun anwendbar. Die Klasse <code>Rechteck</code> hat alle Eigenschaften der Klasse <code>Viereck</code> geerbt, d.h.</p>
 <ul>
 <li>die Objektvariablen <code>a</code>, <code>b</code>, <code>c</code> und <code>d</code> sowie</li>
 <li>die Objektmethoden <code>umfang()</code> und <code>print()</code>.</li>
@@ -1385,7 +1428,7 @@
 </span></span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8"></a>
 </span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9"></a><span class="w">    </span><span class="n">Viereck</span><span class="w"> </span><span class="n">v2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Viereck</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">25</span><span class="p">,</span><span class="mi">20</span><span class="p">);</span>
 </span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10"></a><span class="w">    </span><span class="n">v2</span><span class="p">.</span><span class="na">print</span><span class="p">();</span>
-</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11"></a><span class="hll"><span class="w">    </span><span class="c1">// System.out.println(&quot;Flaecheninhalt des Vierecks &quot; + v1.flaecheninhalt());    // existiert nicht!!!</span>
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11"></a><span class="hll"><span class="w">    </span><span class="c1">// System.out.println(&quot;Flaecheninhalt des Vierecks &quot; + v2.flaecheninhalt());    // existiert nicht!!!</span>
 </span></span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
 <h4 id="uberschreiben-von-methoden">Überschreiben von Methoden<a class="headerlink" href="#uberschreiben-von-methoden" title="Permanent link">&para;</a></h4>
@@ -1487,13 +1530,13 @@
 </span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8"></a><span class="w">    </span><span class="n">Viereck</span><span class="w"> </span><span class="n">v2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Viereck</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">25</span><span class="p">,</span><span class="mi">20</span><span class="p">);</span>
 </span><span id="__span-16-9"><a id="__codelineno-16-9" name="__codelineno-16-9"></a><span class="w">    </span><span class="n">v2</span><span class="p">.</span><span class="na">print</span><span class="p">();</span>
 </span><span id="__span-16-10"><a id="__codelineno-16-10" name="__codelineno-16-10"></a>
-</span><span id="__span-16-11"><a id="__codelineno-16-11" name="__codelineno-16-11"></a><span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;%n%n------- Objekte von Rechteck erzeugen ------------%n%n&quot;</span><span class="p">);</span>
-</span><span id="__span-16-12"><a id="__codelineno-16-12" name="__codelineno-16-12"></a><span class="w">    </span><span class="n">Rechteck</span><span class="w"> </span><span class="n">r1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Rechteck</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
-</span><span id="__span-16-13"><a id="__codelineno-16-13" name="__codelineno-16-13"></a><span class="w">    </span><span class="n">r1</span><span class="p">.</span><span class="na">print</span><span class="p">();</span>
-</span><span id="__span-16-14"><a id="__codelineno-16-14" name="__codelineno-16-14"></a>
-</span><span id="__span-16-15"><a id="__codelineno-16-15" name="__codelineno-16-15"></a><span class="w">    </span><span class="n">Rechteck</span><span class="w"> </span><span class="n">r2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Rechteck</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">);</span>
-</span><span id="__span-16-16"><a id="__codelineno-16-16" name="__codelineno-16-16"></a><span class="w">    </span><span class="n">r2</span><span class="p">.</span><span class="na">print</span><span class="p">();</span>
-</span><span id="__span-16-17"><a id="__codelineno-16-17" name="__codelineno-16-17"></a><span class="p">}</span>
+</span><span id="__span-16-11"><a id="__codelineno-16-11" name="__codelineno-16-11"></a><span class="hll"><span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;%n%n------- Objekte von Rechteck erzeugen ------------%n%n&quot;</span><span class="p">);</span>
+</span></span><span id="__span-16-12"><a id="__codelineno-16-12" name="__codelineno-16-12"></a><span class="hll"><span class="w">    </span><span class="n">Rechteck</span><span class="w"> </span><span class="n">r1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Rechteck</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
+</span></span><span id="__span-16-13"><a id="__codelineno-16-13" name="__codelineno-16-13"></a><span class="hll"><span class="w">    </span><span class="n">r1</span><span class="p">.</span><span class="na">print</span><span class="p">();</span>
+</span></span><span id="__span-16-14"><a id="__codelineno-16-14" name="__codelineno-16-14"></a><span class="hll">
+</span></span><span id="__span-16-15"><a id="__codelineno-16-15" name="__codelineno-16-15"></a><span class="hll"><span class="w">    </span><span class="n">Rechteck</span><span class="w"> </span><span class="n">r2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Rechteck</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">);</span>
+</span></span><span id="__span-16-16"><a id="__codelineno-16-16" name="__codelineno-16-16"></a><span class="hll"><span class="w">    </span><span class="n">r2</span><span class="p">.</span><span class="na">print</span><span class="p">();</span>
+</span></span><span id="__span-16-17"><a id="__codelineno-16-17" name="__codelineno-16-17"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
 <p>erzeugt folgende Ausgaben:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>-------<span class="w"> </span>Objekte<span class="w"> </span>von<span class="w"> </span>Viereck<span class="w"> </span>erzeugen<span class="w"> </span>------------
@@ -1549,7 +1592,7 @@
 </span></code></pre></div></td></tr></table></div>
 <ul>
 <li>In Zeile <code>1</code> geben wir mithilfe von <code>extends Rechteck</code> an, dass die Klasse <code>Quadrat</code> von der Klasse <code>Rechteck</code> erbt.</li>
-<li>In den Zeilen <code>3-6</code> definieren wir den Konstruktor von <code>Quadrat</code>. Darin rufen wir als erstes den Konstruktor von <code>Rechteck</code> auf. Der Konstruktor von <code>Quadrat</code> erwartet nur noch eine Parameter, da im Quadrat alle Seiten gleich lang sind. Den Wert des Parameters übergeben wir dem Konstruktor von <code>Rechteck</code>, der zwei Parameterwerte erwartet (für <code>laenge</code> und <code>breite</code>). </li>
+<li>In den Zeilen <code>3-6</code> definieren wir den Konstruktor von <code>Quadrat</code>. Darin rufen wir als erstes den Konstruktor von <code>Rechteck</code> auf. Der Konstruktor von <code>Quadrat</code> erwartet nur noch einen Parameter, da im Quadrat alle Seiten gleich lang sind. Den Wert des Parameters übergeben wir dem Konstruktor von <code>Rechteck</code>, der zwei Parameterwerte erwartet (für <code>laenge</code> und <code>breite</code>). </li>
 <li>In den Zeilen <code>8-15</code> überschreiben wir wieder die <code>print()</code>-Methode und passen sie an das Quadrat an. </li>
 </ul>
 <p>Beachten Sie, dass <code>Quadrat</code> alle Eigenschaften von <code>Rechteck</code> erbt, also </p>
@@ -1557,7 +1600,7 @@
 <li>die Objektvariablen <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code> und</li>
 <li>die Objektmethoden <code>print()</code>, <code>umfang()</code> und <code>flaecheninhalt()</code>.</li>
 </ul>
-<p>Die Testklasse könnten wir nun wie folgt erweiteren:</p>
+<p>Die Testklasse könnten wir nun wie folgt erweitern:</p>
 <div class="language-java highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-19-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-19-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-19-3"> 3</a></span>
@@ -1624,6 +1667,9 @@
 </span><span id="__span-20-15"><a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="o">[</span><span class="w"> </span><span class="nv">a</span><span class="o">=</span><span class="m">30</span>,<span class="w"> </span><span class="nv">b</span><span class="o">=</span><span class="m">30</span>,<span class="w"> </span><span class="nv">c</span><span class="o">=</span><span class="m">30</span>,<span class="w"> </span><span class="nv">d</span><span class="o">=</span><span class="m">30</span><span class="w"> </span><span class="o">]</span><span class="w">  </span>Umfang<span class="w"> </span>des<span class="w"> </span>Quadrats<span class="w"> </span>:<span class="w"> </span><span class="m">120</span><span class="w"> </span>Flaecheninhalt<span class="w"> </span>des<span class="w"> </span>Quadrats<span class="w"> </span>:<span class="w"> </span><span class="m">900</span>
 </span><span id="__span-20-16"><a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a><span class="o">[</span><span class="w"> </span><span class="nv">a</span><span class="o">=</span><span class="m">40</span>,<span class="w"> </span><span class="nv">b</span><span class="o">=</span><span class="m">40</span>,<span class="w"> </span><span class="nv">c</span><span class="o">=</span><span class="m">40</span>,<span class="w"> </span><span class="nv">d</span><span class="o">=</span><span class="m">40</span><span class="w"> </span><span class="o">]</span><span class="w">  </span>Umfang<span class="w"> </span>des<span class="w"> </span>Quadrats<span class="w"> </span>:<span class="w"> </span><span class="m">160</span><span class="w"> </span>Flaecheninhalt<span class="w"> </span>des<span class="w"> </span>Quadrats<span class="w"> </span>:<span class="w"> </span><span class="m">1600</span>
 </span></code></pre></div>
+<p>In der folgenden interaktiven Darstellung können Sie die ganze Vererbungskette verfolgen: die Konstruktoraufrufe mit <code>super(...)</code> und die Suche nach der passenden Methode bei <code>q1.print()</code>, <code>this.umfang()</code> und <code>this.flaecheninhalt()</code>.</p>
+<iframe src="../files/vererbung.html#quadrat" width="100%" height="1000" style="border:0; display:block;" loading="lazy" title="Interaktiv: Vererbungskette Quadrat, Rechteck, Viereck"></iframe>
+
 <details class="note">
 <summary>Übung 1 – Klassen-Hierarchie Fahrzeug</summary>
 <p>Erstellen Sie eine Klassen-Hierarchie für Fahrzeuge:</p>
